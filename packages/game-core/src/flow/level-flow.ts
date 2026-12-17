@@ -49,6 +49,23 @@ export function createLevelFlow(taskIds: readonly string[]): LevelFlowState {
   };
 }
 
+/**
+ * Rebuilds the flow from server-recorded progress (T08: leaving and coming back resumes the level).
+ * Starts at the first unsolved task with its hints already shown; all solved → complete.
+ */
+export function resumeLevelFlow(
+  taskIds: readonly string[],
+  solvedTaskIds: readonly string[],
+  hintsUsed: Readonly<Record<string, number>>,
+): LevelFlowState {
+  const fresh = createLevelFlow(taskIds);
+  const solved = new Set(solvedTaskIds);
+  const index = taskIds.findIndex((id) => !solved.has(id));
+  if (index < 0) return { ...fresh, phase: 'complete', taskIndex: taskIds.length - 1 };
+  const taskId = taskIds[index] ?? '';
+  return { ...fresh, taskIndex: index, hintsShown: Math.max(0, hintsUsed[taskId] ?? 0) };
+}
+
 export function currentTaskId(state: LevelFlowState): string {
   const id = state.taskIds[state.taskIndex];
   if (id === undefined) throw new Error('Level flow task index out of range');

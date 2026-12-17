@@ -9,3 +9,5 @@ T04：POST /sessions/{id}/attempts 的 response 定義為 components.schemas.Tas
 註（T06，ADR-021）：`POST /children` 的 requestBody 改為參照 `components.schemas.ChildInput`（暱稱 1–12 字、不得含信箱或長串數字；grade 2 或 3）。T06 期間家長透過 RLS 直接寫入 children，Edge 端點於 T07 實作。
 
 註（T07，ADR-022）：已實作 `POST /children`、`POST /child-sessions`、`GET /levels`、`POST /sessions`、`POST /sessions/{id}/attempts`、`POST /sessions/{id}/hints`；request／response 改參照 components（ApiError、ChildSessionRequest/Response、LevelListResponse、CreateSessionRequest/Response、AttemptRequest/Response、HintRequest/Response、CreateChildResponse），與 contracts Zod 以 Ajv 驗證一致。錯誤碼：invalid_request、unauthenticated、forbidden、not_found、event_conflict（同 clientEventId 不同內容）、session_closed、no_more_hints、entitlement_required（premium，T12 前一律拒絕）、content_error、internal。`/complete` 於 T08 實作。
+
+註（T08，ADR-023）：新增 `POST /sessions/{id}/complete` → CompleteSessionResponse {firstCompletion, starsAwarded, totalStars, duplicate}；每一題都答對後才可完成，否則 409 `level_incomplete`；重送回原結果。`GET /levels` 的 LevelSummary 加上 completed、stars，回應加上 totalStars。`POST /sessions` 會接續同一關進行中的 session，回應加上 resumed 與 progress {solvedTaskIds, hintsUsed}。

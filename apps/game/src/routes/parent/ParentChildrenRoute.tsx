@@ -2,6 +2,7 @@ import type { ChildProfile } from '@learnopia/contracts';
 import { Button } from '@learnopia/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
+import { childSessionStore } from '@/features/adventure/model/child-session';
 import { ChildrenPanel } from '@/features/parent/components/ChildrenPanel';
 import { ConsentPanel } from '@/features/parent/components/ConsentPanel';
 import { NotConfigured, ParentLayout } from './ParentLayout';
@@ -20,6 +21,7 @@ function ParentChildren({ services }: { services: ParentServices }) {
   // A failed magic link comes back with ?error=… (or #error=…): send the parent to re-request it.
   const { search, hash } = useLocation();
   const linkFailed = /(^|[?&#])error=/.test(`${search}${hash}`);
+  const playExpired = new URLSearchParams(search).get('play') === 'expired';
   const [view, setView] = useState<View>({ status: 'loading' });
 
   const fetchView = useCallback(async (): Promise<View> => {
@@ -57,6 +59,11 @@ function ParentChildren({ services }: { services: ParentServices }) {
 
   return (
     <>
+      {playExpired ? (
+        <p className="text-parent" role="status" data-testid="play-expired">
+          遊玩時間到了，已完成的題目都已保存。需要時請再按「開始遊玩」。
+        </p>
+      ) : null}
       {view.status === 'loading' ? (
         <p className="text-parent" role="status">
           載入中…
@@ -86,6 +93,16 @@ function ParentChildren({ services }: { services: ParentServices }) {
           onCreate={async (input) => {
             const created = await family.createChild(view.familyId, input);
             setView({ ...view, profiles: [...view.profiles, created] });
+          }}
+          onPlay={async (child) => {
+            const issued = await services.startChildSession(child.id);
+            childSessionStore.set({
+              childId: child.id,
+              nickname: child.nickname,
+              token: issued.scopedToken,
+              expiresAt: Date.parse(issued.expiresAt),
+            });
+            await navigate('/play/map');
           }}
         />
       ) : null}

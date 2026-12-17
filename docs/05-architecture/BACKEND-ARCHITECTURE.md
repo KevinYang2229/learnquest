@@ -49,3 +49,5 @@ supabase/
 註（T06，ADR-021）：已建立 supabase/migrations（families、family_members、consents、children＋RLS）與 supabase/types/database.ts；tests/rls 對 dev project 驗證跨家庭拒絕。functions/api 尚未建立（T07）。
 
 註（T07，ADR-022）：supabase/functions 為 workspace 套件 `@learnopia/edge`；`_shared` 分為 modules（families、content、sessions、learning）、auth、http、db（ports 與 Supabase adapter），`createApi` 不依賴 Deno，可在 Vitest 執行。esbuild 打包為 dist/api/index.js 後部署（verify_jwt 關閉，由 API 自行驗證家長 JWT 與兒童 token）。家長寫入走家長 JWT＋RLS；遊玩資料走 service role，表格對 anon／authenticated 不開放。
+
+註（T08，ADR-023）：完成關卡走 PostgreSQL 函式 `complete_session`（鎖 session、檢查每題答對、標記完成、發獎在同一交易），不以多個 HTTP 寫入代替交易。

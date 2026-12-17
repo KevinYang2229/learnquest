@@ -1,4 +1,4 @@
-import type { ChildInput, FeedbackCode, LevelSummary } from '@learnopia/contracts';
+import type { ChildInput, FeedbackCode } from '@learnopia/contracts';
 
 /**
  * Data access used by the API. Parent operations run with the parent's JWT (RLS enforces
@@ -26,6 +26,19 @@ export interface PublishedLevel {
   publicPayload: unknown;
   privateScoring: unknown;
 }
+
+export interface PublishedLevelSummary {
+  levelUuid: string;
+  levelId: string;
+  grade: 2 | 3;
+  accessTier: 'free' | 'premium';
+  version: number;
+}
+
+/** Result of the complete_session transaction (T08). */
+export type CompletionOutcome =
+  | { outcome: 'completed' | 'already_completed'; starsAwarded: number; totalStars: number }
+  | { outcome: 'incomplete' | 'closed' | 'not_found' };
 
 export interface SessionRecord {
   id: string;
@@ -64,17 +77,23 @@ export interface PlayStore {
   findChild: (
     childId: string,
   ) => Promise<{ childId: string; familyId: string; grade: number } | null>;
-  listPublishedLevels: (grade: number) => Promise<LevelSummary[]>;
+  listPublishedLevels: (grade: number) => Promise<PublishedLevelSummary[]>;
+  /** Stars per level earned by the child (first-completion rewards). */
+  rewardsByLevel: (childId: string) => Promise<{ levelUuid: string; stars: number }[]>;
   findPublishedLevel: (slug: string) => Promise<PublishedLevel | null>;
   createSession: (input: {
     familyId: string;
     childId: string;
     levelUuid: string;
     versionId: string;
-  }) => Promise<string>;
+  }) => Promise<{ sessionId: string } | 'active_exists'>;
+  /** The unfinished session of this child and level, if any (at most one, by unique index). */
+  findActiveSession: (childId: string, levelUuid: string) => Promise<string | null>;
   findSession: (sessionId: string) => Promise<SessionRecord | null>;
   findAttempt: (sessionId: string, clientEventId: string) => Promise<AttemptRecord | null>;
   hasAttempt: (sessionId: string, taskId: string) => Promise<boolean>;
+  /** Tasks of the session that have at least one correct attempt. */
+  listSolvedTaskIds: (sessionId: string) => Promise<string[]>;
   insertAttempt: (
     attempt: NewAttempt,
   ) => Promise<'inserted' | 'duplicate_event' | 'first_conflict'>;
@@ -84,4 +103,6 @@ export interface PlayStore {
     sessionId: string,
     event: HintRecord,
   ) => Promise<'inserted' | 'duplicate_event' | 'index_conflict'>;
+  /** Locks the session, checks every task is solved, completes it and grants the reward once. */
+  completeSession: (sessionId: string, rewardStars: number) => Promise<CompletionOutcome>;
 }

@@ -1,5 +1,6 @@
 export {
   createLevelFlow,
+  resumeLevelFlow,
   currentTaskId,
   reduceLevelFlow,
   type LevelFlowEvent,

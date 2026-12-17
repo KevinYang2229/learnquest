@@ -14,7 +14,7 @@ const devRoutes: RouteObject[] = devToolsEnabled
     ]
   : [];
 
-// PAGE-INVENTORY: game owns /demo, /login, /parent/* (later /play/*).
+// PAGE-INVENTORY: game owns /demo, /login, /parent/*, /play/*.
 export const routes: RouteObject[] = [
   { path: '/', element: <Navigate to="/demo" replace /> },
   { path: '/demo', element: <DemoRoute /> },
@@ -26,6 +26,26 @@ export const routes: RouteObject[] = [
   {
     path: '/parent/children',
     lazy: async () => ({ Component: (await import('./parent/ParentChildrenRoute')).default }),
+  },
+  // Child mode: needs a child token from the parent area; lazy like the parent area.
+  {
+    path: '/play',
+    lazy: async () => ({ Component: (await import('./play/PlayLayout')).default }),
+    children: [
+      { index: true, element: <Navigate to="/play/map" replace /> },
+      {
+        path: 'map',
+        lazy: async () => ({ Component: (await import('./play/MapRoute')).default }),
+      },
+      {
+        path: 'level/:levelId',
+        lazy: async () => ({ Component: (await import('./play/LevelRoute')).default }),
+      },
+      {
+        path: 'result',
+        lazy: async () => ({ Component: (await import('./play/ResultRoute')).default }),
+      },
+    ],
   },
   ...devRoutes,
   { path: '*', element: <NotFoundRoute /> },

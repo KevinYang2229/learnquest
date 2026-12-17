@@ -141,3 +141,20 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 驗證：edge 單元測試 26 項（fake store 的唯一性語意與 DB 相同）；contracts Ajv 一致性測試；`pnpm test:api` 以真實 adapter 對 dev project 執行 10 項：經 RLS 建立兒童、未同意拒絕、跨家庭 token 拒絕、列出關卡、5 個併發重送只存 1 筆、不同內容 409、發布 v2 並封存 v1 後舊 session 仍用 v1 判分而新 session 用 v2、已發布內容不可修改、提示重送與次數、家長 JWT 讀不到五張表。測試結束後已以 SQL 確認無殘留。
 未完成：`test:api` 需要 dev secrets，尚未接入 CI；advisor 的 INFO 提到 sessions(family_id, child_id) 等三個複合 FK 沒有涵蓋索引，資料量小時不影響，T14 壓測時一併處理；本機沒有 Supabase CLI，部署透過 Supabase MCP 上傳打包檔，之後改用鎖定版本的 CLI。
 部署（dev）：2026-12-17 以 verify_jwt=false 部署 `api` 版本 1（API 自行驗證家長 JWT 與兒童 token）。冒煙測試：無 token、偽造兒童 token、無效家長 token 皆回 401 ApiError；未知路由 404；允許來源的 CORS 預檢有回 allow-origin，其他來源沒有。環境變數驗證通過（未回 500）。
+
+## ADR-023｜T08 地圖、進度與獎勵
+狀態：採用（T08 實作，待人工審核）。日期：2026-12-17。
+背景：T08 驗收為「重玩不重複發獎」。GDD：首次完成獲 10 星（暫定），重玩不重複發放；星星只解鎖裝飾，不可購買或兌現；離開可恢復已提交任務；錯誤提供提示，不扣獎勵；禁止連續登入懲罰。DEVELOPMENT-SPEC §6：完成、獎勵、熟練度更新以資料庫交易執行，重試返回既有結果。
+決策：
+1. 獎勵帳本：新增 `reward_ledger`（family_id、child_id、session_id、level_id、reason、amount），以 unique(child_id, level_id, reason) 保證每個孩子每關只有一筆 `first_completion`。RLS 開啟，對 anon／authenticated revoke all，只由 Edge service role 存取（F06：伺服器發獎，前端不得寫入）。星數常數 `FIRST_COMPLETION_STARS = 10` 放在 contracts。
+2. 完成交易：`public.complete_session(session_id, reward)`（SECURITY INVOKER，只授權 service_role）在同一交易內鎖住 session、確認釘選版本的每一題都有答對紀錄、標記完成並以 `on conflict do nothing` 發獎。已完成的 session 重送回原結果（duplicate=true）；有題目未答對回 409 `level_incomplete`（新增錯誤碼）；放棄的 session 回 `session_closed`。
+3. API：新增 `POST /sessions/{id}/complete` → {firstCompletion, starsAwarded, totalStars, duplicate}。`GET /levels` 每關加上 completed、stars，並回傳 totalStars；完成狀態以首次完成獎勵判斷，不另建進度表。
+4. 恢復進度：sessions 新增部分唯一索引，同一孩子同一關最多一個 active session。`POST /sessions` 先找進行中的 session 接續（仍用原本釘選的版本），否則建立新的；併發建立時唯一索引衝突就改為接續。回應新增 resumed 與 progress {solvedTaskIds, hintsUsed}；game-core 新增純函式 `resumeLevelFlow`，從第一個未答對的題目開始，並顯示已看過的提示。
+5. 兒童模式前端：家長中心每個兒童有「開始遊玩」，以家長 JWT 呼叫 `/child-sessions` 取得 15 分鐘兒童 token，只存在記憶體（重新整理或離開兒童模式即清除）。新增 `/play/map`、`/play/level/:levelId`、`/play/result`，全部 lazy 載入。沒有 token 或 token 到期回家長中心並說明已保存進度。作答與提示由伺服器記錄；網路錯誤時以同一個 clientEventId 重送。付費關卡顯示「尚未開放」，不對兒童顯示購買入口。重玩結果頁肯定練習，但明確說星星只在第一次完成時獲得。
+6. 範圍：技能熟練度（最近 5 筆未提示首次作答）由 T09 家長報告從 attempts 計算，T08 不建 skill_progress。星星換裝飾（inventory）不在 T08。兒童模式回家長區的重新驗證（F03）、兒童 token 續期待後續任務決定；目前 token 到期即回家長中心，已提交的題目會恢復。
+驗證：
+- 單元：edge 37 項（含首次發獎、重送 duplicate、重玩不發獎、5 個併發完成只發一次、跨家庭 403、未答完 409、恢復進度、併發開始只有一個 active session）；game-core resumeLevelFlow 4 項；game 兒童模式 26 項（API client、家長頁開始遊玩、PlayLevel 重送同一 clientEventId、恢復、完成重試、token 到期、路由防護、地圖、結果頁）。
+- `pnpm test:api` 對 dev project 17 項全數通過，含 T08 的 7 項：未答完 409、恢復進度、5 個併發完成帳本只有 1 筆、重玩 starsAwarded 0 且 totalStars 不變、併發開始只有一個 active session、跨家庭 403、前端角色不能直接呼叫 `complete_session`。
+- E2E（真後端）：家長頁 → 開始遊玩 → 地圖 → 答錯與提示 → 答對一題後回地圖 → 再進入從第 2 題繼續 → 首次完成得 10 星 → 再玩一次只顯示練習鼓勵、星星仍為 10 → 地圖顯示已完成 · ⭐ 10 → 帳本只有 1 筆 → 離開兒童模式後 /play 回家長中心。
+- migration 透過 MCP 套用（20261217090204），型別已重新產生；Edge Function `api` 版本 2 已部署 dev。advisor：reward_ledger 列入預期的 INFO「RLS 無 policy」；未新增其他 WARN。測試資料已以 SQL 確認清空。
+未完成：test:api 與真後端 E2E 需要 dev secrets，尚未接入 CI；兒童 token 15 分鐘可能短於一關，續期方式待決定；實機觸控與無障礙人工檢查未做。

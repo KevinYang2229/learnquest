@@ -1,11 +1,13 @@
-import type { ChildInput, LevelSummary } from '@learnopia/contracts';
+import type { ChildInput } from '@learnopia/contracts';
 import type {
   AttemptRecord,
+  CompletionOutcome,
   HintRecord,
   NewAttempt,
   ParentGateway,
   PlayStore,
   PublishedLevel,
+  PublishedLevelSummary,
   SessionRecord,
 } from '../db/ports';
 
@@ -30,7 +32,17 @@ export class FakeStore implements PlayStore {
     { levelUuid: string; grade: number; accessTier: 'free' | 'premium'; current: Version | null }
   >();
   versions = new Map<string, Version>();
-  sessions = new Map<string, Omit<SessionRecord, 'version' | 'publicPayload' | 'privateScoring'>>();
+  sessions = new Map<
+    string,
+    Omit<SessionRecord, 'version' | 'publicPayload' | 'privateScoring'> & { levelUuid: string }
+  >();
+  rewards: {
+    childId: string;
+    sessionId: string;
+    levelUuid: string;
+    reason: 'first_completion';
+    amount: number;
+  }[] = [];
   attempts: NewAttempt[] = [];
   hints = new Map<string, HintRecord[]>();
 
@@ -57,10 +69,11 @@ export class FakeStore implements PlayStore {
 
   listPublishedLevels = (grade: number) =>
     Promise.resolve(
-      [...this.levels.entries()].flatMap(([slug, l]): LevelSummary[] =>
+      [...this.levels.entries()].flatMap(([slug, l]): PublishedLevelSummary[] =>
         l.current && l.grade === grade && (l.grade === 2 || l.grade === 3)
           ? [
               {
+                levelUuid: l.levelUuid,
                 levelId: slug,
                 grade: l.grade,
                 accessTier: l.accessTier,
@@ -70,6 +83,14 @@ export class FakeStore implements PlayStore {
           : [],
       ),
     );
+
+  rewardsByLevel = (childId: string) => {
+    const byLevel = new Map<string, number>();
+    for (const r of this.rewards.filter((x) => x.childId === childId)) {
+      byLevel.set(r.levelUuid, (byLevel.get(r.levelUuid) ?? 0) + r.amount);
+    }
+    return Promise.resolve([...byLevel].map(([levelUuid, stars]) => ({ levelUuid, stars })));
+  };
 
   findPublishedLevel = (slug: string): Promise<PublishedLevel | null> => {
     const level = this.levels.get(slug);
@@ -87,23 +108,37 @@ export class FakeStore implements PlayStore {
     childId: string;
     levelUuid: string;
     versionId: string;
-  }) => {
+  }): Promise<{ sessionId: string } | 'active_exists'> => {
+    // sessions_one_active_per_level
+    if (this.activeId(input.childId, input.levelUuid)) return Promise.resolve('active_exists');
     const id = crypto.randomUUID();
     this.sessions.set(id, {
       id,
       childId: input.childId,
       familyId: input.familyId,
+      levelUuid: input.levelUuid,
       status: 'active',
       versionId: input.versionId,
     });
-    return Promise.resolve(id);
+    return Promise.resolve({ sessionId: id });
   };
+
+  private activeId(childId: string, levelUuid: string): string | null {
+    for (const s of this.sessions.values()) {
+      if (s.childId === childId && s.levelUuid === levelUuid && s.status === 'active') return s.id;
+    }
+    return null;
+  }
+
+  findActiveSession = (childId: string, levelUuid: string) =>
+    Promise.resolve(this.activeId(childId, levelUuid));
 
   findSession = (sessionId: string): Promise<SessionRecord | null> => {
     const session = this.sessions.get(sessionId);
     const version = session ? this.versions.get(session.versionId) : undefined;
     if (!session || !version) return Promise.resolve(null);
-    return Promise.resolve({ ...session, ...version });
+    const { id, childId, familyId, status } = session;
+    return Promise.resolve({ id, childId, familyId, status, ...version });
   };
 
   findAttempt = (sessionId: string, clientEventId: string): Promise<AttemptRecord | null> => {
@@ -125,6 +160,54 @@ export class FakeStore implements PlayStore {
 
   hasAttempt = (sessionId: string, taskId: string) =>
     Promise.resolve(this.attempts.some((a) => a.sessionId === sessionId && a.taskId === taskId));
+
+  listSolvedTaskIds = (sessionId: string) =>
+    Promise.resolve([
+      ...new Set(
+        this.attempts.filter((a) => a.sessionId === sessionId && a.correct).map((a) => a.taskId),
+      ),
+    ]);
+
+  /** Same rules as public.complete_session (T08 migration). */
+  completeSession = (sessionId: string, rewardStars: number): Promise<CompletionOutcome> => {
+    const session = this.sessions.get(sessionId);
+    if (!session) return Promise.resolve({ outcome: 'not_found' });
+    if (session.status === 'abandoned') return Promise.resolve({ outcome: 'closed' });
+    let outcome: 'completed' | 'already_completed' = 'already_completed';
+    if (session.status === 'active') {
+      const payload = this.versions.get(session.versionId)?.publicPayload as {
+        tasks: { id: string }[];
+      };
+      const missing = payload.tasks.some(
+        (t) =>
+          !this.attempts.some((a) => a.sessionId === sessionId && a.taskId === t.id && a.correct),
+      );
+      if (missing) return Promise.resolve({ outcome: 'incomplete' });
+      session.status = 'completed';
+      const paid = this.rewards.some(
+        (r) =>
+          r.childId === session.childId &&
+          r.levelUuid === session.levelUuid &&
+          r.reason === 'first_completion',
+      );
+      if (!paid) {
+        this.rewards.push({
+          childId: session.childId,
+          sessionId,
+          levelUuid: session.levelUuid,
+          reason: 'first_completion',
+          amount: rewardStars,
+        });
+      }
+      outcome = 'completed';
+    }
+    const sum = (rows: typeof this.rewards) => rows.reduce((total, r) => total + r.amount, 0);
+    return Promise.resolve({
+      outcome,
+      starsAwarded: sum(this.rewards.filter((r) => r.sessionId === sessionId)),
+      totalStars: sum(this.rewards.filter((r) => r.childId === session.childId)),
+    });
+  };
 
   insertAttempt = (attempt: NewAttempt) => {
     if (

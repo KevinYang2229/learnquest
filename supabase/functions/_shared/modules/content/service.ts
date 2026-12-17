@@ -1,12 +1,30 @@
+import type { LevelListResponse } from '@learnopia/contracts';
 import type { ChildClaims } from '../../auth/child-token';
 import type { PlayStore } from '../../db/ports';
 import { HttpError } from '../../http/errors';
 
-/** GET /levels: published levels for the child's grade (public summary only). */
-export async function listLevels(store: PlayStore, claims: ChildClaims) {
+/** GET /levels: the map for the child's grade, with this child's completion and stars (T08). */
+export async function listLevels(
+  store: PlayStore,
+  claims: ChildClaims,
+): Promise<LevelListResponse> {
   const child = await store.findChild(claims.childId);
   if (!child || child.familyId !== claims.familyId) {
     throw new HttpError('forbidden', 'Child profile is no longer available');
   }
-  return { levels: await store.listPublishedLevels(child.grade) };
+  const [levels, rewards] = await Promise.all([
+    store.listPublishedLevels(child.grade),
+    store.rewardsByLevel(child.childId),
+  ]);
+  const stars = new Map(rewards.map((r) => [r.levelUuid, r.stars]));
+  return {
+    levels: levels.map(({ levelUuid, ...summary }) => ({
+      ...summary,
+      // Completion is recorded by the first-completion reward (one per child and level).
+      completed: stars.has(levelUuid),
+      stars: stars.get(levelUuid) ?? 0,
+    })),
+    // Stars of every level, including ones no longer published.
+    totalStars: rewards.reduce((sum, r) => sum + r.stars, 0),
+  };
 }

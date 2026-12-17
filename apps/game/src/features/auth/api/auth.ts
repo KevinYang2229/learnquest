@@ -15,6 +15,8 @@ export interface ParentAuth {
   sendLink: (email: string, redirectTo: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   currentUserId: () => Promise<string | null>;
+  /** The parent's current access token (JWT) for Edge API calls, or null when signed out. */
+  accessToken: () => Promise<string | null>;
   onChange: (listener: (userId: string | null) => void) => () => void;
 }
 
@@ -44,6 +46,10 @@ export function createParentAuth(db: ParentDb): ParentAuth {
     async currentUserId() {
       const { data } = await db.auth.getSession();
       return data.session?.user.id ?? null;
+    },
+    async accessToken() {
+      const { data } = await db.auth.getSession();
+      return data.session?.access_token ?? null;
     },
     onChange(listener) {
       const { data } = db.auth.onAuthStateChange((_event, session) => {

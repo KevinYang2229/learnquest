@@ -7,15 +7,31 @@ const GRADE_LABELS = { 2: '小二', 3: '小三' } as const;
 export interface ChildrenPanelProps {
   profiles: readonly ChildProfile[];
   onCreate: (input: ChildInput) => Promise<void>;
+  /** Starts child mode for this profile (T08). Omitted: no play button. */
+  onPlay?: (child: ChildProfile) => Promise<void>;
 }
 
 /** Lists and creates child profiles (nickname + grade only). */
-export function ChildrenPanel({ profiles, onCreate }: ChildrenPanelProps) {
+export function ChildrenPanel({ profiles, onCreate, onPlay }: ChildrenPanelProps) {
   const id = useId();
   const [nickname, setNickname] = useState('');
   const [grade, setGrade] = useState<2 | 3>(2);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState<string | null>(null);
+  const [playError, setPlayError] = useState<string | null>(null);
+
+  async function play(child: ChildProfile) {
+    if (!onPlay) return;
+    setStarting(child.id);
+    setPlayError(null);
+    try {
+      await onPlay(child);
+    } catch {
+      setPlayError('目前無法開始遊玩，請稍後再試。');
+      setStarting(null);
+    }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -51,13 +67,33 @@ export function ChildrenPanel({ profiles, onCreate }: ChildrenPanelProps) {
       ) : (
         <ul className="flex flex-col gap-3" data-testid="children-list">
           {profiles.map((child) => (
-            <li key={child.id} className="rounded-xl bg-white p-4 text-parent">
-              <span className="font-bold">{child.nickname}</span>
-              <span>（{GRADE_LABELS[child.grade]}）</span>
+            <li
+              key={child.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 text-parent"
+            >
+              <span>
+                <span className="font-bold">{child.nickname}</span>
+                <span>（{GRADE_LABELS[child.grade]}）</span>
+              </span>
+              {onPlay ? (
+                <Button
+                  size="parent"
+                  disabled={starting !== null}
+                  aria-label={`讓 ${child.nickname} 開始遊玩`}
+                  onClick={() => void play(child)}
+                >
+                  開始遊玩
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
       )}
+      {playError ? (
+        <p role="alert" className="text-parent font-bold" data-testid="play-start-error">
+          {playError}
+        </p>
+      ) : null}
       <form
         className="flex flex-col gap-3 rounded-xl bg-white p-4"
         onSubmit={(e) => void submit(e)}

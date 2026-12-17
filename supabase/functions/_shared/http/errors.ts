@@ -9,6 +9,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   event_conflict: 409,
   session_closed: 409,
   no_more_hints: 409,
+  level_incomplete: 409,
   content_error: 500,
   internal: 500,
 };

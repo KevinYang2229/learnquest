@@ -1,50 +1,18 @@
-import { createClient, type Session } from '@supabase/supabase-js';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { GAME_E2E_URL } from './support/game';
+import {
+  deleteTestUsers,
+  signedInParent,
+  supabaseConfigured,
+  useSession,
+} from './support/supabase';
 
-// Real backend: the learnquest DEV project from .env.local. Skipped (never "passed") without it.
-try {
-  process.loadEnvFile('.env.local');
-} catch {
-  // no local env file: the suite below is skipped
-}
-const url = process.env.SUPABASE_URL ?? '';
-const publishable = process.env.SUPABASE_PUBLISHABLE_KEY ?? '';
-const secret = process.env.SUPABASE_SECRET_KEY ?? '';
-const configured = url !== '' && publishable !== '' && secret !== '';
-
-const noSession = { auth: { persistSession: false, autoRefreshToken: false } } as const;
-const createdUsers: string[] = [];
-
-async function signedInSession(label: string): Promise<Session> {
-  const admin = createClient(url, secret, noSession);
-  const email = `e2e-${label}-${crypto.randomUUID()}@example.com`;
-  const password = `${crypto.randomUUID()}Aa1!`;
-  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-  if (created.error) throw created.error;
-  createdUsers.push(created.data.user.id);
-  const client = createClient(url, publishable, noSession);
-  const { data, error } = await client.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  return data.session;
-}
-
-/** Puts the parent session where supabase-js keeps it, before the app boots. */
-async function useSession(page: Page, session: Session): Promise<void> {
-  const key = `sb-${new URL(url).hostname.split('.')[0] ?? ''}-auth-token`;
-  await page.addInitScript(([storageKey, value]) => localStorage.setItem(storageKey, value), [
-    key,
-    JSON.stringify(session),
-  ] as const);
-}
+const signedInSession = async (label: string) => (await signedInParent(label)).session;
 
 test.describe('T06 parent area (DEV Supabase)', () => {
-  test.skip(!configured, 'SUPABASE_* not set in .env.local');
+  test.skip(!supabaseConfigured, 'SUPABASE_* not set in .env.local');
 
-  test.afterAll(async () => {
-    const admin = createClient(url, secret, noSession);
-    for (const id of createdUsers.splice(0)) await admin.auth.admin.deleteUser(id);
-  });
+  test.afterAll(deleteTestUsers);
 
   test('signed-out visitors are sent to /login, which asks for an e-mail', async ({ page }) => {
     await page.goto(`${GAME_E2E_URL}parent/children`);

@@ -6,7 +6,7 @@ import { HttpError } from './http/errors';
 import { listLevels } from './modules/content/service';
 import { createChild, issueChildSession } from './modules/families/service';
 import { requestHint, submitAttempt } from './modules/learning/service';
-import { createSession } from './modules/sessions/service';
+import { completeSession, createSession } from './modules/sessions/service';
 
 export interface ApiDeps {
   parents: ParentGateway;
@@ -21,7 +21,7 @@ export interface ApiDeps {
 
 type Route =
   | { name: 'children' | 'child-sessions' | 'levels' | 'sessions' }
-  | { name: 'attempts' | 'hints'; sessionId: string };
+  | { name: 'attempts' | 'hints' | 'complete'; sessionId: string };
 
 const sessionIdSchema = z.uuid();
 
@@ -33,10 +33,15 @@ function matchRoute(method: string, pathname: string): Route | null {
   if (method === 'POST' && path === '/child-sessions') return { name: 'child-sessions' };
   if (method === 'GET' && path === '/levels') return { name: 'levels' };
   if (method === 'POST' && path === '/sessions') return { name: 'sessions' };
-  const match = /^\/sessions\/([^/]+)\/(attempts|hints)$/.exec(path);
-  if (method === 'POST' && match?.[1] && (match[2] === 'attempts' || match[2] === 'hints')) {
+  const match = /^\/sessions\/([^/]+)\/(attempts|hints|complete)$/.exec(path);
+  const action = match?.[2];
+  if (
+    method === 'POST' &&
+    match?.[1] &&
+    (action === 'attempts' || action === 'hints' || action === 'complete')
+  ) {
     if (!sessionIdSchema.safeParse(match[1]).success) return null;
-    return { name: match[2], sessionId: match[1] };
+    return { name: action, sessionId: match[1] };
   }
   return null;
 }
@@ -82,6 +87,8 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
         );
       case 'hints':
         return requestHint(deps.store, await childClaims(request), route.sessionId, request);
+      case 'complete':
+        return completeSession(deps.store, await childClaims(request), route.sessionId);
     }
   }
 

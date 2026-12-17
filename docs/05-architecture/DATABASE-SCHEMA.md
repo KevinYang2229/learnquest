@@ -7,3 +7,5 @@
 註（T06，ADR-021）：已實作 families、family_members、consents、children；children 加 unique(family_id,id) 供複合 FK；輔助函式在 private schema；同意版本由 private.current_policy_version() 決定。
 
 註（T07，ADR-022）：已實作 levels、level_versions、sessions、attempts、hint_events。sessions.version_id 固定教材版本（複合 FK 至 level_versions），已發布版本由 trigger 禁止修改；attempts unique(session_id, client_event_id) 去重，partial unique index 保證每題只有一筆 is_first；hint_events 以 event_id 為主鍵。五張表 RLS 開啟且對 anon／authenticated revoke all，只由 Edge service role 存取。
+
+註（T08，ADR-023）：已實作 reward_ledger（unique(child_id, level_id, reason)，reason 目前只有 first_completion；複合 FK 至 children 與 sessions）與 `complete_session` 交易函式（只授權 service_role）。sessions 新增部分唯一索引 sessions_one_active_per_level（child_id, level_id where status = 'active'）。skill_progress 未建，熟練度由 T09 從 attempts 計算。

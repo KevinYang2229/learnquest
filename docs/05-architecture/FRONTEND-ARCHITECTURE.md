@@ -46,3 +46,4 @@ Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件
 
 註（T05，ADR-019）：game 已採 React Router 8.5.5，路由集中於 apps/game/src/routes；`/` 轉址 `/demo`；`/__templates` 僅 dev 與 E2E build。GameStage 為宣告式（task／feedback／completed）。
 註（T06，ADR-021）：game 新增 /login（信箱登入連結）與 /parent/children（同意、兒童檔案），lazy 載入；Supabase 用戶端在 apps/game/src/services/supabase.ts，僅 publishable key。
+註（T08，ADR-023）：game 新增兒童模式 /play/map、/play/level/:levelId、/play/result（lazy）。兒童 token 只存在記憶體（features/adventure/model/child-session.ts），離開兒童模式或到期即清除；HTTP 封裝在 services/api/client.ts，回應一律以 contracts Zod 驗證。

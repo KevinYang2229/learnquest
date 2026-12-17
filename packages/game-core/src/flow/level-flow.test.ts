@@ -3,6 +3,7 @@ import {
   createLevelFlow,
   currentTaskId,
   reduceLevelFlow,
+  resumeLevelFlow,
   type LevelFlowEvent,
   type LevelFlowState,
 } from './level-flow';
@@ -89,5 +90,27 @@ describe('level flow', () => {
 
   it('rejects an empty level', () => {
     expect(() => createLevelFlow([])).toThrow();
+  });
+});
+
+describe('resumeLevelFlow (T08)', () => {
+  const ids = ['t1', 't2', 't3'];
+
+  it('starts at the first unsolved task with its hints already shown', () => {
+    const state = resumeLevelFlow(ids, ['t1'], { t1: 2, t2: 1 });
+    expect(state).toMatchObject({ phase: 'intro', taskIndex: 1, hintsShown: 1, attempts: 0 });
+    expect(currentTaskId(reduceLevelFlow(state, { type: 'start' }))).toBe('t2');
+  });
+
+  it('nothing solved behaves like a new level', () => {
+    expect(resumeLevelFlow(ids, [], {})).toEqual(createLevelFlow(ids));
+  });
+
+  it('an unsolved task before a solved one is not skipped', () => {
+    expect(resumeLevelFlow(ids, ['t2'], {}).taskIndex).toBe(0);
+  });
+
+  it('every task solved → complete (the host then completes the session)', () => {
+    expect(resumeLevelFlow(ids, ['t3', 't1', 't2'], {}).phase).toBe('complete');
   });
 });

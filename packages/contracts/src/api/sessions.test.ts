@@ -9,6 +9,7 @@ import {
   attemptResponseSchema,
   childSessionRequestSchema,
   childSessionResponseSchema,
+  completeSessionResponseSchema,
   createSessionRequestSchema,
   hintRequestSchema,
   hintResponseSchema,
@@ -45,7 +46,10 @@ const cases: Case[] = [
   {
     name: 'ApiError',
     zod: apiErrorSchema,
-    valid: [{ code: 'event_conflict', message: 'x', requestId: 'r1' }],
+    valid: [
+      { code: 'event_conflict', message: 'x', requestId: 'r1' },
+      { code: 'level_incomplete', message: 'x', requestId: 'r1' },
+    ],
     invalid: [{ code: 'teapot', message: 'x', requestId: 'r1' }, { code: 'internal' }],
   },
   {
@@ -63,8 +67,37 @@ const cases: Case[] = [
   {
     name: 'LevelListResponse',
     zod: levelListResponseSchema,
-    valid: [{ levels: [] }, { levels: [{ levelId: 'equal-groups-01', grade: 3, accessTier: 'free', version: 1 }] }],
-    invalid: [{ levels: [{ levelId: 'Bad Slug', grade: 3, accessTier: 'free', version: 1 }] }],
+    valid: [
+      { levels: [], totalStars: 0 },
+      {
+        levels: [
+          { levelId: 'equal-groups-01', grade: 3, accessTier: 'free', version: 1, completed: true, stars: 10 },
+        ],
+        totalStars: 10,
+      },
+    ],
+    invalid: [
+      { levels: [] },
+      { levels: [{ levelId: 'equal-groups-01', grade: 3, accessTier: 'free', version: 1 }], totalStars: 0 },
+      {
+        levels: [{ levelId: 'Bad Slug', grade: 3, accessTier: 'free', version: 1, completed: false, stars: 0 }],
+        totalStars: 0,
+      },
+      { levels: [], totalStars: -1 },
+    ],
+  },
+  {
+    name: 'CompleteSessionResponse',
+    zod: completeSessionResponseSchema,
+    valid: [
+      { firstCompletion: true, starsAwarded: 10, totalStars: 30, duplicate: false },
+      { firstCompletion: false, starsAwarded: 0, totalStars: 30, duplicate: true },
+    ],
+    invalid: [
+      { firstCompletion: true, starsAwarded: -10, totalStars: 0, duplicate: false },
+      { firstCompletion: true, starsAwarded: 10, totalStars: 10 },
+      { firstCompletion: true, starsAwarded: 1.5, totalStars: 10, duplicate: false },
+    ],
   },
   {
     name: 'CreateSessionRequest',

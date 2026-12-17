@@ -1,7 +1,9 @@
 import {
   apiErrorSchema,
   attemptResponseSchema,
+  completeSessionResponseSchema,
   createSessionResponseSchema,
+  levelListResponseSchema,
 } from '@learnopia/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApi } from './app';
@@ -160,7 +162,17 @@ describe('levels and sessions', () => {
   it('lists published levels for the child’s grade', async () => {
     const response = await call('GET', '/levels', await childToken());
     expect(await json(response)).toEqual({
-      levels: [{ levelId: 'pin-test', grade: 3, accessTier: 'free', version: 1 }],
+      levels: [
+        {
+          levelId: 'pin-test',
+          grade: 3,
+          accessTier: 'free',
+          version: 1,
+          completed: false,
+          stars: 0,
+        },
+      ],
+      totalStars: 0,
     });
   });
 
@@ -323,8 +335,19 @@ describe('attempts', () => {
       'invalid_request',
     );
 
+    // Coming back to the unfinished level resumes the same session, still on v1.
+    const resumed = createSessionResponseSchema.parse(
+      await json(await call('POST', '/sessions', token, { childId: CHILD_A, levelId: 'pin-test' })),
+    );
+    expect(resumed).toMatchObject({ sessionId, version: 1, resumed: true });
+
+    // After completing it, a replay starts a new session on the published v2.
+    expect((await call('POST', `/sessions/${sessionId}/complete`, token)).status).toBe(200);
     const fresh = await call('POST', '/sessions', token, { childId: CHILD_A, levelId: 'pin-test' });
-    expect(createSessionResponseSchema.parse(await json(fresh)).version).toBe(2);
+    expect(createSessionResponseSchema.parse(await json(fresh))).toMatchObject({
+      version: 2,
+      resumed: false,
+    });
   });
 
   it('closed sessions refuse new attempts but still replay old ones', async () => {
@@ -438,5 +461,144 @@ describe('HTTP surface', () => {
       levelId: 'broken',
     });
     await expectError(response, 500, 'content_error');
+  });
+});
+
+describe('completion and rewards (T08)', () => {
+  const complete = (sessionId: string, token: string) =>
+    call('POST', `/sessions/${sessionId}/complete`, token);
+
+  async function solvedSession(token: string): Promise<string> {
+    const sessionId = await startSession(token);
+    const solved = attemptResponseSchema.parse(
+      await json(await call('POST', `/sessions/${sessionId}/attempts`, token, attempt([4, 4, 4]))),
+    );
+    expect(solved.correct).toBe(true);
+    return sessionId;
+  }
+
+  async function map(token: string) {
+    return levelListResponseSchema.parse(await json(await call('GET', '/levels', token)));
+  }
+
+  it('refuses to complete while a task has no correct answer', async () => {
+    const token = await childToken();
+    const sessionId = await startSession(token);
+    await call('POST', `/sessions/${sessionId}/attempts`, token, attempt([5, 4, 3]));
+    await expectError(await complete(sessionId, token), 409, 'level_incomplete');
+    expect(store.rewards).toHaveLength(0);
+  });
+
+  it('grants the first-completion stars once; a retry returns the same result', async () => {
+    const token = await childToken();
+    const sessionId = await solvedSession(token);
+    const first = completeSessionResponseSchema.parse(await json(await complete(sessionId, token)));
+    expect(first).toEqual({
+      firstCompletion: true,
+      starsAwarded: 10,
+      totalStars: 10,
+      duplicate: false,
+    });
+    const retry = completeSessionResponseSchema.parse(await json(await complete(sessionId, token)));
+    expect(retry).toEqual({ ...first, duplicate: true });
+    expect(store.rewards).toHaveLength(1);
+    expect(await map(token)).toMatchObject({
+      levels: [{ levelId: 'pin-test', completed: true, stars: 10 }],
+      totalStars: 10,
+    });
+  });
+
+  it('a replay completes again but never pays twice (T08 acceptance)', async () => {
+    const token = await childToken();
+    await complete(await solvedSession(token), token);
+    const replay = await solvedSession(token);
+    const result = completeSessionResponseSchema.parse(await json(await complete(replay, token)));
+    expect(result).toEqual({
+      firstCompletion: false,
+      starsAwarded: 0,
+      totalStars: 10,
+      duplicate: false,
+    });
+    expect(store.rewards).toHaveLength(1);
+    expect((await map(token)).totalStars).toBe(10);
+  });
+
+  it('concurrent completions of one session pay once', async () => {
+    const token = await childToken();
+    const sessionId = await solvedSession(token);
+    const results = await Promise.all(
+      Array.from({ length: 5 }, async () =>
+        completeSessionResponseSchema.parse(await json(await complete(sessionId, token))),
+      ),
+    );
+    expect(results.filter((r) => !r.duplicate)).toHaveLength(1);
+    expect(results.every((r) => r.starsAwarded === 10 && r.totalStars === 10)).toBe(true);
+    expect(store.rewards).toHaveLength(1);
+  });
+
+  it('rewards are per child: another family’s child starts from zero', async () => {
+    const tokenA = await childToken();
+    await complete(await solvedSession(tokenA), tokenA);
+    const tokenB = await childToken('jwt-b', CHILD_B);
+    expect((await map(tokenB)).totalStars).toBe(0);
+    expect((await map(tokenB)).levels[0]).toMatchObject({ completed: false, stars: 0 });
+  });
+
+  it('another child cannot complete the session', async () => {
+    const sessionId = await solvedSession(await childToken());
+    const other = await childToken('jwt-b', CHILD_B);
+    await expectError(await complete(sessionId, other), 403, 'forbidden');
+    expect(store.rewards).toHaveLength(0);
+  });
+
+  it('an abandoned session cannot be completed', async () => {
+    const token = await childToken();
+    const sessionId = await solvedSession(token);
+    const session = store.sessions.get(sessionId);
+    if (session) session.status = 'abandoned';
+    await expectError(await complete(sessionId, token), 409, 'session_closed');
+  });
+
+  it('needs a child token', async () => {
+    const sessionId = await solvedSession(await childToken());
+    await expectError(await complete(sessionId, ''), 401, 'unauthenticated');
+    await expectError(await complete(sessionId, 'jwt-a'), 401, 'unauthenticated');
+  });
+});
+
+describe('resuming an unfinished level (T08)', () => {
+  it('returns the same session with the solved tasks and hints already shown', async () => {
+    const token = await childToken();
+    const first = createSessionResponseSchema.parse(
+      await json(await call('POST', '/sessions', token, { childId: CHILD_A, levelId: 'pin-test' })),
+    );
+    expect(first).toMatchObject({ resumed: false, progress: { solvedTaskIds: [], hintsUsed: {} } });
+    await call('POST', `/sessions/${first.sessionId}/hints`, token, {
+      taskId: 't1',
+      clientEventId: crypto.randomUUID(),
+    });
+    await call('POST', `/sessions/${first.sessionId}/attempts`, token, attempt([4, 4, 4]));
+
+    const again = createSessionResponseSchema.parse(
+      await json(await call('POST', '/sessions', token, { childId: CHILD_A, levelId: 'pin-test' })),
+    );
+    expect(again).toMatchObject({
+      sessionId: first.sessionId,
+      resumed: true,
+      progress: { solvedTaskIds: ['t1'], hintsUsed: { t1: 1 } },
+    });
+  });
+
+  it('concurrent starts share one active session', async () => {
+    const token = await childToken();
+    const ids = await Promise.all(Array.from({ length: 4 }, () => startSession(token)));
+    expect(new Set(ids).size).toBe(1);
+    expect([...store.sessions.values()].filter((s) => s.status === 'active')).toHaveLength(1);
+  });
+
+  it('each child has their own active session', async () => {
+    const a = await startSession(await childToken());
+    const b = await startSession(await childToken('jwt-b', CHILD_B), CHILD_B);
+    expect(a).not.toBe(b);
   });
 });

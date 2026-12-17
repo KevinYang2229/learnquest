@@ -12,6 +12,7 @@ export const API_ERROR_CODES = [
   'session_closed',
   'no_more_hints',
   'entitlement_required',
+  'level_incomplete',
   'content_error',
   'internal',
 ] as const;
@@ -38,17 +39,30 @@ export const childSessionResponseSchema = z.strictObject({
 });
 export type ChildSessionResponse = z.infer<typeof childSessionResponseSchema>;
 
-// GET /levels (child token).
+/** Stars for the first completion of a level (GDD: 10, provisional). Replays earn nothing. */
+export const FIRST_COMPLETION_STARS = 10;
+const starsSchema = z.int().min(0);
+
+// GET /levels (child token): the map, with this child's progress (T08).
 export const levelSummarySchema = z.strictObject({
   levelId: levelSlugSchema,
   grade: z.union([z.literal(2), z.literal(3)]),
   accessTier: z.enum(['free', 'premium']),
   version: z.int().min(1),
+  /** The child completed this level at least once. */
+  completed: z.boolean(),
+  /** Stars this child earned on this level. */
+  stars: starsSchema,
 });
 export type LevelSummary = z.infer<typeof levelSummarySchema>;
-export const levelListResponseSchema = z.strictObject({ levels: z.array(levelSummarySchema) });
+export const levelListResponseSchema = z.strictObject({
+  levels: z.array(levelSummarySchema),
+  totalStars: starsSchema,
+});
+export type LevelListResponse = z.infer<typeof levelListResponseSchema>;
 
 // POST /sessions (child token): the session is pinned to the published version at start.
+// An unfinished session of the same level is resumed instead of starting over (GDD).
 export const createSessionRequestSchema = z.strictObject({
   childId: z.uuid(),
   levelId: levelSlugSchema,
@@ -60,6 +74,13 @@ export const createSessionResponseSchema = z.strictObject({
   version: z.int().min(1),
   /** Public payload only; private scoring never leaves the server. */
   level: levelSchema,
+  /** True when an unfinished session was resumed. */
+  resumed: z.boolean(),
+  /** Server-recorded progress of this session: solved tasks and hints already shown. */
+  progress: z.strictObject({
+    solvedTaskIds: z.array(taskIdSchema),
+    hintsUsed: z.record(taskIdSchema, z.int().min(0)),
+  }),
 });
 export type CreateSessionResponse = z.infer<typeof createSessionResponseSchema>;
 
@@ -97,3 +118,15 @@ export type HintResponse = z.infer<typeof hintResponseSchema>;
 export const createChildResponseSchema = z.strictObject({
   childId: z.uuid(),
 });
+export type CreateChildResponse = z.infer<typeof createChildResponseSchema>;
+
+// POST /sessions/{id}/complete (child token): completes the level and grants the reward once.
+export const completeSessionResponseSchema = z.strictObject({
+  /** This session earned the first-completion reward. */
+  firstCompletion: z.boolean(),
+  starsAwarded: starsSchema,
+  totalStars: starsSchema,
+  /** True when the session was already completed: the original result is returned. */
+  duplicate: z.boolean(),
+});
+export type CompleteSessionResponse = z.infer<typeof completeSessionResponseSchema>;

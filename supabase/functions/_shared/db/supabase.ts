@@ -1,7 +1,7 @@
-import type { ChildInput, FeedbackCode, LevelSummary } from '@learnopia/contracts';
+import type { ChildInput, FeedbackCode } from '@learnopia/contracts';
 import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../../types/database';
-import type { ParentGateway, PlayStore } from './ports';
+import type { ParentGateway, PlayStore, PublishedLevelSummary } from './ports';
 
 type Db = SupabaseClient<Database>;
 const stateless = { auth: { persistSession: false, autoRefreshToken: false } } as const;
@@ -109,7 +109,7 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
         'listLevels',
         await db
           .from('levels')
-          .select('slug, grade, access_tier, current_version_id')
+          .select('id, slug, grade, access_tier, current_version_id')
           .eq('grade', grade)
           .not('current_version_id', 'is', null)
           .order('slug'),
@@ -125,12 +125,26 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
           .eq('status', 'published'),
       );
       const byId = new Map(versions.map((v) => [v.id, v.version]));
-      return levels.flatMap((l): LevelSummary[] => {
+      return levels.flatMap((l): PublishedLevelSummary[] => {
         const version = l.current_version_id ? byId.get(l.current_version_id) : undefined;
         if (version === undefined || (l.grade !== 2 && l.grade !== 3)) return [];
         if (l.access_tier !== 'free' && l.access_tier !== 'premium') return [];
-        return [{ levelId: l.slug, grade: l.grade, accessTier: l.access_tier, version }];
+        return [
+          { levelUuid: l.id, levelId: l.slug, grade: l.grade, accessTier: l.access_tier, version },
+        ];
       });
+    },
+
+    async rewardsByLevel(childId) {
+      const rows = must(
+        'rewardsByLevel',
+        await db.from('reward_ledger').select('level_id, amount').eq('child_id', childId),
+      );
+      const byLevel = new Map<string, number>();
+      for (const row of rows) {
+        byLevel.set(row.level_id, (byLevel.get(row.level_id) ?? 0) + row.amount);
+      }
+      return [...byLevel].map(([levelUuid, stars]) => ({ levelUuid, stars }));
     },
 
     async findPublishedLevel(slug) {
@@ -157,20 +171,35 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
     },
 
     async createSession({ familyId, childId, levelUuid, versionId }) {
-      const row = must(
-        'createSession',
+      const { data, error } = await db
+        .from('sessions')
+        .insert({
+          family_id: familyId,
+          child_id: childId,
+          level_id: levelUuid,
+          version_id: versionId,
+        })
+        .select('id')
+        .single();
+      if (error?.code === '23505' && error.message.includes('sessions_one_active_per_level')) {
+        return 'active_exists';
+      }
+      if (error) throw new StoreError('createSession', error);
+      return { sessionId: data.id };
+    },
+
+    async findActiveSession(childId, levelUuid) {
+      const row = maybe(
+        'findActiveSession',
         await db
           .from('sessions')
-          .insert({
-            family_id: familyId,
-            child_id: childId,
-            level_id: levelUuid,
-            version_id: versionId,
-          })
           .select('id')
-          .single(),
+          .eq('child_id', childId)
+          .eq('level_id', levelUuid)
+          .eq('status', 'active')
+          .maybeSingle(),
       );
-      return row.id;
+      return row?.id ?? null;
     },
 
     async findSession(sessionId) {
@@ -242,6 +271,14 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
       return rows.length > 0;
     },
 
+    async listSolvedTaskIds(sessionId) {
+      const rows = must(
+        'listSolved',
+        await db.from('attempts').select('task_id').eq('session_id', sessionId).eq('correct', true),
+      );
+      return [...new Set(rows.map((r) => r.task_id))];
+    },
+
     async insertAttempt(attempt) {
       const { error } = await db.from('attempts').insert({
         id: attempt.id,
@@ -289,6 +326,30 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
         return 'duplicate_event';
       if (error.code === '23505') return 'index_conflict';
       throw new StoreError('insertHint', error);
+    },
+
+    async completeSession(sessionId, rewardStars) {
+      const rows = must(
+        'completeSession',
+        await db.rpc('complete_session', { p_session_id: sessionId, p_reward: rewardStars }),
+      );
+      const row = rows[0];
+      if (!row) throw new Error('completeSession returned no row');
+      switch (row.outcome) {
+        case 'completed':
+        case 'already_completed':
+          return {
+            outcome: row.outcome,
+            starsAwarded: row.stars_awarded,
+            totalStars: row.total_stars,
+          };
+        case 'incomplete':
+        case 'closed':
+        case 'not_found':
+          return { outcome: row.outcome };
+        default:
+          throw new Error('completeSession returned an unknown outcome');
+      }
     },
   };
 }

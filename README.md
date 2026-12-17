@@ -1,5 +1,5 @@
 # Learnopia Development Kit
-兒童互動數學冒險，Web 優先。T00–T07 已實作 pnpm workspace、教材契約、Phaser bridge、三種互動模板（佔位圖形）、純判分與提示、訪客試玩（/demo）、家長登入與兒童檔案（RLS）、session／作答／提示 Edge API（去重與版本固定）；其餘任務待實作。
+兒童互動數學冒險，Web 優先。T00–T08 已實作 pnpm workspace、教材契約、Phaser bridge、三種互動模板（佔位圖形）、純判分與提示、訪客試玩（/demo）、家長登入與兒童檔案（RLS）、session／作答／提示 Edge API（去重與版本固定）、兒童模式地圖與首次完成獎勵（重玩不重複發獎）；其餘任務待實作。
 ## 開始
 1. 將本目錄內容放到 repository 根目錄。
 2. AI Agent 先讀 AGENTS.md、docs/01-product/MVP-SCOPE.md、docs/05-architecture/DECISIONS.md。
@@ -35,7 +35,7 @@ React + TypeScript + Tailwind CSS v4 + Native CSS；Phaser 負責遊戲場景。
 需求：Node 24.14.0（見 .nvmrc）、pnpm 10.33.0。
 ```bash
 pnpm install --frozen-lockfile
-pnpm dev          # marketing :3200、game :5273（/demo 試玩、/__templates 模板預覽）、admin :5274
+pnpm dev          # marketing :3200、game :5273（/demo 試玩、/play 兒童模式、/__templates 模板預覽）、admin :5274
 pnpm lint         # ESLint + 依賴邊界／循環檢查 + Prettier
 pnpm typecheck
 pnpm test         # Vitest（unit + integration）

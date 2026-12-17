@@ -11,6 +11,7 @@ function fakeAuth(sendLink: ParentAuth['sendLink']): ParentAuth {
     sendLink,
     signOut: vi.fn(() => Promise.resolve()),
     currentUserId: vi.fn(() => Promise.resolve(null)),
+    accessToken: vi.fn(() => Promise.resolve(null)),
     onChange: vi.fn(() => () => undefined),
   };
 }

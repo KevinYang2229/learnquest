@@ -2,7 +2,9 @@ import type { ChildInput, ChildProfile } from '@learnopia/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { childSessionStore } from '@/features/adventure/model/child-session';
+import { ApiFailure } from '@/services/api/client';
 import type { ParentAuth } from '@/features/auth/api/auth';
 import { FamilyApiError, type FamilyApi } from '@/features/parent/api/family';
 import { ParentChildrenRoute } from './ParentChildrenRoute';
@@ -12,9 +14,15 @@ interface FakeOptions {
   signedIn?: boolean;
   consented?: boolean;
   failCreate?: boolean;
+  failPlay?: boolean;
 }
 
-function fakeServices({ signedIn = true, consented = false, failCreate = false }: FakeOptions) {
+function fakeServices({
+  signedIn = true,
+  consented = false,
+  failCreate = false,
+  failPlay = false,
+}: FakeOptions) {
   let familyId: string | null = consented ? 'fam-1' : null;
   let hasConsent = consented;
   const profiles: ChildProfile[] = [];
@@ -22,6 +30,7 @@ function fakeServices({ signedIn = true, consented = false, failCreate = false }
     sendLink: vi.fn(() => Promise.resolve({ ok: true as const })),
     signOut: vi.fn(() => Promise.resolve()),
     currentUserId: () => Promise.resolve(signedIn ? 'parent-1' : null),
+    accessToken: () => Promise.resolve(signedIn ? 'parent-jwt' : null),
     onChange: () => () => undefined,
   };
   const family: FamilyApi = {
@@ -40,7 +49,15 @@ function fakeServices({ signedIn = true, consented = false, failCreate = false }
       return Promise.resolve(child);
     }),
   };
-  const services: ParentServices = { auth, family };
+  const startChildSession = vi.fn((childId: string) =>
+    failPlay
+      ? Promise.reject(new ApiFailure('forbidden', 403))
+      : Promise.resolve({
+          scopedToken: `child-token-${childId}`,
+          expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+        }),
+  );
+  const services: ParentServices = { auth, family, startChildSession };
   return services;
 }
 
@@ -50,6 +67,7 @@ function renderRoute(services: ParentServices, entry = '/parent/children') {
       { path: '/parent/children', element: <ParentChildrenRoute /> },
       { path: '/login', element: <LoginProbe /> },
       { path: '/demo', element: <p>demo page</p> },
+      { path: '/play/map', element: <p>map page</p> },
     ],
     { initialEntries: [entry] },
   );
@@ -65,6 +83,8 @@ function LoginProbe() {
   const { search } = useLocation();
   return <p>login page{search}</p>;
 }
+
+afterEach(() => childSessionStore.clear());
 
 describe('ParentChildrenRoute', () => {
   it('redirects a signed-out visitor to /login', async () => {
@@ -138,5 +158,35 @@ describe('ParentChildrenRoute', () => {
     await user.click(await screen.findByRole('button', { name: '登出' }));
     expect(services.auth.signOut).toHaveBeenCalled();
     expect(await screen.findByText('login page')).toBeInTheDocument();
+  });
+
+  it('starts child mode: issues a child token for that child and opens the map (T08)', async () => {
+    const user = userEvent.setup();
+    const services = fakeServices({ consented: true });
+    renderRoute(services);
+    await user.type(await screen.findByLabelText('暱稱'), '小兔');
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    await user.click(await screen.findByRole('button', { name: '讓 小兔 開始遊玩' }));
+
+    expect(await screen.findByText('map page')).toBeInTheDocument();
+    const session = childSessionStore.get();
+    expect(session).toMatchObject({ nickname: '小兔' });
+    expect(services.startChildSession).toHaveBeenCalledWith(session?.childId);
+    expect(session?.token).toBe(`child-token-${session?.childId ?? ''}`);
+  });
+
+  it('stays in the parent area when the child token cannot be issued', async () => {
+    const user = userEvent.setup();
+    renderRoute(fakeServices({ consented: true, failPlay: true }));
+    await user.type(await screen.findByLabelText('暱稱'), '小熊');
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    await user.click(await screen.findByRole('button', { name: '讓 小熊 開始遊玩' }));
+    expect(await screen.findByTestId('play-start-error')).toHaveTextContent('目前無法開始遊玩');
+    expect(childSessionStore.get()).toBeNull();
+  });
+
+  it('explains an expired child session', async () => {
+    renderRoute(fakeServices({ consented: true }), '/parent/children?play=expired');
+    expect(await screen.findByTestId('play-expired')).toHaveTextContent('已完成的題目都已保存');
   });
 });
