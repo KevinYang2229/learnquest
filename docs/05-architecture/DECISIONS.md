@@ -109,3 +109,18 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 3. 素材命名採 v0.6 的 kebab-case（`v01-player-walk-ne-v1.webp`）；ART-DIRECTION 的底線格式不再使用。
 4. 試玩只記錄代號、年級與裝置，不錄影、不錄音；同意書範本使用前須經專業審查。
 後果：V01 狀態為「送審包完成，等待概念稿」。G1–G5 是否通過由人工判定，工程不會代為宣稱通過。
+
+## ADR-021｜T06 家長登入、家庭、同意與 RLS
+狀態：採用（T06 實作，待人工審核）。日期：2026-12-17。
+背景：T06 驗收為「跨家庭拒絕」。本機沒有可用的 Docker 與 Supabase CLI，使用者選擇線上專用 dev project `learnquest`（ref dfkeueegxlqrbjaymzrl，首爾）。CI-CD-PIPELINE 允許獨立 dev project；staging 與正式環境須另開 project。
+決策：
+1. 資料表：新增 `families`、`family_members`、`consents`、`children`（DEVELOPMENT-SPEC §5）。兒童只存暱稱、年級、avatar_id；暱稱 1–12 字，資料庫層也拒絕信箱與 6 位以上數字。`children` 加上 unique(family_id, id)，供 T07 sessions 建複合 FK。
+2. RLS 與權限：四張表都啟用 RLS，預設拒絕；anon 沒有任何權限。家長只能讀自己家庭的資料，只能新增兒童，且只能修改 nickname、grade、avatar_id（欄位層級授權）。家長不能直接寫入 families、members、consents。輔助函式放在不對外的 `private` schema。
+3. 同意：`accept_consent(p_policy_version)` 為 SECURITY DEFINER，在同一個交易裡建立家庭、成員與同意紀錄，可重複呼叫。版本必須等於 contracts 的 `CONSENT_POLICY_VERSION`（draft-2026-12-17，草稿待法律審查）。沒有目前版本的同意就不能建立兒童（F02）。Supabase advisor 對這個函式提出 WARN（signed-in 可執行 SECURITY DEFINER），經評估屬刻意設計。
+4. 登入：家長以信箱登入連結登入（signInWithOtp＋PKCE，回到 `/parent/children`）。預設寄信服務不允許編輯範本，無法提供 6 位數驗證碼；正式上線前須設定自訂 SMTP，屆時可改回驗證碼。dev 預設寄信服務只寄給組織成員信箱，且每小時有寄信上限。
+5. 前端：game 新增 `/login`、`/parent/children`，兩頁都 lazy 載入，訪客試玩不會載入 Supabase 用戶端。瀏覽器只使用 publishable key，會以 Zod 拒絕 `sb_secret_`；E2E 會檢查 bundle 不含 secret。
+6. 契約：contracts 新增 `childInputSchema`、`CONSENT_POLICY_VERSION`；OpenAPI `/children` 的 requestBody 改為參照 `components.schemas.ChildInput`，並以 Ajv 驗證與 Zod 一致。
+7. 範圍：兒童檔案先由家長端透過 RLS 直接讀寫；OpenAPI 的 `POST /children` 與兒童短效 token（`/child-sessions`）待 T07 建立 Edge API 時實作。撤回同意、匯出與刪除家庭資料屬 T14。
+8. 型別與 migration：`supabase/types/database.ts` 由 `generate_typescript_types` 產生，是 game 與 tests/rls 的唯一型別來源。migration 透過 Supabase MCP 套用，本機檔名版本與遠端一致（20261217080725）；之後改用鎖定版本的 Supabase CLI。
+驗證：`pnpm test:rls` 對 dev project 執行 21 項，含跨家庭讀寫刪拒絕、未同意不可建兒童、偽造同意或成員拒絕、private schema 不對外、暱稱 DB 約束。家長 E2E 涵蓋同意、建兒童、重新整理、另一家庭看不到。測試帳號用 admin API 建立（不寄信），結束後刪除，已以 SQL 確認無殘留。
+未完成：CI 尚未執行 RLS 與家長 E2E（需要 secrets，或改用本機 Supabase）；真實信件登入只做了人工流程設計，未自動化測試；同意書文字須法律審查。

@@ -5,3 +5,5 @@
 以 contracts/openapi.json 為初始機器契約，沿用 DEVELOPMENT-SPEC 第6節其餘端點。所有 API JSON，/v1，Bearer token；錯誤 {code,message,requestId}；400/401/403/409/429。POST attempts 使用 clientEventId 去重，同 ID 不同 payload 回409；完成重送返回既有結果。新增 POST /sessions/{id}/hints 由服務端記錄提示。付款 webhook 驗簽、核對商品金額、去重及亂序處理。正式金流供應商未選定。
 
 T04：POST /sessions/{id}/attempts 的 response 定義為 components.schemas.TaskResponse（distribute counts、compare selectedIndex、order sequence），與 Zod taskResponseSchema 一致（ADR-018）。格式不合法回 400，不記錄作答。
+
+註（T06，ADR-021）：`POST /children` 的 requestBody 改為參照 `components.schemas.ChildInput`（暱稱 1–12 字、不得含信箱或長串數字；grade 2 或 3）。T06 期間家長透過 RLS 直接寫入 children，Edge 端點於 T07 實作。

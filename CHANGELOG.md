@@ -1,3 +1,6 @@
+# T06｜2026-12-17
+家長登入（信箱登入連結）、家庭與同意、兒童檔案（暱稱、年級），以 RLS 隔離家庭。新增 migration 並套用至 dev project、`accept_consent` RPC、contracts ChildInput 與 OpenAPI 參照、`/login` 與 `/parent/children` 頁面、`pnpm test:rls` 跨家庭負向測試、家長 E2E 與 bundle secret 檢查。決策見 ADR-021。
+
 # V01 送審包｜2026-12-17
 新增 docs/09-visual/v01：美術需求書（風格板、場景、角色、HUD 概念稿與切片故事板）、素材清單與授權紀錄、兒童試玩計畫（同意書範本、觀察表）、G1–G5 驗收清單。任務沿用比較、分配、排序三模板；本次無程式、無美術。決策見 ADR-020。
 

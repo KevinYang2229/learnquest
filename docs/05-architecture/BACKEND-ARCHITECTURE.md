@@ -45,3 +45,5 @@ supabase/
 
 ## 驗收與限制
 本機 Supabase migration 可重建；RLS 跨家庭拒絕；過期 token、錯誤角色、重送、並發完成、webhook 驗簽及亂序測試。正式金流未選、完整 SQL 與 OpenAPI response 尚待實作；不得自行啟用正式收費或破壞性 migration。教材發布須教師審核，AI 不接收兒童資料。
+
+註（T06，ADR-021）：已建立 supabase/migrations（families、family_members、consents、children＋RLS）與 supabase/types/database.ts；tests/rls 對 dev project 驗證跨家庭拒絕。functions/api 尚未建立（T07）。

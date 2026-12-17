@@ -14,10 +14,19 @@ const devRoutes: RouteObject[] = devToolsEnabled
     ]
   : [];
 
-// PAGE-INVENTORY: game owns /demo (later /login, /play/*, /parent/*).
+// PAGE-INVENTORY: game owns /demo, /login, /parent/* (later /play/*).
 export const routes: RouteObject[] = [
   { path: '/', element: <Navigate to="/demo" replace /> },
   { path: '/demo', element: <DemoRoute /> },
+  // Parent area: lazy so the guest demo never loads the Supabase client.
+  {
+    path: '/login',
+    lazy: async () => ({ Component: (await import('./parent/LoginRoute')).default }),
+  },
+  {
+    path: '/parent/children',
+    lazy: async () => ({ Component: (await import('./parent/ParentChildrenRoute')).default }),
+  },
   ...devRoutes,
   { path: '*', element: <NotFoundRoute /> },
 ];

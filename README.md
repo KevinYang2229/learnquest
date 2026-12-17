@@ -1,5 +1,5 @@
 # Learnopia Development Kit
-兒童互動數學冒險，Web 優先。T00–T05 已實作 pnpm workspace、教材契約、Phaser bridge、三種互動模板（佔位圖形）、純判分與提示、訪客試玩（/demo）；其餘任務待實作，下一步為 V01。
+兒童互動數學冒險，Web 優先。T00–T06 已實作 pnpm workspace、教材契約、Phaser bridge、三種互動模板（佔位圖形）、純判分與提示、訪客試玩（/demo）、家長登入與兒童檔案（RLS）；其餘任務待實作，下一步為 V01。
 ## 開始
 1. 將本目錄內容放到 repository 根目錄。
 2. AI Agent 先讀 AGENTS.md、docs/01-product/MVP-SCOPE.md、docs/05-architecture/DECISIONS.md。
@@ -42,5 +42,6 @@ pnpm test         # Vitest（unit + integration）
 pnpm build        # 三 app production build
 pnpm exec playwright install chromium   # 首次
 pnpm test:e2e     # 需先 pnpm build；預覽埠 3100/4173/4174/4175
+pnpm test:rls     # RLS 整合測試，連 .env.local 指定的 Supabase dev project
 ```
-各 app 的環境變數範例在 apps/*/.env.example，實際 .env.local 不提交。版本與工具選型見 ADR-014。
+各 app 的環境變數範例在 apps/*/.env.example；根目錄 .env.example 列出 RLS 測試所需的 SUPABASE_*（只用 dev project）。實際 .env.local 不提交。版本與工具選型見 ADR-014。

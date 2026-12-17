@@ -1,0 +1,142 @@
+import type { ChildInput, ChildProfile } from '@learnopia/contracts';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+import type { ParentAuth } from '@/features/auth/api/auth';
+import { FamilyApiError, type FamilyApi } from '@/features/parent/api/family';
+import { ParentChildrenRoute } from './ParentChildrenRoute';
+import { ParentServicesContext, type ParentServices } from './parent-services';
+
+interface FakeOptions {
+  signedIn?: boolean;
+  consented?: boolean;
+  failCreate?: boolean;
+}
+
+function fakeServices({ signedIn = true, consented = false, failCreate = false }: FakeOptions) {
+  let familyId: string | null = consented ? 'fam-1' : null;
+  let hasConsent = consented;
+  const profiles: ChildProfile[] = [];
+  const auth: ParentAuth = {
+    sendLink: vi.fn(() => Promise.resolve({ ok: true as const })),
+    signOut: vi.fn(() => Promise.resolve()),
+    currentUserId: () => Promise.resolve(signedIn ? 'parent-1' : null),
+    onChange: () => () => undefined,
+  };
+  const family: FamilyApi = {
+    loadFamily: () =>
+      Promise.resolve(familyId ? { familyId, consented: hasConsent } : { familyId: null }),
+    acceptConsent: vi.fn(() => {
+      familyId = 'fam-1';
+      hasConsent = true;
+      return Promise.resolve(familyId);
+    }),
+    listChildren: () => Promise.resolve([...profiles]),
+    createChild: vi.fn((_familyId: string, input: ChildInput) => {
+      if (failCreate) return Promise.reject(new FamilyApiError('unavailable'));
+      const child: ChildProfile = { id: crypto.randomUUID(), avatarId: null, ...input };
+      profiles.push(child);
+      return Promise.resolve(child);
+    }),
+  };
+  const services: ParentServices = { auth, family };
+  return services;
+}
+
+function renderRoute(services: ParentServices, entry = '/parent/children') {
+  const router = createMemoryRouter(
+    [
+      { path: '/parent/children', element: <ParentChildrenRoute /> },
+      { path: '/login', element: <LoginProbe /> },
+      { path: '/demo', element: <p>demo page</p> },
+    ],
+    { initialEntries: [entry] },
+  );
+  render(
+    <ParentServicesContext.Provider value={services}>
+      <RouterProvider router={router} />
+    </ParentServicesContext.Provider>,
+  );
+  return router;
+}
+
+function LoginProbe() {
+  const { search } = useLocation();
+  return <p>login page{search}</p>;
+}
+
+describe('ParentChildrenRoute', () => {
+  it('redirects a signed-out visitor to /login', async () => {
+    renderRoute(fakeServices({ signedIn: false }));
+    expect(await screen.findByText('login page')).toBeInTheDocument();
+  });
+
+  it('a failed magic link sends the parent back to /login with an explanation flag', async () => {
+    renderRoute(
+      fakeServices({ signedIn: false }),
+      '/parent/children?error=access_denied&error_code=otp_expired',
+    );
+    expect(await screen.findByText('login page?link=expired')).toBeInTheDocument();
+  });
+
+  it('requires consent before a child profile can be created, then creates one', async () => {
+    const user = userEvent.setup();
+    const services = fakeServices({});
+    renderRoute(services);
+
+    const accept = await screen.findByRole('button', { name: '同意並繼續' });
+    expect(accept).toBeDisabled();
+    expect(screen.queryByLabelText('暱稱')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(accept);
+    expect(services.family.acceptConsent).toHaveBeenCalledTimes(1);
+
+    expect(await screen.findByTestId('children-empty')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('暱稱'), '  小兔  ');
+    await user.click(screen.getByLabelText('小三'));
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    expect(services.family.createChild).toHaveBeenCalledWith('fam-1', {
+      nickname: '小兔',
+      grade: 3,
+    });
+    expect(await screen.findByTestId('children-list')).toHaveTextContent('小兔（小三）');
+  });
+
+  it('declining consent offers the demo and creates nothing', async () => {
+    const user = userEvent.setup();
+    const services = fakeServices({});
+    renderRoute(services);
+    await user.click(await screen.findByRole('button', { name: '不同意' }));
+    expect(screen.getByRole('heading', { name: '未同意，無法建立兒童檔案' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '前往試玩' })).toHaveAttribute('href', '/demo');
+    expect(services.family.acceptConsent).not.toHaveBeenCalled();
+  });
+
+  it('rejects identifying nicknames before calling the API', async () => {
+    const user = userEvent.setup();
+    const services = fakeServices({ consented: true });
+    renderRoute(services);
+    await user.type(await screen.findByLabelText('暱稱'), '0912345678');
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('不能包含信箱或電話號碼');
+    expect(services.family.createChild).not.toHaveBeenCalled();
+  });
+
+  it('shows an error when creation fails', async () => {
+    const user = userEvent.setup();
+    renderRoute(fakeServices({ consented: true, failCreate: true }));
+    await user.type(await screen.findByLabelText('暱稱'), '小熊');
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    expect(await screen.findByText('目前無法建立，請稍後再試。')).toBeInTheDocument();
+  });
+
+  it('signs out back to /login', async () => {
+    const user = userEvent.setup();
+    const services = fakeServices({ consented: true });
+    renderRoute(services);
+    await user.click(await screen.findByRole('button', { name: '登出' }));
+    expect(services.auth.signOut).toHaveBeenCalled();
+    expect(await screen.findByText('login page')).toBeInTheDocument();
+  });
+});

@@ -45,3 +45,4 @@ Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件
 註：bridge 事件名稱已於 T02 依 GAME-ENGINE 定稿（task:submit、task:feedback、scene:dispose 等），見 ADR-016。
 
 註（T05，ADR-019）：game 已採 React Router 8.5.5，路由集中於 apps/game/src/routes；`/` 轉址 `/demo`；`/__templates` 僅 dev 與 E2E build。GameStage 為宣告式（task／feedback／completed）。
+註（T06，ADR-021）：game 新增 /login（信箱登入連結）與 /parent/children（同意、兒童檔案），lazy 載入；Supabase 用戶端在 apps/game/src/services/supabase.ts，僅 publishable key。

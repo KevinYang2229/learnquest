@@ -15,10 +15,12 @@
     "@learnopia/contracts": "workspace:*",
     "@learnopia/game-core": "workspace:*",
     "@learnopia/ui": "workspace:*",
+    "@supabase/supabase-js": "2.120.1",
     "phaser": "4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "8.5.5"
+    "react-router": "8.5.5",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",

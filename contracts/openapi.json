@@ -89,6 +89,30 @@
             }
           }
         ]
+      },
+      "ChildInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nickname",
+          "grade"
+        ],
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12,
+            "pattern": "^(?!\\s)(?!.*\\s$)(?!.*@)(?!.*[0-9]{6})",
+            "description": "兒童暱稱；不得含信箱或長串數字（避免可識別資料）"
+          },
+          "grade": {
+            "type": "integer",
+            "enum": [
+              2,
+              3
+            ]
+          }
+        }
       }
     }
   },
@@ -120,19 +144,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "required": [
-                  "nickname",
-                  "grade"
-                ],
-                "properties": {
-                  "nickname": {
-                    "type": "string"
-                  },
-                  "grade": {
-                    "type": "integer"
-                  }
-                }
+                "$ref": "#/components/schemas/ChildInput"
               }
             }
           }
