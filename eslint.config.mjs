@@ -110,6 +110,11 @@ export default tseslint.config(
     'marketing/admin may depend on ui and contracts only.',
   ),
   boundary(
+    ['supabase/functions/**'],
+    [...react, ...phaser, '@learnopia/ui', '@learnopia/game-core'],
+    'Edge functions may depend on contracts, learning and server SDKs only.',
+  ),
+  boundary(
     ['apps/game/**'],
     ['@learnopia/learning'],
     'game must not bundle learning/private scoring; official scoring runs on Edge only.',

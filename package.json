@@ -10,17 +10,19 @@
   "scripts": {
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "lint": "eslint . --max-warnings=0 && pnpm deps:check && prettier --check .",
-    "deps:check": "depcruise packages --config .dependency-cruiser.cjs && depcruise apps/game/src --config .dependency-cruiser.cjs --ts-config apps/game/tsconfig.json && depcruise apps/admin/src --config .dependency-cruiser.cjs --ts-config apps/admin/tsconfig.json && depcruise apps/marketing/src --config .dependency-cruiser.cjs --ts-config apps/marketing/tsconfig.json",
+    "deps:check": "depcruise packages --config .dependency-cruiser.cjs && depcruise apps/game/src --config .dependency-cruiser.cjs --ts-config apps/game/tsconfig.json && depcruise apps/admin/src --config .dependency-cruiser.cjs --ts-config apps/admin/tsconfig.json && depcruise apps/marketing/src --config .dependency-cruiser.cjs --ts-config apps/marketing/tsconfig.json && depcruise supabase/functions/_shared supabase/functions/api --config .dependency-cruiser.cjs --ts-config supabase/functions/tsconfig.json",
     "format": "prettier --write .",
     "typecheck": "tsc -p tsconfig.json && pnpm -r --workspace-concurrency=1 typecheck",
     "test": "vitest run",
     "build": "pnpm -r build",
     "test:e2e": "playwright test",
-    "test:rls": "vitest run --config tests/rls/vitest.config.ts"
+    "test:rls": "vitest run --config tests/rls/vitest.config.ts",
+    "test:api": "vitest run --config tests/api/vitest.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@learnopia/contracts": "workspace:*",
+    "@learnopia/edge": "workspace:*",
     "@learnopia/learning": "workspace:*",
     "@next/eslint-plugin-next": "16.5.3",
     "@playwright/test": "1.66.0",

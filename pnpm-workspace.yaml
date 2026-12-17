@@ -1,3 +1,9 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'supabase/functions'
+
+# esbuild ships its platform binary as an optional dependency; its postinstall only re-checks it.
+# Keep third-party install scripts disabled (ADR-022).
+ignoredBuiltDependencies:
+  - esbuild

@@ -1,3 +1,6 @@
+# T07｜2026-12-17
+新增 Edge API 套件 `@learnopia/edge`（supabase/functions）：建立兒童、兒童短效 token、列出關卡、建立 session、作答與提示。作答以 clientEventId 去重（相同內容重送回原結果，不同內容 409），session 固定教材版本判分，已發布版本不可原地修改。新增 migration（levels、level_versions、sessions、attempts、hint_events，皆 RLS 且只限伺服器存取）、contracts 的 session/attempt/hint schema 與 OpenAPI components、esbuild 單檔打包、`pnpm test:api` 對 dev project 的整合測試；`api` 已部署至 dev project。決策見 ADR-022。
+
 # T06｜2026-12-17
 家長登入（信箱登入連結）、家庭與同意、兒童檔案（暱稱、年級），以 RLS 隔離家庭。新增 migration 並套用至 dev project、`accept_consent` RPC、contracts ChildInput 與 OpenAPI 參照、`/login` 與 `/parent/children` 頁面、`pnpm test:rls` 跨家庭負向測試、家長 E2E 與 bundle secret 檢查。決策見 ADR-021。
 

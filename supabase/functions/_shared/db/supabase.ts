@@ -1,0 +1,294 @@
+import type { ChildInput, FeedbackCode, LevelSummary } from '@learnopia/contracts';
+import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../../../types/database';
+import type { ParentGateway, PlayStore } from './ports';
+
+type Db = SupabaseClient<Database>;
+const stateless = { auth: { persistSession: false, autoRefreshToken: false } } as const;
+
+class StoreError extends Error {
+  constructor(operation: string, error: PostgrestError) {
+    // Code only: never log rows, tokens or child answers.
+    super(`${operation} failed (${error.code})`);
+  }
+}
+
+interface QueryResult {
+  data: unknown;
+  error: PostgrestError | null;
+}
+
+/** For maybeSingle(): null means "no row". */
+function maybe<R extends QueryResult>(operation: string, result: R): NonNullable<R['data']> | null {
+  if (result.error) throw new StoreError(operation, result.error);
+  return result.data ?? null;
+}
+
+/** For lists and single(): data must be present. */
+function must<R extends QueryResult>(operation: string, result: R): NonNullable<R['data']> {
+  const data = maybe(operation, result);
+  if (data === null) throw new Error(`${operation} returned no data`);
+  return data;
+}
+
+/** Parent requests run as the parent (publishable key + parent JWT) so RLS decides access. */
+export function createParentGateway(url: string, publishableKey: string): ParentGateway {
+  const asParent = (jwt: string): Db =>
+    createClient<Database>(url, publishableKey, {
+      ...stateless,
+      global: { headers: { Authorization: `Bearer ${jwt}` } },
+    });
+
+  return {
+    async userId(jwt) {
+      const { data, error } = await asParent(jwt).auth.getUser(jwt);
+      return error ? null : data.user.id;
+    },
+    async findOwnChild(jwt, childId) {
+      const row = maybe(
+        'findOwnChild',
+        await asParent(jwt)
+          .from('children')
+          .select('id, family_id')
+          .eq('id', childId)
+          .maybeSingle(),
+      );
+      return row ? { childId: row.id, familyId: row.family_id } : null;
+    },
+    async createChild(jwt, input: ChildInput) {
+      const db = asParent(jwt);
+      const family = maybe('findFamily', await db.from('families').select('id').maybeSingle());
+      if (!family) return 'no_family';
+      const { data, error } = await db
+        .from('children')
+        .insert({ family_id: family.id, nickname: input.nickname, grade: input.grade })
+        .select('id')
+        .single();
+      if (error?.code === '42501') return 'consent_required';
+      if (error) throw new StoreError('createChild', error);
+      return { childId: data.id };
+    },
+  };
+}
+
+const FEEDBACK = new Set(['quantity', 'relation', 'operation', 'unknown']);
+
+function feedbackOf(correct: boolean, errorCode: string | null): FeedbackCode {
+  if (correct) return 'correct';
+  return errorCode && FEEDBACK.has(errorCode) ? (errorCode as FeedbackCode) : 'unknown';
+}
+
+/** Service-role store: only reachable after the API verified the child token and ownership. */
+export function createPlayStore(url: string, serviceRoleKey: string): PlayStore {
+  const db = createClient<Database>(url, serviceRoleKey, stateless);
+
+  async function publishedVersion(versionId: string | null) {
+    if (!versionId) return null;
+    return maybe(
+      'publishedVersion',
+      await db
+        .from('level_versions')
+        .select('id, version, public_payload, private_scoring')
+        .eq('id', versionId)
+        .eq('status', 'published')
+        .maybeSingle(),
+    );
+  }
+
+  return {
+    async findChild(childId) {
+      const row = maybe(
+        'findChild',
+        await db.from('children').select('id, family_id, grade').eq('id', childId).maybeSingle(),
+      );
+      return row ? { childId: row.id, familyId: row.family_id, grade: row.grade } : null;
+    },
+
+    async listPublishedLevels(grade) {
+      const levels = must(
+        'listLevels',
+        await db
+          .from('levels')
+          .select('slug, grade, access_tier, current_version_id')
+          .eq('grade', grade)
+          .not('current_version_id', 'is', null)
+          .order('slug'),
+      );
+      const ids = levels.flatMap((l) => (l.current_version_id ? [l.current_version_id] : []));
+      if (ids.length === 0) return [];
+      const versions = must(
+        'listVersions',
+        await db
+          .from('level_versions')
+          .select('id, version')
+          .in('id', ids)
+          .eq('status', 'published'),
+      );
+      const byId = new Map(versions.map((v) => [v.id, v.version]));
+      return levels.flatMap((l): LevelSummary[] => {
+        const version = l.current_version_id ? byId.get(l.current_version_id) : undefined;
+        if (version === undefined || (l.grade !== 2 && l.grade !== 3)) return [];
+        if (l.access_tier !== 'free' && l.access_tier !== 'premium') return [];
+        return [{ levelId: l.slug, grade: l.grade, accessTier: l.access_tier, version }];
+      });
+    },
+
+    async findPublishedLevel(slug) {
+      const level = maybe(
+        'findLevel',
+        await db
+          .from('levels')
+          .select('id, slug, access_tier, current_version_id')
+          .eq('slug', slug)
+          .maybeSingle(),
+      );
+      if (!level) return null;
+      const version = await publishedVersion(level.current_version_id);
+      if (!version) return null;
+      return {
+        levelUuid: level.id,
+        slug: level.slug,
+        accessTier: level.access_tier === 'free' ? 'free' : 'premium',
+        versionId: version.id,
+        version: version.version,
+        publicPayload: version.public_payload,
+        privateScoring: version.private_scoring,
+      };
+    },
+
+    async createSession({ familyId, childId, levelUuid, versionId }) {
+      const row = must(
+        'createSession',
+        await db
+          .from('sessions')
+          .insert({
+            family_id: familyId,
+            child_id: childId,
+            level_id: levelUuid,
+            version_id: versionId,
+          })
+          .select('id')
+          .single(),
+      );
+      return row.id;
+    },
+
+    async findSession(sessionId) {
+      const session = maybe(
+        'findSession',
+        await db
+          .from('sessions')
+          .select('id, child_id, family_id, status, version_id')
+          .eq('id', sessionId)
+          .maybeSingle(),
+      );
+      if (!session) return null;
+      // Pinned version: read by id regardless of later publishing or archiving.
+      const version = must(
+        'sessionVersion',
+        await db
+          .from('level_versions')
+          .select('version, public_payload, private_scoring')
+          .eq('id', session.version_id)
+          .single(),
+      );
+      const status =
+        session.status === 'completed' || session.status === 'abandoned'
+          ? session.status
+          : 'active';
+      return {
+        id: session.id,
+        childId: session.child_id,
+        familyId: session.family_id,
+        status,
+        versionId: session.version_id,
+        version: version.version,
+        publicPayload: version.public_payload,
+        privateScoring: version.private_scoring,
+      };
+    },
+
+    async findAttempt(sessionId, clientEventId) {
+      const row = maybe(
+        'findAttempt',
+        await db
+          .from('attempts')
+          .select('id, task_id, response, correct, error_code')
+          .eq('session_id', sessionId)
+          .eq('client_event_id', clientEventId)
+          .maybeSingle(),
+      );
+      return row
+        ? {
+            id: row.id,
+            taskId: row.task_id,
+            response: row.response,
+            correct: row.correct,
+            feedbackCode: feedbackOf(row.correct, row.error_code),
+          }
+        : null;
+    },
+
+    async hasAttempt(sessionId, taskId) {
+      const rows = must(
+        'hasAttempt',
+        await db
+          .from('attempts')
+          .select('id')
+          .eq('session_id', sessionId)
+          .eq('task_id', taskId)
+          .limit(1),
+      );
+      return rows.length > 0;
+    },
+
+    async insertAttempt(attempt) {
+      const { error } = await db.from('attempts').insert({
+        id: attempt.id,
+        session_id: attempt.sessionId,
+        task_id: attempt.taskId,
+        client_event_id: attempt.clientEventId,
+        response:
+          attempt.response as Database['public']['Tables']['attempts']['Insert']['response'],
+        correct: attempt.correct,
+        error_code: attempt.correct ? null : attempt.feedbackCode,
+        hints: attempt.hints,
+        is_first: attempt.isFirst,
+        context_key: attempt.contextKey,
+      });
+      if (!error) return 'inserted';
+      if (error.code === '23505' && error.message.includes('attempts_first_per_task')) {
+        return 'first_conflict';
+      }
+      if (error.code === '23505') return 'duplicate_event';
+      throw new StoreError('insertAttempt', error);
+    },
+
+    async listHintEvents(sessionId) {
+      const rows = must(
+        'listHints',
+        await db
+          .from('hint_events')
+          .select('task_id, event_id, hint_index')
+          .eq('session_id', sessionId)
+          .order('task_id')
+          .order('hint_index'),
+      );
+      return rows.map((r) => ({ taskId: r.task_id, eventId: r.event_id, hintIndex: r.hint_index }));
+    },
+
+    async insertHintEvent(sessionId, event) {
+      const { error } = await db.from('hint_events').insert({
+        session_id: sessionId,
+        task_id: event.taskId,
+        event_id: event.eventId,
+        hint_index: event.hintIndex,
+      });
+      if (!error) return 'inserted';
+      if (error.code === '23505' && error.message.includes('hint_events_pkey'))
+        return 'duplicate_event';
+      if (error.code === '23505') return 'index_conflict';
+      throw new StoreError('insertHint', error);
+    },
+  };
+}

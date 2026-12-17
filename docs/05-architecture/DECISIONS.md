@@ -124,3 +124,20 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 8. 型別與 migration：`supabase/types/database.ts` 由 `generate_typescript_types` 產生，是 game 與 tests/rls 的唯一型別來源。migration 透過 Supabase MCP 套用，本機檔名版本與遠端一致（20261217080725）；之後改用鎖定版本的 Supabase CLI。
 驗證：`pnpm test:rls` 對 dev project 執行 21 項，含跨家庭讀寫刪拒絕、未同意不可建兒童、偽造同意或成員拒絕、private schema 不對外、暱稱 DB 約束。家長 E2E 涵蓋同意、建兒童、重新整理、另一家庭看不到。測試帳號用 admin API 建立（不寄信），結束後刪除，已以 SQL 確認無殘留。
 未完成：CI 尚未執行 RLS 與家長 E2E（需要 secrets，或改用本機 Supabase）；真實信件登入只做了人工流程設計，未自動化測試；同意書文字須法律審查。
+
+## ADR-022｜T07 Edge API：session、attempt、hint
+狀態：採用（T07 實作，待人工審核）。日期：2026-12-17。
+背景：T07 驗收為「重送去重、版本固定」。T06 已把 `POST /children` 與兒童短效 token 延到本任務。BACKEND-ARCHITECTURE 要求 Edge 使用 workspace 共用的純函式，不得複製判分。
+決策：
+1. 架構：`supabase/functions` 成為 workspace 套件 `@learnopia/edge`，只有 `.` 一個公開 export。`createApi(deps)` 是與平台無關的 `Request → Response`，依賴兩個 port：`ParentGateway`（用家長 JWT 呼叫 Supabase，受 RLS 約束）和 `PlayStore`（service role，只在伺服器端使用）。`api/index.ts` 是 Deno 入口，用 Zod 驗證環境變數；缺漏時回 500，log 只列出缺少的變數名稱，不印值。
+2. 打包：esbuild 0.28.2 把入口與 workspace 套件（contracts、learning）打成單一 ESM（`dist/api/index.js`，約 24KB，不提交）。Deno 執行的自家程式與 Vitest 測的是同一份。zod 與 supabase-js 改由 Deno 以 `npm:套件@版本` 匯入，版本取自 package.json 的鎖定版本（非精確版本時打包失敗）；全部打包時有 690KB，其中 zod 佔 443KB，無法透過 MCP 部署。pnpm 10 預設不執行 esbuild 的 postinstall；它的二進位檔由 optional dependency 提供，所以在 `pnpm-workspace.yaml` 用 `ignoredBuiltDependencies` 明確記錄這件事。
+3. 路由（/v1）：`POST /children`、`POST /child-sessions`、`GET /levels`、`POST /sessions`、`POST /sessions/:id/attempts`、`POST /sessions/:id/hints`。CORS 只允許 `ALLOWED_ORIGINS` 列出的來源。每個回應都帶 `X-Request-Id`，錯誤格式為 `ApiError {code,message,requestId}`。所有請求與回應都經 contracts 的 Zod schema 驗證，OpenAPI 對應的 components 由 Ajv 測試確認一致。
+4. 兒童 token：家長呼叫 `/child-sessions` 時，伺服器先確認兒童屬於家長的家庭（不屬於或不存在都回 403，不透露存在與否），再簽發 HS256 JWT（WebCrypto）：iss learnopia、aud learnopia-child、scope play、sub 為兒童 id、fam 為家庭 id，15 分鐘到期。簽章金鑰至少 32 bytes，只存在 function secret。
+5. 重送去重：attempts 以 unique(session_id, client_event_id) 去重。同一 clientEventId 且內容相同（以 canonical JSON 比較）時，回傳已存的結果；內容不同時回 409 `event_conflict`。去重檢查先於 `session_closed` 檢查，所以結束後重送仍拿得到原結果。`is_first` 由 partial unique index `attempts_first_per_task` 保證每題只有一筆，併發衝突時重試。hint_events 以 event_id 為主鍵去重，提示次數由伺服器記錄，以 learning 的 nextHint／countHints 計算。
+6. 版本固定：session 建立時寫入 `version_id`，之後的判分一律讀這個版本的 private_scoring（以 version id 快取解析後的關卡）。已發布版本由 trigger `guard_published_version` 禁止原地修改（SQLSTATE 55000）；改內容必須發布新版本並移動 `levels.current_version_id`。
+7. 資料庫：新增 levels、level_versions、sessions、attempts、hint_events。五張表都啟用 RLS，且對 anon、authenticated revoke all，只有 Edge 的 service role 能讀寫。advisor 對此提出 INFO「RLS enabled, no policy」，屬刻意設計：兒童沒有 Supabase 帳號，前端不得直接寫入判分資料（AGENTS.md）。家長報告的讀取路徑在 T09 決定。
+8. 範圍：`/sessions/:id/complete` 與獎勵屬 T08。premium 關卡一律回 403 `entitlement_required`，權益判斷待 T12。rate limiting 尚未實作，T14 壓測前補上。
+9. 型別與 migration：migration 透過 Supabase MCP 套用，本機檔名與遠端版本一致（20261217083144）；`supabase/types/database.ts` 已重新產生。
+驗證：edge 單元測試 26 項（fake store 的唯一性語意與 DB 相同）；contracts Ajv 一致性測試；`pnpm test:api` 以真實 adapter 對 dev project 執行 10 項：經 RLS 建立兒童、未同意拒絕、跨家庭 token 拒絕、列出關卡、5 個併發重送只存 1 筆、不同內容 409、發布 v2 並封存 v1 後舊 session 仍用 v1 判分而新 session 用 v2、已發布內容不可修改、提示重送與次數、家長 JWT 讀不到五張表。測試結束後已以 SQL 確認無殘留。
+未完成：`test:api` 需要 dev secrets，尚未接入 CI；advisor 的 INFO 提到 sessions(family_id, child_id) 等三個複合 FK 沒有涵蓋索引，資料量小時不影響，T14 壓測時一併處理；本機沒有 Supabase CLI，部署透過 Supabase MCP 上傳打包檔，之後改用鎖定版本的 CLI。
+部署（dev）：2026-12-17 以 verify_jwt=false 部署 `api` 版本 1（API 自行驗證家長 JWT 與兒童 token）。冒煙測試：無 token、偽造兒童 token、無效家長 token 皆回 401 ApiError；未知路由 404；允許來源的 CORS 預檢有回 allow-origin，其他來源沒有。環境變數驗證通過（未回 500）。

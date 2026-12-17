@@ -41,5 +41,6 @@ T00 新增驗收：建立 workspace exports、alias、環境範例與依賴檢�
 - T04：已實作，待人工審核（ADR-018）；熟練度與推薦待 T08/T09。
 - T05：已實作，待人工審核（ADR-019）；試玩題目待教師審核，家長註冊入口待 T06；下一步為 V01。
 - T06：已實作，待人工審核（ADR-021）；RLS 測試已對 dev project 執行，CI 尚未接入；兒童短效 token 與 POST /children 移至 T07。
+- T07：已實作，待人工審核（ADR-022）；migration 已套用 dev project，Edge Function `api` 已部署 dev 並通過冒煙測試，`test:api` 對 dev 執行通過但未接入 CI；/complete 移至 T08，premium 權益待 T12，rate limiting 待 T14。
 - V01：送審包已完成（docs/09-visual/v01，ADR-020），等待概念稿 G1 核准；尚未開始實作。
 - 其餘任務：TODO。

@@ -47,3 +47,5 @@ supabase/
 本機 Supabase migration 可重建；RLS 跨家庭拒絕；過期 token、錯誤角色、重送、並發完成、webhook 驗簽及亂序測試。正式金流未選、完整 SQL 與 OpenAPI response 尚待實作；不得自行啟用正式收費或破壞性 migration。教材發布須教師審核，AI 不接收兒童資料。
 
 註（T06，ADR-021）：已建立 supabase/migrations（families、family_members、consents、children＋RLS）與 supabase/types/database.ts；tests/rls 對 dev project 驗證跨家庭拒絕。functions/api 尚未建立（T07）。
+
+註（T07，ADR-022）：supabase/functions 為 workspace 套件 `@learnopia/edge`；`_shared` 分為 modules（families、content、sessions、learning）、auth、http、db（ports 與 Supabase adapter），`createApi` 不依賴 Deno，可在 Vitest 執行。esbuild 打包為 dist/api/index.js 後部署（verify_jwt 關閉，由 API 自行驗證家長 JWT 與兒童 token）。家長寫入走家長 JWT＋RLS；遊玩資料走 service role，表格對 anon／authenticated 不開放。
