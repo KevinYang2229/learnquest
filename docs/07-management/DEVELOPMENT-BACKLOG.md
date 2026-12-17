@@ -37,17 +37,18 @@ T00 新增驗收：建立 workspace exports、alias、環境範例與依賴檢�
 依賴 T05。沿用 V01 預覽村莊，依任務進度展示星星蛋，完成後在重玩時由一隻小星仔陪同探索。驗收涵蓋提示與重試、重玩不重複孵化、減少動態效果、重新整理後清除。無持久化、正式獎勵或新增關卡，不阻塞 V01。
 
 ## 實作狀態（2026-12-17）
-- T00：已實作，待人工審核（ADR-014）；CI 未在 GitHub 執行。
+- T00：已實作，待人工審核（ADR-014）；CI 已在 GitHub 執行（ADR-027）。
 - T01：已實作，待人工審核（ADR-015）。
 - T02：已實作，待人工審核（ADR-016）。
 - T03：已實作，待人工審核（ADR-017）；畫面為佔位圖形，正式素材於 V01 替換；實機觸控未測。
 - T04：已實作，待人工審核（ADR-018）；熟練度與推薦待 T08/T09。
 - T05：已實作，待人工審核（ADR-019）；試玩題目待教師審核，家長註冊入口待 T06；下一步為 V01。
-- T06：已實作，待人工審核（ADR-021）；RLS 測試已對 dev project 執行，CI 尚未接入；兒童短效 token 與 POST /children 移至 T07。
-- T07：已實作，待人工審核（ADR-022）；migration 已套用 dev project，Edge Function `api` 已部署 dev 並通過冒煙測試，`test:api` 對 dev 執行通過但未接入 CI；/complete 移至 T08，premium 權益待 T12，rate limiting 待 T14。
-- T08：已實作，待人工審核（ADR-023）；migration 已套用 dev、`api` 版本 2 已部署 dev，test:api 與真後端 E2E 通過但未接入 CI；技能熟練度移至 T09，裝飾兌換與家長區重新驗證待後續任務。
-- T09：已實作，待人工審核（ADR-024）；不需 migration，`api` 版本 3 已部署 dev，test:api 與真後端 E2E 通過但未接入 CI；recommend 待教材先備關係資料，家長區重新驗證待後續任務。
+- T06：已實作，待人工審核（ADR-021）；RLS 測試已對 dev project 執行並接入 CI（ADR-027）；兒童短效 token 與 POST /children 移至 T07。
+- T07：已實作，待人工審核（ADR-022）；migration 已套用 dev project，Edge Function `api` 已部署 dev 並通過冒煙測試，`test:api` 對 dev 執行通過並接入 CI（ADR-027）；/complete 移至 T08，premium 權益待 T12，rate limiting 待 T14。
+- T08：已實作，待人工審核（ADR-023）；migration 已套用 dev、`api` 版本 2 已部署 dev，test:api 與真後端 E2E 通過並接入 CI；技能熟練度移至 T09，裝飾兌換與家長區重新驗證待後續任務；token 中途到期已由背景續期解決（ADR-028）。
+- T09：已實作，待人工審核（ADR-024）；不需 migration，`api` 版本 3 已部署 dev，test:api 與真後端 E2E 通過並接入 CI；recommend 待教材先備關係資料，家長區重新驗證待後續任務。
 - T10：已實作，待人工審核（ADR-025）；dev 已套用 migration `20261217124053_t10_content_review` 並部署 `api` 第 5 版，API 測試 25/25、相關 E2E 通過；角色授權以 SQL 進行，AI 草稿與素材上傳不在範圍。
-- T12：已實作，待人工審核（ADR-026）；供應商中立，只有內建 sandbox，不會真實收費；dev 已套用 migration `20261217131344_t12_billing` 並部署 `api` 第 9 版（Dashboard 設定 PAYMENT_WEBHOOK_SECRET、BILLING_PROVIDER=sandbox），API 測試 30/30、billing E2E 2/2 通過，test:api 與真後端 E2E 未接入 CI；真實金流供應商另立項。T11 仍等待 V01 通過與實際招募／教師審核，未開始。
-- V01：送審包已完成（docs/09-visual/v01，ADR-020），使用者已核准五張 r1 概念稿；試玩視覺實作中，G1 其餘項目與 G2–G5 待驗收。
+- T12：已實作，待人工審核（ADR-026）；供應商中立，只有內建 sandbox，不會真實收費；dev 已套用 migration `20261217131344_t12_billing` 並部署 `api` 第 9 版（Dashboard 設定 PAYMENT_WEBHOOK_SECRET、BILLING_PROVIDER=sandbox），API 測試 30/30、billing E2E 2/2 通過，test:api 與真後端 E2E 已接入 CI；真實金流供應商另立項。T11 仍等待 V01 通過與實際招募／教師審核，未開始。
+- V01：送審包已完成（docs/09-visual/v01，ADR-020），使用者已核准五張 r1 概念稿；試玩視覺實作中；G3 工程項目已完成（ADR-030），正式素材與授權核准待人工；受 Access 保護的 staging 試玩見 ADR-029；G1 其餘項目、G2、G4、G5 待驗收。
+- 非 backlog 工作（無對應 ID）：CI 真後端測試（ADR-027）、兒童 token 背景續期（ADR-028）、V01 staging 建置與部署（ADR-029）。
 - 其餘任務：TODO。
