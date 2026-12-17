@@ -38,3 +38,76 @@
 - 未填完整授權者不得放入正式 build；狀態只有「待審／核准／退回」。
 - AI 生成素材須記錄工具、版本及授權條款，並經人工審核；不得使用以既有 IP 為提示的生成結果。
 - 字型同樣須記錄授權（網頁嵌入、商用）。
+
+## G1 概念稿來源
+
+2026-12-17 依 ART-BRIEF、DESIGN-SYSTEM 和公開 demo-level.ts 文字生成，未提供外部圖像或字型。工具未回傳模型版號，適用條款與授權待查。以下 PNG 僅供內部審稿，不進遊戲 bundle，不列入 4 MB 初載預算。
+
+| ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| G1-1 | [v01-style-board-r1.png](../references/v01/v01-style-board-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，水粉材質與色票，修正黑板 | — | — | 待審 |
+| G1-2 | [v01-scene-village-r1.png](../references/v01/v01-scene-village-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，等角森林村莊，左上光源 | — | — | 待審 |
+| G1-3 | [v01-characters-r1.png](../references/v01/v01-characters-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，四向與表情，移除比例尺 | — | — | 待審 |
+| G1-4 | [v01-hud-wide-r1.png](../references/v01/v01-hud-wide-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，橫版比較題與回饋 | — | — | 待審 |
+| G1-5 | [v01-hud-tablet-r1.png](../references/v01/v01-hud-tablet-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，直版比較題重試 | — | — | 待審 |
+
+## V01 試玩預覽
+
+| ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v01-village | v01-village-v1.webp | G1-2 衍生 | Codex 協作 | 待查，限內部預覽 | v1 | sharp 0.35.6，1600×900，品質 88，385782 bytes | — | — | 待審 |
+| v01-apple | orchard.ts | 自製繪圖程式 | Codex 協作 | 專案程式，無外部圖檔 | v1 | Canvas 128×128 | — | — | 待審 |
+| v01-tray | orchard.ts | 自製繪圖程式 | Codex 協作 | 專案程式，無外部圖檔 | v1 | Canvas 512×448 | — | — | 待審 |
+
+## 森林市集比較題（開發與 E2E 預覽）
+
+原稿為已核准的 v01-hud-wide-r1.png。OpenAI imagegen 依圖生成，未提供模型版號。以 sharp 0.35.6 轉 WebP，品質 90。素材位於 apps/game/src/features/learning/demo/art/。無題目文字、蘋果數量或正確答案寫入圖檔。授權與人工審核未完成前不得放入正式版。
+
+| ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| market | v01-market-v1.webp | AI 生成，橫版 HUD | Codex 協作 | 待查 | v1 | imagegen，1600×900，447336 bytes | — | — | 待審 |
+| portrait | v01-portrait-v1.webp | AI 生成，market 直版構圖 | Codex 協作 | 待查 | v1 | imagegen，900×1599，423322 bytes | — | — | 待審 |
+| mayor | v01-mayor-v1.webp | AI 生成，橫版 HUD | Codex 協作 | 待查 | v1 | imagegen，透明 288×288，24176 bytes | — | — | 待審 |
+| market-apple | v01-apple-v1.webp | AI 生成，橫版 HUD | Codex 協作 | 待查 | v1 | imagegen，透明 192×192，13858 bytes | — | — | 待審 |
+| market-tray | v01-tray-v1.webp | AI 生成，橫版 HUD | Codex 協作 | 待查 | v1 | imagegen，透明 640×640，143448 bytes | — | — | 待審 |
+
+## 松鼠果園與貓頭鷹倉庫（開發與 E2E 預覽）
+
+沿用森林市集原始橫直版場景作為構圖參考，以 OpenAI imagegen 生成，工具未提供模型版號。使用 sharp 0.35.6 輸出品質 87 的 WebP 至 apps/game/src/features/learning/demo/art/。未提供兒童資料。背景不含作答用蘋果，Phaser 依公開題目與操作狀態繪製。素材授權及美術待審，禁止放入正式版。
+
+| ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| orchard | v01-orchard-v1.webp | AI 生成，market | Codex 協作 | 待查 | v1 | imagegen，1600×900，414612 bytes | — | — | 待審 |
+| orchard-tall | v01-orchard-tall-v1.webp | AI 生成，portrait | Codex 協作 | 待查 | v1 | imagegen，900×1599，391688 bytes | — | — | 待審 |
+| squirrel | v01-squirrel-v1.webp | AI 生成，market | Codex 協作 | 待查 | v1 | imagegen，透明 288×288，30102 bytes | — | — | 待審 |
+| store | v01-store-v1.webp | AI 生成，market | Codex 協作 | 待查 | v1 | imagegen，1600×900，315044 bytes | — | — | 待審 |
+| store-tall | v01-store-tall-v1.webp | AI 生成，portrait | Codex 協作 | 待查 | v1 | imagegen，900×1599，295830 bytes | — | — | 待審 |
+| owl | v01-owl-v1.webp | AI 生成，market | Codex 協作 | 待查 | v1 | imagegen，透明 288×288，31864 bytes | — | — | 待審 |
+
+## 村莊探索預覽
+
+OpenAI imagegen 依核准概念稿生成，工具未回傳模型版號。以 sharp 0.35.6 輸出品質 90 的 WebP，放在 apps/game/src/features/learning/demo/art/。正式授權與人工審查未完成，僅限開發與 E2E。飛動蝴蝶、河面反光、風車葉片及蘑菇圈星光由 VillageScene 以 Phaser 繪製。
+
+| ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| meadow | v01-meadow-v1.webp | AI 生成，村莊場景 r1 | Codex 協作 | 待查 | v1 | imagegen，1600×900，501134 bytes | — | — | 待審 |
+| walker | v01-walker-v1.webp | AI 生成，角色 r1 | Codex 協作 | 待查 | v1 | imagegen，896×896，4×4 格，328090 bytes | — | — | 待審 |
+| villagers | v01-villagers-v1.webp | AI 生成，角色 r1 | Codex 協作 | 待查 | v1 | imagegen，768×512，3×2 格，117050 bytes | — | — | 待審 |
+| map | v01-map-v1.json | 自製路線與停靠點 | Codex 協作 | 專案自製 | v1 | Tiled 等角 40×40，邏輯畫布 1280×720 | — | — | 待審 |
+
+### V01 音效試聽 r1
+
+專案自製合成音，來源為 apps/game/src/features/learning/demo/village-audio.ts 的波形與濾波雜訊。無外部取樣、錄音或授權音庫。遊戲按需產生 24 kHz 單聲道 PCM。11 種音效包含開啟確認、腳步、流水、三位村民、蘑菇圈、風車、提示、再試一次及答對。
+
+[試聽合輯](../references/v01/v01-sfx-preview.mp3) 由同一份合成程式輸出，FFmpeg 編碼 MP3，11.74 秒，94,701 bytes，僅供審聽。流水的雜訊每次生成略有差異。正式音訊交付格式與實機響度待驗收。
+
+### V01 村莊音樂 r1
+
+〈兔子村的早晨〉為本專案原創曲，由 Codex 協作編曲及合成。未使用外部錄音、音庫或取樣。保留[樂譜與合成程式](../references/v01/village-waltz.mjs)，由 Node 輸出 48 kHz 雙聲道浮點 PCM，使用 FFmpeg 編碼。32 小節，3/4 拍，每分鐘 80 拍，循環長度 72 秒。
+
+| 格式 | 檔案 | 大小 | 用途 |
+| --- | --- | ---: | --- |
+| OGG Opus | [v01-bgm-village.ogg](../../../apps/game/src/features/learning/demo/art/v01-bgm-village.ogg) | 657,574 bytes | 優先播放 |
+| MP3 | [v01-bgm-village.mp3](../../../apps/game/src/features/learning/demo/art/v01-bgm-village.mp3) | 720,525 bytes | 相容性備援與試聽 |
+
+每種版本均低於 900 KB，兩個版本合計 1,378,099 bytes。載入或解碼失敗再請求備援。僅供開發及 E2E 預覽，實機聽感與正式素材審核待完成。

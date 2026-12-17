@@ -2,7 +2,7 @@ import { createGameChannel, type HostPort } from '@learnopia/game-core';
 import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '@/game/config/constants';
 import { readPhaserTheme } from '@/game/config/phaser-theme';
-import { BootScene, type BootData } from '@/game/scenes/BootScene';
+import { BootScene, type BootData, type OrchardArt } from '@/game/scenes/BootScene';
 import { LevelScene } from '@/game/scenes/LevelScene';
 import { recordTeardown, registerDiagnostics } from './diagnostics';
 
@@ -15,23 +15,25 @@ export interface GameHandle {
 
 export interface MountGameOptions {
   levelId: string;
+  artwork?: OrchardArt | undefined;
 }
 
 /** Creates one Phaser game inside `parent`. Call once per React mount and destroy on unmount. */
-export function mountGame(parent: HTMLElement, { levelId }: MountGameOptions): GameHandle {
+export function mountGame(parent: HTMLElement, { levelId, artwork }: MountGameOptions): GameHandle {
   const channel = createGameChannel();
   const theme = readPhaserTheme();
-  const levelScene = new LevelScene(channel.scene, theme);
+  const levelScene = new LevelScene(channel.scene, theme, !!artwork);
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: artwork ? Phaser.CANVAS : Phaser.AUTO,
     parent,
     width: GAME_WIDTH,
     height: GAME_HEIGHT,
+    transparent: !!artwork,
     backgroundColor: theme.surface,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     audio: { noAudio: true },
     banner: false,
-    scene: [new BootScene(), levelScene],
+    scene: [new BootScene(artwork), levelScene],
   });
   game.scene.start(SCENE_KEYS.boot, { levelId } satisfies BootData);
 

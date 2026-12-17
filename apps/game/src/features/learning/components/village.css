@@ -1,0 +1,297 @@
+.forest-demo:has(.village-map) {
+  padding: 12px;
+  background: var(--lp-text);
+}
+.forest-demo:has(.village-map)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: center / cover url('../demo/art/v01-meadow-v1.webp');
+  filter: blur(15px) brightness(0.52);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+.forest-panel:has(.village-map) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'hud hud' 'world world' 'nav nav' 'message action' 'note note';
+  gap: 12px;
+  max-width: min(100%, max(740px, calc((100dvh - 290px) * 16 / 9)));
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.village-map {
+  display: contents;
+}
+.village-hud {
+  grid-area: hud;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.village-hud h1,
+.forest-panel:has(.village-map) > p {
+  color: white;
+  text-shadow: 0 2px 4px var(--lp-text);
+}
+.forest-panel:has(.village-map) > p {
+  grid-area: note;
+}
+.village-quest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 2rem;
+  color: white;
+  background: var(--lp-brand);
+  box-shadow: inset 0 0 0 2px white;
+  margin-right: auto;
+}
+.village-objective {
+  border-left: 1px solid white;
+  padding-left: 10px;
+}
+.village-world {
+  grid-area: world;
+  box-shadow:
+    0 0 0 3px white,
+    0 5px 0 var(--lp-brand);
+}
+/* Keep Phaser's inline dimensions aligned to the 16:9 art during rotation. */
+.village-world canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.village-destinations {
+  grid-area: nav;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.forest-demo .village-destinations button {
+  position: relative;
+  padding: 4px;
+  gap: 4px;
+  border: 2px solid white;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--lp-brand) 55%, var(--lp-text));
+}
+.village-icon {
+  width: 44px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  background: url('../demo/art/v01-villagers-v1.webp') 0 0 / 300% 200%;
+}
+[data-stop='squirrel'] .village-icon,
+.village-icon[data-stop='squirrel'] {
+  background-position: 50% 0;
+}
+[data-stop='owl'] .village-icon,
+.village-icon[data-stop='owl'] {
+  background-position: 100% 0;
+}
+:is([data-stop='bridge'], [data-stop='ring'], [data-stop='mill']) .village-icon,
+.village-icon:is([data-stop='bridge'], [data-stop='ring'], [data-stop='mill']) {
+  background-image: url('../demo/art/v01-meadow-v1.webp');
+  background-size: 640% auto;
+}
+[data-stop='bridge'] .village-icon,
+.village-icon[data-stop='bridge'] {
+  background-position: 15% 84%;
+}
+[data-stop='ring'] .village-icon,
+.village-icon[data-stop='ring'] {
+  background-position: 50% 50%;
+}
+[data-stop='mill'] .village-icon,
+.village-icon[data-stop='mill'] {
+  background-position: 93% 3%;
+}
+.village-badge {
+  position: absolute;
+  top: -7px;
+  left: -3px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--lp-success);
+  color: white;
+  font-size: 16px;
+}
+.village-destinations [aria-pressed='true'] {
+  outline: 3px solid var(--lp-success);
+  outline-offset: 1px;
+}
+.village-hud button:focus-visible,
+.village-map button:focus-visible,
+.forest-panel:has(.village-map) > button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px var(--lp-brand);
+}
+.village-message {
+  grid-area: message;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  background: var(--lp-surface);
+  border-radius: 24px;
+  text-align: left;
+}
+.village-message .village-icon {
+  width: 52px;
+}
+.village-message .village-icon:is([data-stop='rabbit'], [data-stop='owl'], [data-stop='squirrel']) {
+  background-position-y: 100%;
+}
+.village-message strong {
+  color: var(--lp-brand);
+}
+.forest-panel:has(.village-map) :is([data-village-accept], [data-testid='primary-button']) {
+  grid-area: action;
+  border: 3px solid white;
+  padding-inline: 24px;
+  min-height: 56px;
+  align-self: stretch;
+  background: var(--lp-success);
+}
+.forest-panel:has([data-village-accept]) > [data-testid='primary-button'] {
+  display: none;
+}
+@media (min-width: 961px) and (max-height: 805px) {
+  .village-destinations .village-icon {
+    width: 30px;
+  }
+  .forest-demo .village-destinations button {
+    padding-inline: 0;
+    gap: 1px;
+  }
+}
+@media (max-width: 960px) {
+  .village-destinations button {
+    flex-direction: column;
+    border-radius: 20px;
+  }
+  .village-icon {
+    width: 40px;
+  }
+}
+@media (max-width: 760px) {
+  .forest-panel:has(.village-map) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hud' 'world' 'nav' 'message' 'action' 'note';
+  }
+  .village-hud {
+    justify-content: center;
+    gap: 8px;
+  }
+  .village-quest {
+    margin: 0;
+  }
+  .village-hud h1 {
+    font-size: 24px;
+  }
+  .village-destinations {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .village-message {
+    padding: 8px;
+    gap: 6px;
+  }
+  .village-message .village-icon {
+    width: 42px;
+  }
+  .village-hud button {
+    flex: 1 0 auto;
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 540px) and (min-width: 640px) {
+  .forest-demo:has(.village-map) {
+    padding: 8px;
+  }
+  .forest-panel:has(.village-map) {
+    max-width: min(100%, calc((100dvh - 148px) * 16 / 9 + 312px));
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-areas: 'hud hud' 'world nav' 'world action' 'message note';
+    gap: 8px 12px;
+  }
+  .village-hud {
+    justify-content: start;
+    gap: 6px;
+  }
+  .village-quest {
+    margin-right: auto;
+  }
+  .village-hud button {
+    flex: none;
+    padding-inline: 8px;
+  }
+  .village-world {
+    align-self: center;
+  }
+  .village-destinations {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-self: end;
+  }
+  .village-destinations button {
+    flex-direction: column;
+    border-radius: 18px;
+  }
+  .village-message {
+    padding: 4px 10px;
+    min-height: 48px;
+  }
+  .village-message .village-icon {
+    width: 38px;
+  }
+  .forest-panel:has(.village-map) :is([data-village-accept], [data-testid='primary-button']) {
+    align-self: start;
+  }
+  .village-destinations .village-icon {
+    width: 32px;
+  }
+  .village-message p {
+    line-height: 1.15;
+  }
+  .village-hud h1 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 360px) {
+  .village-hud h1 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 360px), (min-width: 640px) and (max-width: 700px) and (max-height: 540px) {
+  .village-quest {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .village-objective {
+    padding-left: 6px;
+  }
+  .village-quest > span:first-child {
+    display: none;
+  }
+}
+@media (max-height: 700px) and (max-width: 430px) {
+  .forest-panel:has(.village-map) {
+    gap: 8px;
+  }
+  .village-destinations .village-icon {
+    width: 30px;
+  }
+  .village-message p {
+    line-height: 1.2;
+  }
+}

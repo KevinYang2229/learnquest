@@ -68,7 +68,10 @@ export function dotGrid(count: number, rect: Rect, maxRadius: number, padding = 
   const x0 = rect.x - gridW / 2 + cell / 2;
   const y0 = rect.y - gridH / 2 + cell / 2;
   return Array.from({ length: count }, (_, i) => ({
-    x: x0 + (i % cols) * cell,
+    x:
+      x0 +
+      (i % cols) * cell +
+      (Math.floor(i / cols) === rows - 1 ? ((cols * rows - count) * cell) / 2 : 0),
     y: y0 + Math.floor(i / cols) * cell,
     r,
   }));
@@ -76,4 +79,13 @@ export function dotGrid(count: number, rect: Rect, maxRadius: number, padding = 
 
 export function contains(rect: Rect, x: number, y: number): boolean {
   return Math.abs(x - rect.x) <= rect.w / 2 && Math.abs(y - rect.y) <= rect.h / 2;
+}
+
+/** Keep fruit size consistent so quantity is the only difference children compare. */
+export function compareGrid(groups: number[], cards: Rect[]): Dot[][] {
+  const grids = cards.map((rect, index) =>
+    dotGrid(groups[index] ?? 0, { ...rect, h: rect.h - 40 }, 62, 32),
+  );
+  const radius = Math.min(62, ...grids.map((grid) => grid[0]?.r ?? 62));
+  return grids.map((grid) => grid.map((dot) => ({ ...dot, r: radius })));
 }

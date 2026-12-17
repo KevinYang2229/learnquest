@@ -2,3 +2,45 @@
 @import 'tailwindcss';
 @import '@learnopia/ui/styles.css';
 @source '../../../../packages/ui/components';
+
+.forest-demo {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at top, white, transparent 75%),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--lp-success) 27%, white),
+      color-mix(in srgb, var(--lp-brand) 24%, white)
+    );
+}
+.forest-panel {
+  background: white;
+  border-radius: 2rem;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--lp-brand) 20%, white),
+    0 20px 48px color-mix(in srgb, var(--lp-text) 14%, transparent);
+}
+.forest-demo button {
+  border-radius: 2rem;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--lp-brand) 30%, transparent);
+  font-size: 1.25rem;
+  padding-inline: clamp(0.6rem, 2vw, 1.5rem);
+}
+.forest-demo [data-testid='primary-button'] {
+  padding-inline: 3rem;
+}
+.forest-demo .game-canvas {
+  max-width: min(100%, 96vh);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .village-stars {
+    display: inline-block;
+    animation: village-hop 0.24s ease-out;
+  }
+  @keyframes village-hop {
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+}

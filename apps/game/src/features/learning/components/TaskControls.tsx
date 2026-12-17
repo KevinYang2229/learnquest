@@ -2,6 +2,7 @@ import type { InteractionAction, InteractionSnapshot } from '@learnopia/contract
 import { Button } from '@learnopia/ui';
 
 export interface TaskControlsProps {
+  market?: boolean;
   state: InteractionSnapshot;
   onAction: (action: InteractionAction) => void;
   /** Status shown while the answer is locked; null hides it (e.g. feedback is shown elsewhere). */
@@ -13,25 +14,41 @@ export interface TaskControlsProps {
  * Mirrors the scene's state snapshot; it never decides correctness.
  */
 export function TaskControls({
+  market = false,
   state,
   onAction,
   lockedMessage = '已送出，等待結果',
 }: TaskControlsProps) {
+  const help = {
+    compare: '點選籃子或拖曳星星',
+    distribute: '點籃子放入蘋果',
+    order: '點兩籃交換位置',
+  };
   const locked = state.status !== 'interact';
 
   return (
     <section aria-label="按鈕操作" className="flex w-full flex-col gap-4 text-left">
-      <h2 className="text-child font-bold">也可以用按鈕作答</h2>
+      <h2 className="text-child font-bold">{market ? help[state.kind] : '也可以用按鈕作答'}</h2>
       {state.kind === 'distribute' ? (
         <>
           <p className="text-child" data-testid="pool-count">
-            還沒放的：{state.pool} 個
+            {market ? '剩下 ' : '還沒放的：'}
+            {state.pool} 個
           </p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {state.counts.map((count, index) => (
               <li key={index} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-3">
                 <span className="text-child" data-testid={`basket-count-${index}`}>
-                  第 {index + 1} 籃：{count} 個
+                  {market ? (
+                    <>
+                      <span className="sr-only">第 {index + 1} 籃：</span>
+                      {count} 顆
+                    </>
+                  ) : (
+                    <>
+                      第 {index + 1} 籃：{count} 個
+                    </>
+                  )}
                 </span>
                 <Button
                   size="parent"
@@ -66,7 +83,17 @@ export function TaskControls({
               data-testid={`group-option-${index}`}
               onClick={() => onAction({ type: 'select', group: index })}
             >
-              第 {index + 1} 組（{count} 個）
+              {market ? (
+                <>
+                  {state.selected === index ? '✓ ' : ''}
+                  {index === 0 ? '左籃' : '右籃'}
+                  <span className="sr-only">（{count} 個）</span>
+                </>
+              ) : (
+                <>
+                  第 {index + 1} 組（{count} 個）
+                </>
+              )}
             </Button>
           ))}
         </div>
@@ -80,25 +107,34 @@ export function TaskControls({
               data-testid={`order-position-${position}`}
             >
               <span className="text-child">
-                第 {position + 1} 位：第 {group + 1} 組（{state.groups[group]} 個）
+                {market ? (
+                  <>
+                    <span className="sr-only">第 {position + 1} 位：</span>
+                    {state.groups[group]} 顆
+                  </>
+                ) : (
+                  <>
+                    第 {position + 1} 位：第 {group + 1} 組（{state.groups[group]} 個）
+                  </>
+                )}
               </span>
               <Button
                 size="parent"
                 variant="secondary"
                 disabled={locked || position === 0}
                 onClick={() => onAction({ type: 'swap', a: position, b: position - 1 })}
-                aria-label={`第 ${group + 1} 組往前`}
+                aria-label={market ? `第 ${position + 1} 籃左移` : `第 ${group + 1} 組往前`}
               >
-                往前
+                {market ? '左移' : '往前'}
               </Button>
               <Button
                 size="parent"
                 variant="secondary"
                 disabled={locked || position === state.sequence.length - 1}
                 onClick={() => onAction({ type: 'swap', a: position, b: position + 1 })}
-                aria-label={`第 ${group + 1} 組往後`}
+                aria-label={market ? `第 ${position + 1} 籃右移` : `第 ${group + 1} 組往後`}
               >
-                往後
+                {market ? '右移' : '往後'}
               </Button>
             </li>
           ))}
@@ -106,14 +142,14 @@ export function TaskControls({
       ) : null}
       <div className="flex flex-wrap gap-3">
         <Button variant="secondary" disabled={locked} onClick={() => onAction({ type: 'reset' })}>
-          重新開始
+          {market ? (state.kind === 'compare' ? '重選' : '重排') : '重新開始'}
         </Button>
         <Button
           data-testid="submit-answer"
           disabled={!state.canSubmit}
           onClick={() => onAction({ type: 'submit' })}
         >
-          送出答案
+          {market ? '送出' : '送出答案'}
         </Button>
       </div>
       {locked && lockedMessage ? (

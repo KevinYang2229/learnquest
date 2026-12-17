@@ -1,3 +1,4 @@
+import { paintOrchard } from './orchard';
 import type { LevelTask } from '@learnopia/contracts';
 import { createCompareView } from './compare-view';
 import { createDistributeView } from './distribute-view';
@@ -7,6 +8,7 @@ import type { TemplateContext, TemplateView } from './types';
 export type { HitArea, TemplateContext, TemplateView } from './types';
 
 export function createTemplateView(ctx: TemplateContext, task: LevelTask): TemplateView {
+  paintOrchard(ctx.scene);
   switch (task.type) {
     case 'distribute':
       return createDistributeView(ctx, task.targets);

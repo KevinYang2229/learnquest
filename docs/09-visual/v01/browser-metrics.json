@@ -1,0 +1,608 @@
+{
+  "auto": [
+    {
+      "browser": "160.0.8195.19",
+      "width": 375,
+      "height": 812,
+      "initial": {
+        "transfer": 1507516,
+        "resources": [
+          {
+            "path": "/demo",
+            "bytes": 709
+          },
+          {
+            "path": "/assets/index-DlLdrboR.js",
+            "bytes": 105895
+          },
+          {
+            "path": "/assets/index-BPx4oQdp.css",
+            "bytes": 4280
+          },
+          {
+            "path": "/assets/Village-oyDwoBWU.js",
+            "bytes": 3729
+          },
+          {
+            "path": "/assets/event-bus-3YhKp0ab.js",
+            "bytes": 891
+          },
+          {
+            "path": "/assets/Village-DCflGeOR.css",
+            "bytes": 1928
+          },
+          {
+            "path": "/assets/v01-meadow-v1-DjzsSUFh.webp",
+            "bytes": 501434
+          },
+          {
+            "path": "/assets/v01-villagers-v1-BtJoxIbM.webp",
+            "bytes": 117350
+          },
+          {
+            "path": "/assets/village-bridge-CPPylLSZ.js",
+            "bytes": 5602
+          },
+          {
+            "path": "/assets/phaser-theme-BoA1K2cQ.js",
+            "bytes": 410818
+          },
+          {
+            "path": "/assets/schemas-CkUHIj1r.js",
+            "bytes": 26490
+          },
+          {
+            "path": "/assets/v01-walker-v1-OxN15MWc.webp",
+            "bytes": 328390
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "scene": "village",
+          "samples": 214,
+          "mean": 18.76869158878504,
+          "p95": 33.30000000000018,
+          "worst": 133.4000000000001,
+          "hz": 53.28021909622808,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "compare",
+          "samples": 86,
+          "mean": 46.89651162790698,
+          "p95": 66.69999999999982,
+          "worst": 66.70000000000073,
+          "hz": 21.323547643252088,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "distribute",
+          "samples": 74,
+          "mean": 54.278378378378356,
+          "p95": 66.70000000000073,
+          "worst": 66.80000000000109,
+          "hz": 18.42354229945726,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "order",
+          "samples": 111,
+          "mean": 36.18468468468468,
+          "p95": 50,
+          "worst": 50.10000000000218,
+          "hz": 27.63600149383792,
+          "minTarget": 48,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "browser": "160.0.8195.19",
+      "width": 1440,
+      "height": 900,
+      "initial": {
+        "transfer": 1507516,
+        "resources": [
+          {
+            "path": "/demo",
+            "bytes": 709
+          },
+          {
+            "path": "/assets/index-DlLdrboR.js",
+            "bytes": 105895
+          },
+          {
+            "path": "/assets/index-BPx4oQdp.css",
+            "bytes": 4280
+          },
+          {
+            "path": "/assets/event-bus-3YhKp0ab.js",
+            "bytes": 891
+          },
+          {
+            "path": "/assets/Village-oyDwoBWU.js",
+            "bytes": 3729
+          },
+          {
+            "path": "/assets/Village-DCflGeOR.css",
+            "bytes": 1928
+          },
+          {
+            "path": "/assets/v01-meadow-v1-DjzsSUFh.webp",
+            "bytes": 501434
+          },
+          {
+            "path": "/assets/v01-villagers-v1-BtJoxIbM.webp",
+            "bytes": 117350
+          },
+          {
+            "path": "/assets/village-bridge-CPPylLSZ.js",
+            "bytes": 5602
+          },
+          {
+            "path": "/assets/phaser-theme-BoA1K2cQ.js",
+            "bytes": 410818
+          },
+          {
+            "path": "/assets/schemas-CkUHIj1r.js",
+            "bytes": 26490
+          },
+          {
+            "path": "/assets/v01-walker-v1-OxN15MWc.webp",
+            "bytes": 328390
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "scene": "village",
+          "samples": 204,
+          "mean": 19.688725490196063,
+          "p95": 33.30000000000018,
+          "worst": 166.70000000000027,
+          "hz": 50.79048923191838,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "compare",
+          "samples": 90,
+          "mean": 44.99777777777777,
+          "p95": 50.100000000000364,
+          "worst": 66.60000000000036,
+          "hz": 22.22331967010717,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "distribute",
+          "samples": 68,
+          "mean": 59.55588235294119,
+          "p95": 66.79999999999927,
+          "worst": 83.29999999999927,
+          "hz": 16.790952639636522,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "order",
+          "samples": 103,
+          "mean": 38.99514563106796,
+          "p95": 50.099999999998545,
+          "worst": 116.59999999999854,
+          "hz": 25.64421760239014,
+          "minTarget": 48,
+          "overflow": 0
+        }
+      ]
+    }
+  ],
+  "taskCanvas": [
+    {
+      "browser": "160.0.8195.19",
+      "width": 375,
+      "height": 812,
+      "initial": {
+        "transfer": 1507507,
+        "resources": [
+          {
+            "path": "/demo",
+            "bytes": 709
+          },
+          {
+            "path": "/assets/index-6jRmXh7O.js",
+            "bytes": 105879
+          },
+          {
+            "path": "/assets/index-BPx4oQdp.css",
+            "bytes": 4280
+          },
+          {
+            "path": "/assets/Village-BYR55am5.js",
+            "bytes": 3728
+          },
+          {
+            "path": "/assets/event-bus-3YhKp0ab.js",
+            "bytes": 891
+          },
+          {
+            "path": "/assets/Village-DCflGeOR.css",
+            "bytes": 1928
+          },
+          {
+            "path": "/assets/v01-meadow-v1-DjzsSUFh.webp",
+            "bytes": 501434
+          },
+          {
+            "path": "/assets/v01-villagers-v1-BtJoxIbM.webp",
+            "bytes": 117350
+          },
+          {
+            "path": "/assets/village-bridge-BrjyGcV1.js",
+            "bytes": 5603
+          },
+          {
+            "path": "/assets/phaser-theme-CMxSFNJe.js",
+            "bytes": 410825
+          },
+          {
+            "path": "/assets/schemas-CkUHIj1r.js",
+            "bytes": 26490
+          },
+          {
+            "path": "/assets/v01-walker-v1-OxN15MWc.webp",
+            "bytes": 328390
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "scene": "village",
+          "samples": 190,
+          "mean": 21.315263157894726,
+          "p95": 50,
+          "worst": 150.10000000000036,
+          "hz": 46.914738635521886,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "compare",
+          "samples": 241,
+          "mean": 16.665560165975105,
+          "p95": 16.700000000000728,
+          "worst": 16.80000000000109,
+          "hz": 60.00398366696544,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "distribute",
+          "samples": 239,
+          "mean": 16.736401673640167,
+          "p95": 16.799999999999272,
+          "worst": 33.30000000000109,
+          "hz": 59.75,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "order",
+          "samples": 241,
+          "mean": 16.665975103734432,
+          "p95": 16.799999999999272,
+          "worst": 16.80000000000291,
+          "hz": 60.00248972986434,
+          "minTarget": 48,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "browser": "160.0.8195.19",
+      "width": 1440,
+      "height": 900,
+      "initial": {
+        "transfer": 1507507,
+        "resources": [
+          {
+            "path": "/demo",
+            "bytes": 709
+          },
+          {
+            "path": "/assets/index-6jRmXh7O.js",
+            "bytes": 105879
+          },
+          {
+            "path": "/assets/index-BPx4oQdp.css",
+            "bytes": 4280
+          },
+          {
+            "path": "/assets/Village-BYR55am5.js",
+            "bytes": 3728
+          },
+          {
+            "path": "/assets/event-bus-3YhKp0ab.js",
+            "bytes": 891
+          },
+          {
+            "path": "/assets/Village-DCflGeOR.css",
+            "bytes": 1928
+          },
+          {
+            "path": "/assets/v01-meadow-v1-DjzsSUFh.webp",
+            "bytes": 501434
+          },
+          {
+            "path": "/assets/v01-villagers-v1-BtJoxIbM.webp",
+            "bytes": 117350
+          },
+          {
+            "path": "/assets/village-bridge-BrjyGcV1.js",
+            "bytes": 5603
+          },
+          {
+            "path": "/assets/phaser-theme-CMxSFNJe.js",
+            "bytes": 410825
+          },
+          {
+            "path": "/assets/schemas-CkUHIj1r.js",
+            "bytes": 26490
+          },
+          {
+            "path": "/assets/v01-walker-v1-OxN15MWc.webp",
+            "bytes": 328390
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "scene": "village",
+          "samples": 204,
+          "mean": 19.688725490196067,
+          "p95": 33.30000000000018,
+          "worst": 150.0999999999999,
+          "hz": 50.790489231918365,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "compare",
+          "samples": 241,
+          "mean": 16.66597510373444,
+          "p95": 16.700000000000728,
+          "worst": 16.80000000000109,
+          "hz": 60.002489729864315,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "distribute",
+          "samples": 239,
+          "mean": 16.80502092050209,
+          "p95": 16.799999999999272,
+          "worst": 49.899999999999636,
+          "hz": 59.50602529628523,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "order",
+          "samples": 240,
+          "mean": 16.735416666666666,
+          "p95": 16.799999999999272,
+          "worst": 33.399999999999636,
+          "hz": 59.75351674343334,
+          "minTarget": 48,
+          "overflow": 0
+        }
+      ]
+    }
+  ],
+  "villageAndTaskCanvas": [
+    {
+      "browser": "160.0.8195.19",
+      "width": 375,
+      "height": 812,
+      "initial": {
+        "transfer": 1507509,
+        "resources": [
+          {
+            "path": "/demo",
+            "bytes": 709
+          },
+          {
+            "path": "/assets/index-BPx4oQdp.css",
+            "bytes": 4280
+          },
+          {
+            "path": "/assets/index-Cqhuibz0.js",
+            "bytes": 105885
+          },
+          {
+            "path": "/assets/Village-CP5BKUNa.js",
+            "bytes": 3726
+          },
+          {
+            "path": "/assets/Village-DCflGeOR.css",
+            "bytes": 1928
+          },
+          {
+            "path": "/assets/event-bus-3YhKp0ab.js",
+            "bytes": 891
+          },
+          {
+            "path": "/assets/v01-meadow-v1-DjzsSUFh.webp",
+            "bytes": 501434
+          },
+          {
+            "path": "/assets/v01-villagers-v1-BtJoxIbM.webp",
+            "bytes": 117350
+          },
+          {
+            "path": "/assets/village-bridge-C6uqsbrX.js",
+            "bytes": 5601
+          },
+          {
+            "path": "/assets/schemas-CkUHIj1r.js",
+            "bytes": 26490
+          },
+          {
+            "path": "/assets/phaser-theme-CMxSFNJe.js",
+            "bytes": 410825
+          },
+          {
+            "path": "/assets/v01-walker-v1-OxN15MWc.webp",
+            "bytes": 328390
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "scene": "village",
+          "samples": 241,
+          "mean": 16.66597510373441,
+          "p95": 16.799999999999272,
+          "worst": 16.800000000000182,
+          "hz": 60.002489729864415,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "compare",
+          "samples": 241,
+          "mean": 16.666390041493777,
+          "p95": 16.700000000000728,
+          "worst": 16.800000000000182,
+          "hz": 60.00099586715132,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "distribute",
+          "samples": 239,
+          "mean": 16.736401673640167,
+          "p95": 16.799999999999272,
+          "worst": 33.399999999999636,
+          "hz": 59.75,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "order",
+          "samples": 241,
+          "mean": 16.66597510373444,
+          "p95": 16.799999999999272,
+          "worst": 16.80000000000291,
+          "hz": 60.002489729864315,
+          "minTarget": 48,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "browser": "160.0.8195.19",
+      "width": 1440,
+      "height": 900,
+      "initial": {
+        "transfer": 1507509,
+        "resources": [
+          {
+            "path": "/demo",
+            "bytes": 709
+          },
+          {
+            "path": "/assets/index-Cqhuibz0.js",
+            "bytes": 105885
+          },
+          {
+            "path": "/assets/index-BPx4oQdp.css",
+            "bytes": 4280
+          },
+          {
+            "path": "/assets/Village-CP5BKUNa.js",
+            "bytes": 3726
+          },
+          {
+            "path": "/assets/Village-DCflGeOR.css",
+            "bytes": 1928
+          },
+          {
+            "path": "/assets/event-bus-3YhKp0ab.js",
+            "bytes": 891
+          },
+          {
+            "path": "/assets/v01-meadow-v1-DjzsSUFh.webp",
+            "bytes": 501434
+          },
+          {
+            "path": "/assets/v01-villagers-v1-BtJoxIbM.webp",
+            "bytes": 117350
+          },
+          {
+            "path": "/assets/village-bridge-C6uqsbrX.js",
+            "bytes": 5601
+          },
+          {
+            "path": "/assets/phaser-theme-CMxSFNJe.js",
+            "bytes": 410825
+          },
+          {
+            "path": "/assets/schemas-CkUHIj1r.js",
+            "bytes": 26490
+          },
+          {
+            "path": "/assets/v01-walker-v1-OxN15MWc.webp",
+            "bytes": 328390
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "scene": "village",
+          "samples": 241,
+          "mean": 16.66639004149375,
+          "p95": 16.799999999999727,
+          "worst": 16.800000000000182,
+          "hz": 60.00099586715142,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "compare",
+          "samples": 241,
+          "mean": 16.665975103734436,
+          "p95": 16.799999999999272,
+          "worst": 16.80000000000109,
+          "hz": 60.00248972986432,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "distribute",
+          "samples": 239,
+          "mean": 16.805439330543933,
+          "p95": 16.799999999999272,
+          "worst": 50,
+          "hz": 59.50454375700237,
+          "minTarget": 48,
+          "overflow": 0
+        },
+        {
+          "scene": "order",
+          "samples": 240,
+          "mean": 16.735416666666673,
+          "p95": 16.700000000000728,
+          "worst": 33.30000000000109,
+          "hz": 59.753516743433316,
+          "minTarget": 48,
+          "overflow": 0
+        }
+      ]
+    }
+  ]
+}

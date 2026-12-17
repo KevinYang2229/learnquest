@@ -41,6 +41,7 @@ export class LevelScene extends Phaser.Scene {
   constructor(
     private readonly port: ScenePort,
     private readonly theme: PhaserTheme,
+    private readonly market = false,
   ) {
     super(SCENE_KEYS.level);
   }
@@ -54,7 +55,7 @@ export class LevelScene extends Phaser.Scene {
   create(): void {
     const scope = createSceneScope(this, this.port);
     this.scope = scope;
-    this.cameras.main.setBackgroundColor(this.theme.surface);
+    if (!this.market) this.cameras.main.setBackgroundColor(this.theme.surface);
     this.input.dragDistanceThreshold = 12;
     this.prompt = this.add
       .text(GAME_WIDTH / 2, 50, '', {
@@ -107,6 +108,7 @@ export class LevelScene extends Phaser.Scene {
     const view = createTemplateView(
       {
         scene: this,
+        market: this.market,
         theme: this.theme,
         dispatch: (action) => this.apply(action),
         invalidate: () => {
@@ -116,7 +118,7 @@ export class LevelScene extends Phaser.Scene {
       task,
     );
     this.active = { task, state: createInteraction(task), view, pendingEventId: null };
-    this.prompt?.setText(task.prompt);
+    this.prompt?.setText(this.market ? '' : task.prompt);
     view.render(this.active.state);
     this.publish();
   }

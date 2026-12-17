@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contains, dotGrid, rowLayout } from './layout';
+import { compareGrid, contains, dotGrid, rowLayout } from './layout';
 
 describe('rowLayout', () => {
   it('centres a single row and keeps boxes inside bounds', () => {
@@ -37,5 +37,19 @@ describe('dotGrid', () => {
     for (const d of dots) expect(contains(rect, d.x, d.y)).toBe(true);
     const [a, b] = dots;
     if (a && b) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r * 2);
+  });
+});
+
+it('compares equal-size apples with a centred final row, including empty groups', () => {
+  const cards = rowLayout(3, { top: 250, bottom: 690, maxItemWidth: 510 });
+  const grids = compareGrid([5, 7, 0], cards);
+  expect(grids.map((grid) => grid.length)).toEqual([5, 7, 0]);
+  expect(new Set(grids.flat().map((dot) => dot.r)).size).toBe(1);
+  grids.forEach((grid, index) => {
+    if (!grid.length) return;
+    const last = grid.filter((dot) => dot.y === grid.at(-1)?.y);
+    expect(last.reduce((sum, dot) => sum + dot.x, 0) / last.length).toBeCloseTo(
+      cards[index]?.x ?? 0,
+    );
   });
 });

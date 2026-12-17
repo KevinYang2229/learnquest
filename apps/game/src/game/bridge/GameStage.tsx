@@ -2,10 +2,9 @@ import type { InteractionSnapshot, LevelTask, SceneToHostEvents } from '@learnop
 import type { TaskFeedback } from '@learnopia/game-core';
 import { useEffect, useRef, useState } from 'react';
 import { TaskControls } from '@/features/learning/components/TaskControls';
-import { mountGame, type GameHandle } from './game-bridge';
+import { mountGame, type GameHandle, type MountGameOptions } from './game-bridge';
 
-export interface GameStageProps {
-  levelId: string;
+export interface GameStageProps extends MountGameOptions {
   task: LevelTask;
   /** Latest checked result; forwarded to the scene once per clientEventId. */
   feedback?: TaskFeedback | null;
@@ -22,6 +21,7 @@ export interface GameStageProps {
  */
 export function GameStage({
   levelId,
+  artwork,
   task,
   feedback = null,
   completed = false,
@@ -45,7 +45,7 @@ export function GameStage({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
-    const handle = mountGame(container, { levelId });
+    const handle = mountGame(container, { levelId, artwork });
     handleRef.current = handle;
     handle.host.on('level:ready', (event) => {
       setReady(true);
@@ -61,7 +61,7 @@ export function GameStage({
       setSnapshot(null);
       handle.destroy();
     };
-  }, [levelId]);
+  }, [levelId, artwork]);
 
   useEffect(() => {
     taskRef.current = task;
@@ -87,10 +87,11 @@ export function GameStage({
       <div
         ref={containerRef}
         data-testid="game-stage"
-        className="aspect-video w-full touch-none overflow-hidden rounded-xl bg-surface"
+        className="game-canvas aspect-video w-full touch-none overflow-hidden rounded-xl bg-surface"
       />
       {current ? (
         <TaskControls
+          market={!!artwork}
           state={current}
           lockedMessage={answeredCorrectly ? null : '已送出，等待結果'}
           onAction={(action) =>

@@ -5,11 +5,14 @@ export interface BootData {
   levelId: string;
 }
 
-/** Loads shared assets (none yet: chapter manifests arrive with content) then starts the level. */
+export interface OrchardArt {
+  apple: string;
+  tray: string;
+}
 export class BootScene extends Phaser.Scene {
   private levelId = '';
 
-  constructor() {
+  constructor(private readonly artwork?: OrchardArt) {
     super(SCENE_KEYS.boot);
   }
 
@@ -17,6 +20,14 @@ export class BootScene extends Phaser.Scene {
     this.levelId = data.levelId;
   }
 
+  preload(): void {
+    if (this.artwork) {
+      // Load same-origin sprites directly without creating intermediate blob URLs.
+      this.load.imageLoadType = 'HTMLImageElement';
+      this.load.image('market-apple', this.artwork.apple);
+      this.load.image('market-tray', this.artwork.tray);
+    }
+  }
   create(): void {
     this.scene.start(SCENE_KEYS.level, { levelId: this.levelId });
   }

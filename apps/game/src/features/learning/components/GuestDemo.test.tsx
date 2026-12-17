@@ -16,6 +16,7 @@ const WRONG: Record<LevelTask['type'], TaskResponse> = {
   order: { kind: 'order', sequence: [0, 1, 2] },
 };
 
+vi.mock('@/game/bridge/village-bridge', () => ({ mountVillage: () => () => {} }));
 let eventSeq = 0;
 
 // Phaser needs a real canvas (covered by E2E); this stub submits like the scene would.

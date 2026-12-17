@@ -14,3 +14,4 @@ export {
   type SceneToHostEvents,
   type TaskResponse,
 } from './game-events';
+export {villageStop,type VillageStop,type VillageEvents} from './village-events';

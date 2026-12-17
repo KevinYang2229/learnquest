@@ -11,6 +11,7 @@ export interface HitArea extends Rect {
 
 export interface TemplateContext {
   scene: Phaser.Scene;
+  market: boolean;
   theme: PhaserTheme;
   dispatch: (action: InteractionAction) => void;
   /**
