@@ -3,13 +3,17 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { PlayApi } from '@/features/adventure/api/play-api';
+import type { ChildCredentials, PlayApi } from '@/features/adventure/api/play-api';
 import { childSessionStore, type ChildSession } from '@/features/adventure/model/child-session';
+import {
+  RENEW_LEAD_MS,
+  type RenewChildToken,
+} from '@/features/adventure/model/child-session-renewal';
 import { DEMO_LEVEL } from '@/features/learning/demo/demo-level';
 import { ApiFailure } from '@/services/api/client';
 import { LevelRoute } from './LevelRoute';
 import { MapRoute } from './MapRoute';
-import { PlayApiFactoryContext } from './play-context';
+import { ChildTokenRenewerContext, PlayApiFactoryContext } from './play-context';
 import { PlayLayout } from './PlayLayout';
 import { ResultRoute } from './ResultRoute';
 
@@ -91,7 +95,11 @@ function ParentProbe() {
   return <p>parent page{search}</p>;
 }
 
-function renderPlay(api: PlayApi, entry: string | { pathname: string; state: unknown }) {
+function renderPlay(
+  api: PlayApi,
+  entry: string | { pathname: string; state: unknown },
+  renew: RenewChildToken | null = null,
+) {
   const factory = vi.fn(() => api);
   const router = createMemoryRouter(
     [
@@ -110,7 +118,9 @@ function renderPlay(api: PlayApi, entry: string | { pathname: string; state: unk
   );
   render(
     <PlayApiFactoryContext.Provider value={factory}>
-      <RouterProvider router={router} />
+      <ChildTokenRenewerContext.Provider value={renew}>
+        <RouterProvider router={router} />
+      </ChildTokenRenewerContext.Provider>
     </PlayApiFactoryContext.Provider>,
   );
   return { router, factory };
@@ -164,7 +174,10 @@ describe('map', () => {
     expect(screen.getByTestId('map-level-lv-c')).toBeDisabled();
     expect(screen.getByTestId('map-level-lv-c')).toHaveAccessibleName('第 3 關，需要家長開通');
     expect(screen.getByTestId('map-level-lv-d')).toBeEnabled();
-    expect(factory).toHaveBeenCalledWith(CHILD);
+    expect(factory).toHaveBeenCalledOnce();
+    const [child] = factory.mock.calls[0] as unknown as [ChildCredentials];
+    expect(child.childId).toBe(CHILD.childId);
+    expect(child.token()).toBe(CHILD.token);
   });
 
   it('opens a level, which starts (or resumes) its session', async () => {
@@ -199,6 +212,42 @@ describe('map', () => {
       '/play/level/lv-c',
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('這一關需要家長開通');
+  });
+});
+
+describe('token renewal (ADR-028)', () => {
+  it('swaps in a fresh token before expiry without reloading the level', async () => {
+    // Due for renewal in 50 ms.
+    childSessionStore.set({ ...CHILD, expiresAt: Date.now() + RENEW_LEAD_MS + 50 });
+    const renewed = { token: 'renewed-token', expiresAt: Date.now() + 15 * 60_000 };
+    const renew = vi.fn<RenewChildToken>(() => Promise.resolve(renewed));
+    const api = fakeApi();
+    const { factory } = renderPlay(api, '/play/level/lv-b', renew);
+    expect(await screen.findByRole('button', { name: '開始冒險' })).toBeInTheDocument();
+
+    await vi.waitFor(() => expect(childSessionStore.get()?.token).toBe('renewed-token'));
+    expect(renew).toHaveBeenCalledWith(CHILD.childId);
+    expect(childSessionStore.get()?.expiresAt).toBe(renewed.expiresAt);
+    // Same API object, read per request: the level was not started again.
+    expect(factory).toHaveBeenCalledOnce();
+    const [child] = factory.mock.calls[0] as unknown as [ChildCredentials];
+    expect(child.token()).toBe('renewed-token');
+    expect(api.startSession).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: '開始冒險' })).toBeInTheDocument();
+  });
+
+  it('leaving child mode stops renewal', async () => {
+    const user = userEvent.setup();
+    childSessionStore.set({ ...CHILD, expiresAt: Date.now() + RENEW_LEAD_MS + 200 });
+    const renew = vi.fn<RenewChildToken>(() =>
+      Promise.resolve({ token: 'late', expiresAt: Date.now() + 15 * 60_000 }),
+    );
+    renderPlay(fakeApi(), '/play/map', renew);
+    await user.click(await screen.findByRole('button', { name: '離開兒童模式' }));
+    expect(await screen.findByText('parent page')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(renew).not.toHaveBeenCalled();
+    expect(childSessionStore.get()).toBeNull();
   });
 });
 

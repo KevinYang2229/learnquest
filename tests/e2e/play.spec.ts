@@ -1,4 +1,4 @@
-import { CONSENT_POLICY_VERSION } from '@learnopia/contracts';
+import { CONSENT_POLICY_VERSION, childSessionResponseSchema } from '@learnopia/contracts';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { deleteLevels, grantStaff, publishVersion } from '../support/content-admin';
 import { GAME_E2E_URL } from './support/game';
@@ -178,6 +178,52 @@ test.describe('T08 child mode: map, progress and rewards (DEV Supabase + Edge AP
     await expect(page).toHaveURL(`${GAME_E2E_URL}parent/children`);
     await page.goto(`${GAME_E2E_URL}play/map`);
     await expect(page).toHaveURL(`${GAME_E2E_URL}parent/children`);
+  });
+
+  test('the child token is renewed in the background and used for the next request (ADR-028)', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const parent = await signedInParent('renew');
+    const consent = await parent.db.rpc('accept_consent', {
+      p_policy_version: CONSENT_POLICY_VERSION,
+    });
+    if (consent.error) throw consent.error;
+    const family = await parent.db.from('families').select('id').single();
+    if (family.error) throw family.error;
+    const child = await parent.db
+      .from('children')
+      .insert({ family_id: family.data.id, nickname: '小熊', grade: 3 })
+      .select('id')
+      .single();
+    if (child.error) throw child.error;
+
+    // The page clock runs normally; fastForward jumps it to just before the 15-minute expiry.
+    await page.clock.install();
+    await useSession(page, parent.session);
+    await page.goto(`${GAME_E2E_URL}parent/children`);
+    const issued = page.waitForResponse(
+      (r) => r.url().endsWith('/child-sessions') && r.request().method() === 'POST',
+    );
+    await page.getByRole('button', { name: '讓 小熊 開始遊玩' }).click();
+    const first = childSessionResponseSchema.parse(await (await issued).json());
+    await expect(page).toHaveURL(`${GAME_E2E_URL}play/map`);
+
+    const renewed = page.waitForResponse(
+      (r) => r.url().endsWith('/child-sessions') && r.request().method() === 'POST',
+    );
+    await page.clock.fastForward('13:30');
+    const response = await renewed;
+    expect(response.status()).toBe(200);
+    const second = childSessionResponseSchema.parse(await response.json());
+    expect(second.scopedToken).not.toBe(first.scopedToken);
+
+    // Still in child mode, and the next call carries the renewed token.
+    await expect(page).toHaveURL(`${GAME_E2E_URL}play/map`);
+    const next = page.waitForRequest((r) => r.url().endsWith('/sessions') && r.method() === 'POST');
+    await page.getByTestId(`map-level-${SLUG}`).click();
+    expect((await next).headers()['authorization']).toBe(`Bearer ${second.scopedToken}`);
+    await expect(page.getByRole('button', { name: '開始冒險' })).toBeVisible();
   });
 
   test('without a child token, /play goes back to the parent area', async ({ page }) => {

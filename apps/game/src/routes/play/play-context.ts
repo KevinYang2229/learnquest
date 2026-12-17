@@ -1,7 +1,8 @@
 import { createContext, useContext } from 'react';
 import { useOutletContext } from 'react-router';
-import type { PlayApi } from '@/features/adventure/api/play-api';
+import type { ChildCredentials, PlayApi } from '@/features/adventure/api/play-api';
 import type { ChildSession } from '@/features/adventure/model/child-session';
+import type { RenewChildToken } from '@/features/adventure/model/child-session-renewal';
 
 export interface PlayContext {
   session: ChildSession;
@@ -16,9 +17,17 @@ export function usePlay(): PlayContext {
 
 /** Tests inject a fake API factory here; production builds one from the Edge API base URL. */
 export const PlayApiFactoryContext = createContext<
-  ((session: ChildSession) => PlayApi) | null | undefined
+  ((child: ChildCredentials) => PlayApi) | null | undefined
 >(undefined);
 
 export function usePlayApiFactory() {
   return useContext(PlayApiFactoryContext);
 }
+
+/**
+ * Renews the child token while playing (ADR-028). Tests inject a fake or null; production uses
+ * the parent's sign-in on this device (POST /child-sessions).
+ */
+export const ChildTokenRenewerContext = createContext<RenewChildToken | null | undefined>(
+  undefined,
+);
