@@ -13,6 +13,12 @@ const publishable = process.env.SUPABASE_PUBLISHABLE_KEY ?? '';
 const secret = process.env.SUPABASE_SECRET_KEY ?? '';
 export const supabaseConfigured = supabaseUrl !== '' && publishable !== '' && secret !== '';
 
+/**
+ * Assertion timeout for steps that wait on the deployed Edge API. CI runners are far from the
+ * dev project and may hit a cold start, so Playwright's 5 s default is too tight there.
+ */
+export const BACKEND_EXPECT_TIMEOUT = 15_000;
+
 // CI sets REQUIRE_SUPABASE=1: a missing value there is a broken pipeline, not a reason to skip.
 if (process.env.REQUIRE_SUPABASE === '1' && !supabaseConfigured) {
   throw new Error('REQUIRE_SUPABASE=1 but SUPABASE_URL/PUBLISHABLE_KEY/SECRET_KEY are not all set');

@@ -1,9 +1,10 @@
 import { CONSENT_POLICY_VERSION } from '@learnopia/contracts';
-import { expect, test, type Page } from '@playwright/test';
+import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { deleteLevels, grantStaff, publishVersion } from '../support/content-admin';
 import { GAME_E2E_URL } from './support/game';
 import {
   adminClient,
+  BACKEND_EXPECT_TIMEOUT,
   deleteTestUsers,
   signedInParent,
   supabaseConfigured,
@@ -11,6 +12,8 @@ import {
 } from './support/supabase';
 
 // Real stack: game E2E build → deployed Edge Function `api` → learnquest DEV database.
+// Every step waits on the Edge API, so all assertions get the backend timeout.
+const expect = baseExpect.configure({ timeout: BACKEND_EXPECT_TIMEOUT });
 const SLUG = `e2e-play-${crypto.randomUUID().slice(0, 8)}`;
 const LEVEL = {
   schemaVersion: 1,
