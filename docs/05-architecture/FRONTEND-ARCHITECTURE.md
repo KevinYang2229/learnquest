@@ -43,3 +43,5 @@ Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件
 三 app build、跨 app 共用 Button 樣式一致、路由刷新、登入隔離、場景重進無 listener 洩漏、試玩不接觸正式判分資料；以實機確認效能與觸控。不得宣稱未執行的測試已通過。
 
 註：bridge 事件名稱已於 T02 依 GAME-ENGINE 定稿（task:submit、task:feedback、scene:dispose 等），見 ADR-016。
+
+註（T05，ADR-019）：game 已採 React Router 8.5.5，路由集中於 apps/game/src/routes；`/` 轉址 `/demo`；`/__templates` 僅 dev 與 E2E build。GameStage 為宣告式（task／feedback／completed）。

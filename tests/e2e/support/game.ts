@@ -1,6 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 export const GAME_E2E_URL = 'http://localhost:4175/';
+/** Developer template playground (only in dev and the --mode e2e build). */
+export const TEMPLATES_URL = `${GAME_E2E_URL}__templates`;
+export const DEMO_URL = `${GAME_E2E_URL}demo`;
 const LOGICAL_WIDTH = 1280;
 const LOGICAL_HEIGHT = 720;
 

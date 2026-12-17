@@ -86,3 +86,16 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 4. 提示：`nextHint(task, priorEvents, request)` 依序給出 task.hints（作者依「具體物件→關係→算式」撰寫）；同一 clientEventId 重送回傳原本那則且不前進；用完回 `no_more_hints`。`countHints` 以伺服器記錄的事件去重計數，不信任前端 hintCount。提示不扣獎勵。
 5. 範圍：熟練度 `summarize` 與推薦 `recommend`（LEARNING-ENGINE）不在 T04，於 T08/T09 依需求實作；新增 learning/src/hints 目錄（LEARNING-ENGINE 已將提示列為學習引擎職責）。
 驗證：判分與提示單元測試、fixture 整合測試（每個 fixture 的標準答案皆判為正確）、刻意改 Zod 時型別檢查失敗；瀏覽器 bundle 不含 learning。
+
+## ADR-019｜T05 訪客完整試玩
+狀態：採用（T05 實作，待人工審核）。日期：2026-12-17。
+背景：F01 要求不登入完成一關且不保存個資；MODULE-DEPENDENCIES 規定 game 不得載入 learning（正式判分僅 Edge），但允許「獨立公開示例判分」。
+決策：
+1. 路由：game 採 React Router 8.5.5（FRONTEND-ARCHITECTURE 暫定方案）；`/` 轉址 `/demo`，未知路徑顯示「找不到這一頁」。T03 互動模板預覽移至 `/__templates`，僅 dev server 與 `--mode e2e` build 存在（lazy 載入，production bundle 不含）。
+2. 關卡流程：game-core 新增純函式 `level-flow`（INTRO→INTERACT→CHECK→FEEDBACK→COMPLETE）；只接受目前題目的送出、只接受對應 clientEventId 的結果；答錯回 INTERACT 並保留回饋、答對停在 FEEDBACK 等「下一題」；提示每題重算。判分方式由 host 注入（試玩用公開示例、T07 改接 attempt API）。
+3. 試玩教材與判分：`features/learning/demo/demo-level.ts` 為明確公開白名單（PROJECT-STRUCTURE），含公開答案；取代 ADR-017 的 `demo-tasks.ts`。`demo-grader.ts` 為獨立實作，不 import learning、不發獎勵；`tests/integration/demo-grader-parity.test.ts` 窮舉每題所有可產生的作答，確認與正式 `grade` 的正誤及錯因一致。該測試是 ESLint 唯一允許跨 app 相對路徑的檔案，且僅限 demo 資料夾。
+4. 回饋：React DOM `role="status"` 文字＋符號（✓／↻），不只靠顏色；依錯因與題型給鼓勵句，不透露答案、不羞辱。提示按鈕逐則顯示 task.hints。
+5. GameStage 改為宣告式：host 傳 task／feedback／completed，元件依 clientEventId 去重後送 `task:feedback`，完成時送 `level:complete`；場景收到後清除題目並顯示「完成！」。
+6. 隱私：試玩不使用 localStorage、sessionStorage、cookie，不發 API 請求；結果頁說明不保存紀錄，家長註冊入口待 T06（目前只顯示文字，無假按鈕）。
+7. 官網：「免費試玩」改為連到 `${NEXT_PUBLIC_GAME_URL}/demo`，以 Zod 驗證；packages/ui 新增 `buttonClasses()` 讓連結與 Button 外觀一致。`.env.development`（:5273）與 `.env.production`（本機 preview :4173）僅含公開 origin；正式部署須以環境變數覆蓋。
+驗證：見 CHANGELOG T05。實機觸控、教師審核題目內容、兒童試玩觀察未做（V01／T11）。

@@ -4,13 +4,19 @@ import { Button } from '@learnopia/ui';
 export interface TaskControlsProps {
   state: InteractionSnapshot;
   onAction: (action: InteractionAction) => void;
+  /** Status shown while the answer is locked; null hides it (e.g. feedback is shown elsewhere). */
+  lockedMessage?: string | null;
 }
 
 /**
  * Accessible DOM alternative to canvas gestures (keyboard, switch and screen-reader users).
  * Mirrors the scene's state snapshot; it never decides correctness.
  */
-export function TaskControls({ state, onAction }: TaskControlsProps) {
+export function TaskControls({
+  state,
+  onAction,
+  lockedMessage = '已送出，等待結果',
+}: TaskControlsProps) {
   const locked = state.status !== 'interact';
 
   return (
@@ -110,9 +116,9 @@ export function TaskControls({ state, onAction }: TaskControlsProps) {
           送出答案
         </Button>
       </div>
-      {locked ? (
+      {locked && lockedMessage ? (
         <p className="text-child" role="status">
-          已送出，等待結果
+          {lockedMessage}
         </p>
       ) : null}
     </section>

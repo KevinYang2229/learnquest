@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button } from './Button';
+import { Button, buttonClasses } from './Button';
 
 afterEach(cleanup);
 
@@ -46,5 +46,10 @@ describe('Button', () => {
     );
     screen.getByRole('button').click();
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('buttonClasses gives links the same look as the matching Button', () => {
+    render(<Button variant="secondary">a</Button>);
+    expect(screen.getByRole('button').className).toBe(buttonClasses({ variant: 'secondary' }));
   });
 });

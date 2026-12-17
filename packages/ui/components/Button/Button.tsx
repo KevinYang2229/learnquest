@@ -27,6 +27,14 @@ const sizeClasses: Record<ButtonSize, string> = {
   parent: 'text-parent',
 };
 
+/** Static class string for a button look; use on links that must look like a Button. */
+export function buttonClasses({
+  variant = 'primary',
+  size = 'child',
+}: { variant?: ButtonVariant; size?: ButtonSize } = {}): string {
+  return `${base} ${variantClasses[variant]} ${sizeClasses[size]}`;
+}
+
 export function Button({
   variant = 'primary',
   size = 'child',
@@ -37,7 +45,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`${base} ${variantClasses[variant]} ${sizeClasses[size]}`}
+      className={buttonClasses({ variant, size })}
       data-variant={variant}
       {...rest}
     >

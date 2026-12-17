@@ -76,6 +76,10 @@ export class LevelScene extends Phaser.Scene {
       active.pendingEventId = null;
       if (!correct) this.setState(reopenInteraction(active.state));
     });
+    scope.listen('level:complete', () => {
+      this.clearTask();
+      this.prompt?.setText('完成！');
+    });
     // On shutdown Phaser's display list has already destroyed every game object:
     // only drop references here, never call methods on destroyed objects.
     scope.track(() => {

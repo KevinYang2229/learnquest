@@ -1,5 +1,5 @@
 import { devices, expect, test } from '@playwright/test';
-import { GAME_E2E_URL, basketCount, drag, openTemplate, tap, touchTap } from './support/game';
+import { TEMPLATES_URL, basketCount, drag, openTemplate, tap, touchTap } from './support/game';
 
 test.describe('T03 interaction templates', () => {
   let errors: string[] = [];
@@ -7,7 +7,7 @@ test.describe('T03 interaction templates', () => {
   test.beforeEach(async ({ page }) => {
     errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(GAME_E2E_URL);
+    await page.goto(TEMPLATES_URL);
   });
 
   test.afterEach(() => {
@@ -122,7 +122,7 @@ test.describe('T03 templates on a touch tablet', () => {
   });
 
   test('tap alternative works with touch input', async ({ page }) => {
-    await page.goto(GAME_E2E_URL);
+    await page.goto(TEMPLATES_URL);
     await openTemplate(page, '分配');
     await touchTap(page, 'pool-token-0');
     await touchTap(page, 'basket-2');

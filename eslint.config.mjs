@@ -114,4 +114,23 @@ export default tseslint.config(
     ['@learnopia/learning'],
     'game must not bundle learning/private scoring; official scoring runs on Edge only.',
   ),
+  {
+    // ADR-019: the only cross-app relative import. The parity test compares the public demo
+    // grader (apps/game) with the official grader (packages/learning), which apps may not import.
+    files: ['tests/integration/demo-grader-parity.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            deepImportPatterns[0],
+            {
+              regex: '(^|/)(apps|packages)/(?!game/src/features/learning/demo/[a-z-]+$)',
+              message: 'Only the public demo folder of apps/game may be imported here.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

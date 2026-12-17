@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { GAME_E2E_URL } from './support/game';
+import { TEMPLATES_URL } from './support/game';
 
 interface Diagnostics {
   activeGames: number;
@@ -25,7 +25,7 @@ test.describe('React ⇄ Phaser bridge', () => {
   test('scene becomes ready and reports through the typed bus', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(GAME_E2E_URL);
+    await page.goto(TEMPLATES_URL);
     await page.getByRole('button', { name: '進入關卡' }).click();
     await expect(page.getByTestId('level-status')).toHaveText('關卡 template-demo 已就緒');
     await expect(page.locator('[data-testid="game-stage"] canvas')).toHaveCount(1);
@@ -37,7 +37,7 @@ test.describe('React ⇄ Phaser bridge', () => {
   }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(GAME_E2E_URL);
+    await page.goto(TEMPLATES_URL);
 
     const cycles = 5;
     for (let i = 0; i < cycles; i += 1) {

@@ -1,3 +1,6 @@
+# T05｜2026-12-17
+訪客完整試玩：game 新增 React Router（`/`→`/demo`），三題公開試玩關（比較、分配、排序）可不登入完成，含答錯回饋、逐步提示、下一題、結果頁與再玩一次；game-core 新增純函式關卡流程；獨立公開示例判分並以整合測試對齊正式判分；官網「免費試玩」連到試玩頁。試玩不寫入任何瀏覽器儲存、不呼叫 API。決策見 ADR-019。
+
 # T04｜2026-12-17
 contracts 新增作答 Zod schema 並細化 openapi TaskResponse；learning 新增純函式 grade（正誤與 LDD 錯因標籤）與逐步提示 nextHint／countHints（重送去重）；fixture 整合測試確認標準答案判為正確。決策見 ADR-018。
 
