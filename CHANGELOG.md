@@ -1,3 +1,6 @@
+# T09｜2026-12-17
+家長報告：家長中心每位孩子有「學習報告」，頁面 `/parent/report/:childId` 分開顯示練習紀錄（開始、完成、作答、提示）與技能觀察（資料不足／練習中／初步掌握）。熟練度只採用沒看提示的第一次作答（最近 5 筆，至少 4 筆答對且涵蓋兩種題型）；有提示的作答與再試都另外列出、不算入判斷。新增 learning `summarizeSkill`／`summarizeSkills`、contracts 報告 schema 與 OpenAPI component、`GET /children/{id}/report`（家長 JWT，跨家庭 403）、單元、test:api 與 E2E。沒有新增 migration。決策見 ADR-024。
+
 # T08｜2026-12-17
 兒童模式：家長中心「開始遊玩」取得兒童 token，進入冒險地圖（完成狀態、星星）、伺服器判分的關卡與結果頁。首次完成一關由伺服器在單一交易內發 10 星，重玩與重送都不重複發獎；離開關卡後回來從未完成的題目繼續。新增 migration（reward_ledger、complete_session、每關一個進行中 session）、`POST /sessions/{id}/complete`、`GET /levels` 進度欄位、game-core `resumeLevelFlow`、真後端 E2E。決策見 ADR-023。
 

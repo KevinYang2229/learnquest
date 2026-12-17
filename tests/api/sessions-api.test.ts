@@ -2,6 +2,7 @@ import {
   CONSENT_POLICY_VERSION,
   apiErrorSchema,
   attemptResponseSchema,
+  childReportResponseSchema,
   childSessionResponseSchema,
   completeSessionResponseSchema,
   createSessionResponseSchema,
@@ -453,5 +454,82 @@ describe('completion and rewards (T08 acceptance: replays never pay twice)', () 
       p_reward: 1000,
     });
     expect(error).not.toBeNull();
+  });
+});
+
+describe('parent report (T09: insufficient data shown, hints excluded, ownership enforced)', () => {
+  async function report(jwt: string, childId: string, query = '') {
+    const response = await call('GET', `/children/${childId}/report${query}`, jwt);
+    expect(response.status).toBe(200);
+    return childReportResponseSchema.parse(await response.json());
+  }
+
+  /** What the database holds for the child: the report must agree with it. */
+  async function firstAttemptsInDb(childId: string) {
+    const { data, error } = await admin
+      .from('attempts')
+      .select('correct, hints, is_first, sessions!inner(child_id)')
+      .eq('sessions.child_id', childId);
+    if (error) throw error;
+    const first = data.filter((row) => row.is_first);
+    return {
+      all: data.length,
+      total: first.length,
+      correct: first.filter((row) => row.correct).length,
+      withHints: first.filter((row) => row.hints > 0).length,
+      evidence: first.filter((row) => row.hints === 0).length,
+    };
+  }
+
+  it('matches the stored first attempts and keeps hinted ones out of the sample', async () => {
+    const body = await report(jwtA, childA);
+    const db = await firstAttemptsInDb(childA);
+    expect(db.withHints).toBeGreaterThan(0); // earlier tests used hints before answering
+    expect(body.childId).toBe(childA);
+    expect(body.practice.attempts).toBe(db.all);
+    expect(body.skills).toHaveLength(1);
+    const [skill] = body.skills;
+    expect(skill?.skill).toBe('division_equal_groups');
+    expect(skill?.firstAttempts).toEqual({
+      total: db.total,
+      correct: db.correct,
+      withHints: db.withHints,
+    });
+    expect(skill?.retries).toBe(db.all - db.total);
+    expect(skill?.sample.size).toBe(Math.min(5, db.evidence));
+    // Every task of this suite is a distribute task: one context, so never mastered.
+    expect(skill?.status).toBe(db.evidence < 5 ? 'insufficient' : 'practicing');
+  });
+
+  it('a range before any play has no data', async () => {
+    const body = await report(
+      jwtA,
+      childA,
+      '?from=2026-01-01T00:00:00.000Z&to=2026-01-31T00:00:00.000Z',
+    );
+    expect(body.skills).toEqual([]);
+    expect(body.practice).toEqual({
+      sessionsStarted: 0,
+      levelsCompleted: 0,
+      attempts: 0,
+      hintsUsed: 0,
+    });
+  });
+
+  it('another family, an unknown id and a child token are all refused', async () => {
+    const other = await call('GET', `/children/${childA}/report`, jwtB);
+    expect(other.status).toBe(403);
+    expect(await errorCode(other)).toBe('forbidden');
+    const unknown = await call('GET', `/children/${crypto.randomUUID()}/report`, jwtB);
+    expect(unknown.status).toBe(403);
+    const childOnly = await call('GET', `/children/${childA}/report`, await childToken());
+    expect(childOnly.status).toBe(401);
+  });
+
+  it("family B's report holds only its own child's play", async () => {
+    const body = await report(jwtB, childB);
+    const db = await firstAttemptsInDb(childB);
+    expect(body.practice.attempts).toBe(db.all);
+    expect(body.skills.reduce((sum, s) => sum + s.firstAttempts.total, 0)).toBe(db.total);
   });
 });

@@ -1,6 +1,7 @@
 import { childInputSchema, type ChildInput, type ChildProfile } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import { Button, buttonClasses } from '@learnopia/ui';
 import { useId, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 
 const GRADE_LABELS = { 2: '小二', 3: '小三' } as const;
 
@@ -9,10 +10,14 @@ export interface ChildrenPanelProps {
   onCreate: (input: ChildInput) => Promise<void>;
   /** Starts child mode for this profile (T08). Omitted: no play button. */
   onPlay?: (child: ChildProfile) => Promise<void>;
+  /** Shows a link to the child's learning report (T09). */
+  showReports?: boolean;
 }
 
+const reportLinkClass = buttonClasses({ variant: 'secondary', size: 'parent' });
+
 /** Lists and creates child profiles (nickname + grade only). */
-export function ChildrenPanel({ profiles, onCreate, onPlay }: ChildrenPanelProps) {
+export function ChildrenPanel({ profiles, onCreate, onPlay, showReports }: ChildrenPanelProps) {
   const id = useId();
   const [nickname, setNickname] = useState('');
   const [grade, setGrade] = useState<2 | 3>(2);
@@ -75,16 +80,28 @@ export function ChildrenPanel({ profiles, onCreate, onPlay }: ChildrenPanelProps
                 <span className="font-bold">{child.nickname}</span>
                 <span>（{GRADE_LABELS[child.grade]}）</span>
               </span>
-              {onPlay ? (
-                <Button
-                  size="parent"
-                  disabled={starting !== null}
-                  aria-label={`讓 ${child.nickname} 開始遊玩`}
-                  onClick={() => void play(child)}
-                >
-                  開始遊玩
-                </Button>
-              ) : null}
+              <span className="flex flex-wrap gap-2">
+                {showReports ? (
+                  <Link
+                    to={`/parent/report/${child.id}`}
+                    state={{ nickname: child.nickname }}
+                    className={reportLinkClass}
+                    aria-label={`查看 ${child.nickname} 的學習報告`}
+                  >
+                    學習報告
+                  </Link>
+                ) : null}
+                {onPlay ? (
+                  <Button
+                    size="parent"
+                    disabled={starting !== null}
+                    aria-label={`讓 ${child.nickname} 開始遊玩`}
+                    onClick={() => void play(child)}
+                  >
+                    開始遊玩
+                  </Button>
+                ) : null}
+              </span>
             </li>
           ))}
         </ul>

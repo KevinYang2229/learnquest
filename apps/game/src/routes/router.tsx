@@ -27,6 +27,10 @@ export const routes: RouteObject[] = [
     path: '/parent/children',
     lazy: async () => ({ Component: (await import('./parent/ParentChildrenRoute')).default }),
   },
+  {
+    path: '/parent/report/:childId',
+    lazy: async () => ({ Component: (await import('./parent/ParentReportRoute')).default }),
+  },
   // Child mode: needs a child token from the parent area; lazy like the parent area.
   {
     path: '/play',

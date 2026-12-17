@@ -6,3 +6,4 @@ export {
 } from './task-response';
 export * from './family';
 export * from './sessions';
+export * from './report';

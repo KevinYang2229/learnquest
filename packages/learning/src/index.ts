@@ -4,3 +4,5 @@
  */
 export * from './scoring';
 export * from './hints';
+export * from './mastery';
+export * from './report';

@@ -73,6 +73,33 @@ export interface HintRecord {
   hintIndex: number;
 }
 
+/** An attempt of the child as the report needs it (T09). */
+export interface ReportAttemptRow {
+  versionId: string;
+  taskId: string;
+  correct: boolean;
+  feedbackCode: FeedbackCode;
+  hints: number;
+  isFirst: boolean;
+  contextKey: string;
+  /** ISO 8601, recorded by the database. */
+  createdAt: string;
+}
+
+export interface ChildReportData {
+  /** The child's attempts up to `to`, newest first, capped at REPORT_ATTEMPT_LIMIT. */
+  attempts: ReportAttemptRow[];
+  /** Public payloads of every version those attempts were made on. */
+  versions: { versionId: string; publicPayload: unknown }[];
+  /** Counts within [from, to]. */
+  sessionsStarted: number;
+  levelsCompleted: number;
+  hintsUsed: number;
+}
+
+/** Mastery needs only the last 5 evidence attempts per skill; the cap bounds the read. */
+export const REPORT_ATTEMPT_LIMIT = 2000;
+
 export interface PlayStore {
   findChild: (
     childId: string,
@@ -105,4 +132,9 @@ export interface PlayStore {
   ) => Promise<'inserted' | 'duplicate_event' | 'index_conflict'>;
   /** Locks the session, checks every task is solved, completes it and grants the reward once. */
   completeSession: (sessionId: string, rewardStars: number) => Promise<CompletionOutcome>;
+  /** Everything the parent report reads, scoped to one child (the API checked ownership). */
+  childReportData: (
+    childId: string,
+    range: { from: string; to: string },
+  ) => Promise<ChildReportData>;
 }

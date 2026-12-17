@@ -90,6 +90,7 @@ function ParentChildren({ services }: { services: ParentServices }) {
       {view.status === 'ready' ? (
         <ChildrenPanel
           profiles={view.profiles}
+          showReports
           onCreate={async (input) => {
             const created = await family.createChild(view.familyId, input);
             setView({ ...view, profiles: [...view.profiles, created] });

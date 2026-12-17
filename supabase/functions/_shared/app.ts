@@ -6,6 +6,7 @@ import { HttpError } from './http/errors';
 import { listLevels } from './modules/content/service';
 import { createChild, issueChildSession } from './modules/families/service';
 import { requestHint, submitAttempt } from './modules/learning/service';
+import { childReport } from './modules/reports/service';
 import { completeSession, createSession } from './modules/sessions/service';
 
 export interface ApiDeps {
@@ -15,15 +16,17 @@ export interface ApiDeps {
   /** CORS allowlist (ALLOWED_ORIGINS). */
   allowedOrigins: readonly string[];
   newId?: () => string;
+  now?: () => Date;
   /** Structured log without tokens, bodies or child answers (SECURITY-PRIVACY). */
   log?: (entry: { requestId: string; route: string; status: number; code?: string }) => void;
 }
 
 type Route =
   | { name: 'children' | 'child-sessions' | 'levels' | 'sessions' }
-  | { name: 'attempts' | 'hints' | 'complete'; sessionId: string };
+  | { name: 'attempts' | 'hints' | 'complete'; sessionId: string }
+  | { name: 'report'; childId: string };
 
-const sessionIdSchema = z.uuid();
+const idSchema = z.uuid();
 
 /** Maps "/functions/v1/api/v1/..." or "/v1/..." to a route; unknown paths are 404. */
 function matchRoute(method: string, pathname: string): Route | null {
@@ -33,6 +36,10 @@ function matchRoute(method: string, pathname: string): Route | null {
   if (method === 'POST' && path === '/child-sessions') return { name: 'child-sessions' };
   if (method === 'GET' && path === '/levels') return { name: 'levels' };
   if (method === 'POST' && path === '/sessions') return { name: 'sessions' };
+  const report = /^\/children\/([^/]+)\/report$/.exec(path);
+  if (method === 'GET' && report?.[1]) {
+    return { name: 'report', childId: report[1] };
+  }
   const match = /^\/sessions\/([^/]+)\/(attempts|hints|complete)$/.exec(path);
   const action = match?.[2];
   if (
@@ -40,7 +47,7 @@ function matchRoute(method: string, pathname: string): Route | null {
     match?.[1] &&
     (action === 'attempts' || action === 'hints' || action === 'complete')
   ) {
-    if (!sessionIdSchema.safeParse(match[1]).success) return null;
+    if (!idSchema.safeParse(match[1]).success) return null;
     return { name: action, sessionId: match[1] };
   }
   return null;
@@ -48,6 +55,7 @@ function matchRoute(method: string, pathname: string): Route | null {
 
 export function createApi(deps: ApiDeps): (request: Request) => Promise<Response> {
   const newId = deps.newId ?? (() => crypto.randomUUID());
+  const now = deps.now ?? (() => new Date());
 
   function corsHeaders(request: Request): Record<string, string> {
     const origin = request.headers.get('Origin');
@@ -89,6 +97,15 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
         return requestHint(deps.store, await childClaims(request), route.sessionId, request);
       case 'complete':
         return completeSession(deps.store, await childClaims(request), route.sessionId);
+      case 'report':
+        return childReport(
+          deps.parents,
+          deps.store,
+          bearerToken(request),
+          route.childId,
+          request,
+          now(),
+        );
     }
   }
 

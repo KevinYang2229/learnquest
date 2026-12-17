@@ -57,7 +57,8 @@ function fakeServices({
           expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
         }),
   );
-  const services: ParentServices = { auth, family, startChildSession };
+  const loadReport = vi.fn(() => Promise.reject(new ApiFailure('internal', 500)));
+  const services: ParentServices = { auth, family, startChildSession, loadReport };
   return services;
 }
 
@@ -68,6 +69,7 @@ function renderRoute(services: ParentServices, entry = '/parent/children') {
       { path: '/login', element: <LoginProbe /> },
       { path: '/demo', element: <p>demo page</p> },
       { path: '/play/map', element: <p>map page</p> },
+      { path: '/parent/report/:childId', element: <ReportProbe /> },
     ],
     { initialEntries: [entry] },
   );
@@ -77,6 +79,16 @@ function renderRoute(services: ParentServices, entry = '/parent/children') {
     </ParentServicesContext.Provider>,
   );
   return router;
+}
+
+function ReportProbe() {
+  const location = useLocation();
+  const state = location.state as unknown;
+  return (
+    <p>
+      report page {location.pathname} {JSON.stringify(state)}
+    </p>
+  );
 }
 
 function LoginProbe() {
@@ -173,6 +185,17 @@ describe('ParentChildrenRoute', () => {
     expect(session).toMatchObject({ nickname: '小兔' });
     expect(services.startChildSession).toHaveBeenCalledWith(session?.childId);
     expect(session?.token).toBe(`child-token-${session?.childId ?? ''}`);
+  });
+
+  it('links each child to their learning report (T09)', async () => {
+    const user = userEvent.setup();
+    renderRoute(fakeServices({ consented: true }));
+    await user.type(await screen.findByLabelText('暱稱'), '小兔');
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    await user.click(await screen.findByRole('link', { name: '查看 小兔 的學習報告' }));
+    expect(
+      await screen.findByText(/^report page \/parent\/report\/[0-9a-f-]+ \{"nickname":"小兔"\}$/),
+    ).toBeInTheDocument();
   });
 
   it('stays in the parent area when the child token cannot be issued', async () => {

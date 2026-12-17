@@ -51,3 +51,5 @@ supabase/
 註（T07，ADR-022）：supabase/functions 為 workspace 套件 `@learnopia/edge`；`_shared` 分為 modules（families、content、sessions、learning）、auth、http、db（ports 與 Supabase adapter），`createApi` 不依賴 Deno，可在 Vitest 執行。esbuild 打包為 dist/api/index.js 後部署（verify_jwt 關閉，由 API 自行驗證家長 JWT 與兒童 token）。家長寫入走家長 JWT＋RLS；遊玩資料走 service role，表格對 anon／authenticated 不開放。
 
 註（T08，ADR-023）：完成關卡走 PostgreSQL 函式 `complete_session`（鎖 session、檢查每題答對、標記完成、發獎在同一交易），不以多個 HTTP 寫入代替交易。
+
+註（T09，ADR-024）：家長報告先以家長 JWT 經 RLS 確認擁有權，再以 service role 只讀該孩子的 attempts、hint_events、sessions；熟練度由 @learnopia/learning 純函式計算，不另存彙總表。

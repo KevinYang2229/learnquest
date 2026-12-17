@@ -1,8 +1,9 @@
 import { createContext, useContext } from 'react';
-import type { ChildSessionResponse } from '@learnopia/contracts';
+import type { ChildReportResponse, ChildSessionResponse } from '@learnopia/contracts';
 import { createParentAuth, type ParentAuth } from '@/features/auth/api/auth';
 import { issueChildSession } from '@/features/parent/api/child-session';
 import { createFamilyApi, type FamilyApi } from '@/features/parent/api/family';
+import { fetchChildReport } from '@/features/parent/api/report';
 import { ApiFailure, apiBaseUrl, createApiClient } from '@/services/api/client';
 import { getSupabase } from '@/services/supabase';
 
@@ -11,6 +12,8 @@ export interface ParentServices {
   family: FamilyApi;
   /** Issues a child token for one of the parent's children (starts child mode). */
   startChildSession: (childId: string) => Promise<ChildSessionResponse>;
+  /** The last 30 days of one child's learning (T09). */
+  loadReport: (childId: string) => Promise<ChildReportResponse>;
 }
 
 let defaults: ParentServices | null | undefined;
@@ -22,14 +25,17 @@ function defaultServices(): ParentServices | null {
     if (db && baseUrl) {
       const auth = createParentAuth(db);
       const client = createApiClient(baseUrl);
+      const parentToken = async () => {
+        const token = await auth.accessToken();
+        if (!token) throw new ApiFailure('unauthenticated', 401);
+        return token;
+      };
       defaults = {
         auth,
         family: createFamilyApi(db),
-        async startChildSession(childId) {
-          const token = await auth.accessToken();
-          if (!token) throw new ApiFailure('unauthenticated', 401);
-          return issueChildSession(client, token, childId);
-        },
+        startChildSession: async (childId) =>
+          issueChildSession(client, await parentToken(), childId),
+        loadReport: async (childId) => fetchChildReport(client, await parentToken(), childId),
       };
     } else {
       defaults = null;

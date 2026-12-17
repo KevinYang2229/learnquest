@@ -1,7 +1,12 @@
 import type { ChildInput, FeedbackCode } from '@learnopia/contracts';
 import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../../types/database';
-import type { ParentGateway, PlayStore, PublishedLevelSummary } from './ports';
+import {
+  REPORT_ATTEMPT_LIMIT,
+  type ParentGateway,
+  type PlayStore,
+  type PublishedLevelSummary,
+} from './ports';
 
 type Db = SupabaseClient<Database>;
 const stateless = { auth: { persistSession: false, autoRefreshToken: false } } as const;
@@ -350,6 +355,76 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
         default:
           throw new Error('completeSession returned an unknown outcome');
       }
+    },
+
+    async childReportData(childId, { from, to }) {
+      const attempts = must(
+        'reportAttempts',
+        await db
+          .from('attempts')
+          .select(
+            'task_id, correct, error_code, hints, is_first, context_key, created_at, sessions!inner(child_id, version_id)',
+          )
+          .eq('sessions.child_id', childId)
+          .lte('created_at', to)
+          .order('created_at', { ascending: false })
+          .limit(REPORT_ATTEMPT_LIMIT),
+      );
+      const versionIds = [...new Set(attempts.map((a) => a.sessions.version_id))];
+      const versions =
+        versionIds.length === 0
+          ? []
+          : must(
+              'reportVersions',
+              await db.from('level_versions').select('id, public_payload').in('id', versionIds),
+            );
+      const count = (
+        operation: string,
+        result: { count: number | null; error: PostgrestError | null },
+      ) => {
+        if (result.error) throw new StoreError(operation, result.error);
+        return result.count ?? 0;
+      };
+      const [sessionsStarted, levelsCompleted, hintsUsed] = await Promise.all([
+        db
+          .from('sessions')
+          .select('id', { count: 'exact', head: true })
+          .eq('child_id', childId)
+          .gte('started_at', from)
+          .lte('started_at', to)
+          .then((r) => count('reportSessions', r)),
+        db
+          .from('sessions')
+          .select('id', { count: 'exact', head: true })
+          .eq('child_id', childId)
+          .eq('status', 'completed')
+          .gte('completed_at', from)
+          .lte('completed_at', to)
+          .then((r) => count('reportCompleted', r)),
+        db
+          .from('hint_events')
+          .select('event_id, sessions!inner(child_id)', { count: 'exact', head: true })
+          .eq('sessions.child_id', childId)
+          .gte('created_at', from)
+          .lte('created_at', to)
+          .then((r) => count('reportHints', r)),
+      ]);
+      return {
+        attempts: attempts.map((a) => ({
+          versionId: a.sessions.version_id,
+          taskId: a.task_id,
+          correct: a.correct,
+          feedbackCode: feedbackOf(a.correct, a.error_code),
+          hints: a.hints,
+          isFirst: a.is_first,
+          contextKey: a.context_key,
+          createdAt: new Date(a.created_at).toISOString(),
+        })),
+        versions: versions.map((v) => ({ versionId: v.id, publicPayload: v.public_payload })),
+        sessionsStarted,
+        levelsCompleted,
+        hintsUsed,
+      };
     },
   };
 }

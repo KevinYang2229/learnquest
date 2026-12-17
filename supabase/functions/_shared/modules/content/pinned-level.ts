@@ -13,7 +13,11 @@ const cache = new Map<string, PinnedLevel>();
  * immutable after publishing (DB trigger), so caching by id is safe. A broken version is a
  * content error, never the child's fault.
  */
-export function pinnedLevel(versionId: string, publicPayload: unknown, privateScoring: unknown): PinnedLevel {
+export function pinnedLevel(
+  versionId: string,
+  publicPayload: unknown,
+  privateScoring: unknown,
+): PinnedLevel {
   const cached = cache.get(versionId);
   if (cached) return cached;
   const loaded = loadLevelWithScoring(publicPayload, privateScoring);

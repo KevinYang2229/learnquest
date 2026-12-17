@@ -1,14 +1,16 @@
 import type { ChildInput } from '@learnopia/contracts';
-import type {
-  AttemptRecord,
-  CompletionOutcome,
-  HintRecord,
-  NewAttempt,
-  ParentGateway,
-  PlayStore,
-  PublishedLevel,
-  PublishedLevelSummary,
-  SessionRecord,
+import {
+  REPORT_ATTEMPT_LIMIT,
+  type AttemptRecord,
+  type ChildReportData,
+  type CompletionOutcome,
+  type HintRecord,
+  type NewAttempt,
+  type ParentGateway,
+  type PlayStore,
+  type PublishedLevel,
+  type PublishedLevelSummary,
+  type SessionRecord,
 } from '../db/ports';
 
 interface Child {
@@ -45,6 +47,13 @@ export class FakeStore implements PlayStore {
   }[] = [];
   attempts: NewAttempt[] = [];
   hints = new Map<string, HintRecord[]>();
+  /** Database clock (tests move it to place rows in time). */
+  clock = () => new Date();
+  /** created_at of attempts, hint events and session start/completion, by key. */
+  readonly times = new Map<string, string>();
+  private stamp(key: string): void {
+    this.times.set(key, this.clock().toISOString());
+  }
 
   addChild(child: Child) {
     this.children.set(child.childId, child);
@@ -120,6 +129,7 @@ export class FakeStore implements PlayStore {
       status: 'active',
       versionId: input.versionId,
     });
+    this.stamp(`started:${id}`);
     return Promise.resolve({ sessionId: id });
   };
 
@@ -184,6 +194,7 @@ export class FakeStore implements PlayStore {
       );
       if (missing) return Promise.resolve({ outcome: 'incomplete' });
       session.status = 'completed';
+      this.stamp(`completed:${sessionId}`);
       const paid = this.rewards.some(
         (r) =>
           r.childId === session.childId &&
@@ -226,6 +237,7 @@ export class FakeStore implements PlayStore {
       return Promise.resolve('first_conflict' as const);
     }
     this.attempts.push(structuredClone(attempt));
+    this.stamp(`attempt:${attempt.id}`);
     return Promise.resolve('inserted' as const);
   };
 
@@ -245,7 +257,50 @@ export class FakeStore implements PlayStore {
     }
     list.push(event);
     this.hints.set(sessionId, list);
+    this.stamp(`hint:${sessionId}:${event.eventId}`);
     return Promise.resolve('inserted' as const);
+  };
+
+  /** Same filters as the adapter's childReportData. */
+  childReportData = (
+    childId: string,
+    { from, to }: { from: string; to: string },
+  ): Promise<ChildReportData> => {
+    const at = (key: string) => this.times.get(key) ?? '';
+    const within = (time: string) => time !== '' && time >= from && time <= to;
+    const own = [...this.sessions.values()].filter((x) => x.childId === childId);
+    const ownIds = new Set(own.map((x) => x.id));
+    const attempts = this.attempts
+      .filter((a) => ownIds.has(a.sessionId) && at(`attempt:${a.id}`) <= to)
+      .map((a) => ({
+        versionId: this.sessions.get(a.sessionId)?.versionId ?? '',
+        taskId: a.taskId,
+        correct: a.correct,
+        feedbackCode: a.feedbackCode,
+        hints: a.hints,
+        isFirst: a.isFirst,
+        contextKey: a.contextKey,
+        createdAt: at(`attempt:${a.id}`),
+      }))
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
+      .slice(0, REPORT_ATTEMPT_LIMIT);
+    return Promise.resolve({
+      attempts,
+      versions: [...new Set(attempts.map((a) => a.versionId))].map((versionId) => ({
+        versionId,
+        publicPayload: this.versions.get(versionId)?.publicPayload,
+      })),
+      sessionsStarted: own.filter((x) => within(at(`started:${x.id}`))).length,
+      levelsCompleted: own.filter(
+        (x) => x.status === 'completed' && within(at(`completed:${x.id}`)),
+      ).length,
+      hintsUsed: [...ownIds].reduce(
+        (total, id) =>
+          total +
+          (this.hints.get(id) ?? []).filter((e) => within(at(`hint:${id}:${e.eventId}`))).length,
+        0,
+      ),
+    });
   };
 }
 
