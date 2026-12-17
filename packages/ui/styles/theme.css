@@ -1,0 +1,14 @@
+/* Exposes tokens to Tailwind v4 utilities (bg-brand, text-ink, min-h-touch, text-child ...). */
+@theme inline {
+  --color-brand: var(--lp-brand);
+  --color-ink: var(--lp-text);
+  --color-surface: var(--lp-surface);
+  --color-success: var(--lp-success);
+  --spacing-touch: 48px;
+  --text-child: 1.25rem;
+  --text-child--line-height: 1.6;
+  --text-parent: 1rem;
+  --text-parent--line-height: 1.5;
+  --font-sans:
+    system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+}

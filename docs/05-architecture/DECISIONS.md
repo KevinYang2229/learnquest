@@ -1,0 +1,78 @@
+# ADR 決策紀錄
+
+版本 0.4｜2026-12-17｜待實作與審核
+
+| ADR | 決策 | 理由／狀態 |
+|---|---|---|
+| 001 | Learnopia 暫名 | 商標未查核 |
+| 002 | pnpm workspace、TypeScript | 共用契約；待 PoC 鎖版本 |
+| 003 | Web/Phaser 2D、App 延後 | 降低驗證成本 |
+| 004 | Supabase 模組化單體 | 避免過早微服務 |
+| 005 | 伺服器判分與獎勵 | 防竄改與重送 |
+| 006 | 教材資料驅動 | 降低擴充成本 |
+| 007 | 首次關卡獎勵10星、15分鐘 token | 本版新增暫定值，待驗證 |
+| 008 | hint event 與每關獎勵唯一鍵 | 修正舊規格信任前端與重玩歧義 |
+新 ADR 記錄日期、背景、替代方案、影響、狀態；未經確認不變更產品範圍。
+
+## ADR-009｜前端樣式技術
+狀態：採用，待 T00 實作驗證。日期：2026-12-17。
+決策：Tailwind CSS v4 + Native CSS + CSS Variables，使用 CSS-first @theme；packages/ui 共用 token 與 React 元件。Next.js 採 PostCSS 整合，Vite 採官方 Vite plugin。Phaser 保留獨立渲染。Motion 為選用，不預裝。
+理由：統一三個 app 的樣式、降低 AI Agent 自行選型與重複 CSS 的風險。替代方案 SCSS、Bootstrap、Material UI、CSS-in-JS 不採用。代價：需驗證 monorepo class 掃描與目標瀏覽器相容性；若舊裝置不支援 v4，提出 ADR 而非自行降版。
+
+## ADR-010｜詳細專案結構與依賴
+採用四份 v0.4 架構文件；維持既有三 app 四 package，不新增微服務。React Router、環境變數名稱、Edge 路由分工與 import alias 為本版初始約定，待 T00/T07 驗證。理由：降低 AI Agent 架構漂移。替代方案：單一 app 或獨立 Content package 暫不採用。
+
+## ADR-011｜視覺優先
+採2D等角2.5D與 V01 驗收，不採真正3D。
+## ADR-012｜跨平台
+Capacitor 為 P2 方向，React Native 不採用；adapter 延後按需求建立。
+## ADR-013｜部署
+Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及隱私審核。
+
+## ADR-014｜T00 工具鏈、版本鎖定與樣式入口
+狀態：採用（T00 實作，待人工審核）。日期：2026-12-17。（原編號 ADR-011，因 v0.6 新增 ADR-011～013 改號）
+背景：T00 須鎖定版本、選定依賴檢查工具，並發現 DESIGN-SYSTEM（v0.3）與 FRONTEND-ARCHITECTURE（v0.4）的入口 CSS 路徑不一致。
+決策：
+1. 版本（package.json 精確鎖定、提交 pnpm-lock.yaml）：Node 24.14.0（.nvmrc／engines）、pnpm 10.33.0、TypeScript 6.0.3、React 19.3.1、Next.js 16.5.3、Vite 8.4.4、@vitejs/plugin-react 6.3.1、Tailwind CSS 4.3.5（@tailwindcss/vite、@tailwindcss/postcss）、Vitest 5.1.2、jsdom 29.1.1、Playwright 1.66.0、ESLint 10.17.0、typescript-eslint 8.76.0、dependency-cruiser 18.9.1、Prettier 3.10.3；之後任務加入 Zod 4.6.7、Ajv 8.20.0（僅測試）、Phaser 4.3.0、@testing-library/user-event 14.6.15。
+   - 不採 TypeScript 7.x：typescript-eslint 8.76 peer 限 <6.1。
+   - 不採 jsdom 30/31：需 Node ≥24.15，與鎖定的 Node 24.14 不符。
+2. 依賴檢查：ESLint no-restricted-imports 檢查 MODULE-DEPENDENCIES 邊界與 deep import；dependency-cruiser（pnpm deps:check，含於 pnpm lint）檢查循環依賴、跨 app、未宣告／無法解析的 import、browser 端引用 content/。已以刻意違規驗證會失敗。
+3. 樣式入口依 v0.4：apps/marketing/src/styles/index.css、apps/game|admin/src/styles/index.css；共用樣式以 `@import '@learnopia/ui/styles.css'` 匯入，`@source` 以相對路徑掃描 packages/ui/components。
+4. 內部 packages 以 TypeScript 原始碼作為 exports（無獨立 build）；Next 以 transpilePackages 編譯。
+5. 開發埠：marketing 3200、game 5273、admin 5274；E2E 預覽埠 3100/4173/4174，game e2e build 4175。
+6. apps/marketing/AGENTS.md 由 `next dev` 自動產生，保留不手改。
+替代方案：madge（僅循環）；Turborepo/Nx（目前規模不需要）。
+影響：升級上述版本須說明理由並更新本 ADR。repo 尚非 git repository，CI workflow 未於 GitHub 實際執行。
+
+## ADR-015｜T01 教材 schema 與 fixture loader
+狀態：採用（T01 實作，待人工審核）。日期：2026-12-17。（原編號 ADR-012）
+決策：
+1. packages/contracts/src/content 提供 Zod schema 與 `parseLevel`、`parseScoringRules`、`checkAnswerReachability`、`loadLevelWithScoring`；回傳 `{ok,value}|{ok,issues}`（code/path/message），不拋例外。
+2. contracts/level.schema.json 為契約來源；Zod 不收緊也不放寬，以 Ajv 對同一組合法／非法樣本比對判定（刻意修改 Zod 時測試會失敗）。
+3. 語意驗證：task id 唯一；私有規則 levelId 一致、每個 task 恰有一條規則、無多餘規則；distribute 的 expectedCounts 長度＝targets、總和＝objects。
+4. fixture loader 為測試專用（tests/support/content-fixtures.ts，只接受 `name.json`／`name.scoring.json`）；瀏覽器 app 不得引用 content/。
+待決（未修改契約）：skill 是否限定 LDD 四種代碼、prompt/id 最小長度、levelId 格式、私有規則是否另建 JSON Schema。
+
+## ADR-016｜T02 Phaser 場景與 typed event bus
+狀態：採用（T02 實作，待人工審核）。日期：2026-12-17。（原編號 ADR-013）
+背景：GAME-ENGINE 與 FRONTEND-ARCHITECTURE 的事件名稱不一致，後者註明由 T02 定稿。
+決策：
+1. 事件名稱採 GAME-ENGINE，依方向分組（@learnopia/contracts）：場景→React `level:ready`、`task:submit`、`scene:dispose`；React→場景 `task:feedback`、`level:complete`。`FeedbackCode` = `correct` 或 LDD 錯因標籤。
+2. game-core：`createEventBus`、`createGameChannel`（兩方向各一條 bus，編譯期與執行期限制方向）、`createSceneScope`（SHUTDOWN/DESTROY 時 LIFO 釋放 listener、timer，再發 scene:dispose）。
+3. apps/game：Phaser 4.3.0、1280×720、Scale.FIT；`mountGame` bridge 與 React `GameStage`，每次 mount 一個 game；Phaser instance 不進 React state 或 Zustand；Phaser 以 React.lazy 分割。
+4. Phaser 色彩於執行期讀 tokens.css 的 CSS 變數，tokens.css 維持唯一色彩來源。
+5. 洩漏驗證：`vite build --mode e2e` 產生獨立 dist-e2e，暴露唯讀 `window.__LEARNOPIA_DIAG__`（正式 build 不含）；E2E 在場景停止後、bus dispose 前記錄 React→場景 listener 數須為 0，刻意洩漏時測試失敗。Vite 8 同專案僅允許一個 preview，e2e preview 使用 `--bypass-lock`。
+未完成：提示事件、實機 FPS 與觸控。
+
+## ADR-017｜T03 分配、比較、排序互動模板
+狀態：採用（T03 實作，待人工審核；選項經使用者確認）。日期：2026-12-17。（原編號 ADR-014）
+背景：既有 schema 只有 objects/targets，無法呈現 compare/order；使用者選擇新增選填欄位、compare 為「選出較多/較少的一組」、order 為「依數量排列各組」。
+決策：
+1. 契約（新增欄位，非破壞性）：level.schema.json 與 Zod 新增 `groups`（2–20 組、每組 0–100）、compare 必填 `pick`（more/fewer）、order 必填 `direction`（ascending/descending），distribute 不得出現；compare/order 的 targets＝組數、objects＝總數。
+2. 語意驗證：groups 長度＝targets、總和＝objects；答案須唯一（`ambiguous_answer`）。私有規則 compare `expectedIndex`、order `expectedOrder`，須與公開內容推導一致（`rule_answer_mismatch`），形狀不符為 `rule_type_mismatch`。Ajv 測試關閉 `strictRequired`（條件式 required 屬合法 2020-12）。
+3. 事件新增：React→場景 `task:start`、`interaction:action`；場景→React `interaction:state`（唯讀快照）；`TaskResponse` 新增 compare `{selectedIndex}`、order `{sequence}`。
+4. game-core `interactions`：三模板純函式 reducer，只記錄操作、不判分；送出後鎖定。
+5. apps/game：每種操作皆支援拖曳與「先點來源、再點目標」；場景層級手勢守衛避免拖曳放開時誤觸點選；重繪延至下一個 frame；canvas 外 `TaskControls` DOM 按鈕支援鍵盤與螢幕報讀；試玩題目以 `demo-tasks.ts` 白名單提供（僅公開欄位）。
+6. 視覺：T03 畫面為佔位圖形（圓點、方框、星星），正式素材、動畫、音效依 09-visual 於 V01 替換；互動邏輯與事件不需改動。
+驗證：單元 133、E2E 32（Chromium 拖曳、點選、觸控點選、純鍵盤、375/768px、反覆進出無殘留 listener）；實機未測。
+待決：order 初始排列若已是正確答案目前不擋；提示事件待 T04/T07。

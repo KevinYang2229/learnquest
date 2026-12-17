@@ -1,0 +1,117 @@
+import js from '@eslint/js';
+import nextPlugin from '@next/eslint-plugin-next';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+// Deep imports into workspace packages are forbidden: use public exports only.
+const deepImportPatterns = [
+  {
+    group: ['@learnopia/*/*', '!@learnopia/ui/styles.css'],
+    message: 'Import workspace packages through their public exports only (MODULE-DEPENDENCIES).',
+  },
+  {
+    group: ['**/apps/*/**', '**/packages/*/**'],
+    message: 'No relative paths across apps/packages; use @learnopia/* public exports.',
+  },
+];
+
+const supabase = ['@supabase/*'];
+const phaser = ['phaser', 'phaser/*'];
+const react = ['react', 'react/*', 'react-dom', 'react-dom/*'];
+
+/** Builds a no-restricted-imports rule for one module (MODULE-DEPENDENCIES table). */
+function boundary(files, forbidden, reason) {
+  return {
+    files,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [...deepImportPatterns, { group: forbidden, message: reason }],
+        },
+      ],
+    },
+  };
+}
+
+export default tseslint.config(
+  {
+    ignores: [
+      'backup/**',
+      'docs/**',
+      'contracts/**',
+      'content/**',
+      '**/dist/**',
+      '**/dist-e2e/**',
+      '**/.next/**',
+      '**/next-env.d.ts',
+      'playwright-report/**',
+      'test-results/**',
+    ],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.recommendedTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+      globals: { ...globals.browser, ...globals.node },
+    },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      'no-restricted-imports': ['error', { patterns: deepImportPatterns }],
+    },
+  },
+  {
+    // Plain JS config files are not part of any tsconfig: lint them without type information.
+    files: ['**/*.{js,mjs,cjs}'],
+    ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    files: ['**/*.tsx'],
+    ...reactHooks.configs.flat.recommended,
+  },
+  {
+    files: ['apps/marketing/**/*.{ts,tsx}'],
+    plugins: { '@next/next': nextPlugin },
+    settings: { next: { rootDir: 'apps/marketing' } },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs['core-web-vitals'].rules,
+    },
+  },
+  boundary(
+    ['packages/contracts/**'],
+    [...react, ...phaser, ...supabase, '@learnopia/*'],
+    'contracts may only depend on contract primitives (e.g. Zod).',
+  ),
+  boundary(
+    ['packages/learning/**'],
+    [...react, ...phaser, ...supabase, '@learnopia/ui', '@learnopia/game-core'],
+    'learning is pure functions: contracts only.',
+  ),
+  boundary(
+    ['packages/game-core/**'],
+    [...react, ...supabase, '@learnopia/ui', '@learnopia/learning'],
+    'game-core may depend on contracts and Phaser only.',
+  ),
+  boundary(
+    ['packages/ui/**'],
+    [...phaser, ...supabase, '@learnopia/game-core', '@learnopia/learning'],
+    'ui may depend on React, CSS and public contracts only.',
+  ),
+  boundary(
+    ['apps/marketing/**', 'apps/admin/**'],
+    [...phaser, '@learnopia/game-core', '@learnopia/learning'],
+    'marketing/admin may depend on ui and contracts only.',
+  ),
+  boundary(
+    ['apps/game/**'],
+    ['@learnopia/learning'],
+    'game must not bundle learning/private scoring; official scoring runs on Edge only.',
+  ),
+);

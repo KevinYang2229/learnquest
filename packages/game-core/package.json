@@ -1,0 +1,19 @@
+{
+  "name": "@learnopia/game-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@learnopia/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "levelId": "equal-groups-01",
+  "rules": {
+    "t1": {
+      "expectedCounts": [
+        4,
+        4,
+        4
+      ]
+    }
+  }
+}

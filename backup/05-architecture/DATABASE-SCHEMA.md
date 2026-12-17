@@ -1,0 +1,5 @@
+# 資料庫規格
+
+版本 0.2｜2026-12-17｜待實作與審核
+
+沿用 DEVELOPMENT-SPEC 第5節全部資料表與欄位。補充 sessions 綁定 family/child/version；attempts 增加 created_at、is_first、context_key；hint_events(session_id,task_id,event_id,created_at) 唯一 event_id/session。reward_ledger 增加 level_id，首次完成獎勵 unique(child_id,level_id,reason)。children 與 sessions 使用複合 FK 保證 family 一致。公開教材以 API 白名單回傳；private_scoring 不授予 anon/authenticated。RLS 預設拒絕，家長只讀自己家庭；兒童 scoped token 經 API；服務端交易鎖 session 並驗證完成、發獎、更新熟練度。Migration 先本機測試；禁止 production reset。

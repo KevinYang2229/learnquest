@@ -1,0 +1,15 @@
+# T00–T03 實作｜2026-12-17
+- T00：pnpm workspace（三 app、四 package）、Tailwind v4、packages/ui tokens 與 Button、ESLint 邊界與 dependency-cruiser、Vitest、Playwright、CI workflow（ADR-014）。
+- T01：教材 Zod schema、私有判分 schema、語意與答案可達性驗證、Zod⇔JSON Schema 一致性測試、測試專用 fixture loader（ADR-015）。
+- T02：typed 事件契約、event bus／雙向 channel／scene scope、Phaser Boot/Level 場景、bridge 與 GameStage、listener 洩漏 E2E（ADR-016）。
+- T03：契約新增 compare/order 欄位與私有規則、互動事件、三模板純函式互動模型、Phaser 分配／比較／排序畫面（拖曳＋點選，佔位圖形）、DOM 無障礙按鈕（ADR-017）。
+- v0.6 文件覆蓋後：還原 T03 契約（level.schema.json、compare-order-01 fixtures），ADR 改號為 014–017 以避開 v0.6 的 011–013。
+
+# v0.5
+新增階段性學習路線圖並同步八份文件；保留 MVP 數學範圍及現有契約。此次未補 App 或部署細部規格，未實作教材或程式。
+
+# v0.4
+新增四份詳細架構文件，更新 Agent 指引、索引、開發與測試規範、ADR、backlog。保留 v0.3 Tailwind v4 規範及原始契約。僅文件更新，未安裝套件、編譯或部署。
+
+## v0.6
+新增12份視覺規格及參考索引、3份跨平台規格、2份部署規格；同步 AI Agent、開發順序、ADR、測試及路線圖。未新增實際美術素材、程式碼或部署。

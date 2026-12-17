@@ -1,0 +1,10 @@
+/*
+ * Single source of brand colour values (DESIGN-SYSTEM §2).
+ * Do not add brand colours elsewhere; Phaser receives these via an explicit token mapping.
+ */
+:root {
+  --lp-brand: #6254b5;
+  --lp-text: #20243b;
+  --lp-surface: #f7f7fc;
+  --lp-success: #18794e;
+}

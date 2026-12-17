@@ -1,0 +1,35 @@
+{
+  "name": "learnopia",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24.14.0 <25",
+    "pnpm": "10.33.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "lint": "eslint . --max-warnings=0 && pnpm deps:check && prettier --check .",
+    "deps:check": "depcruise packages --config .dependency-cruiser.cjs && depcruise apps/game/src --config .dependency-cruiser.cjs --ts-config apps/game/tsconfig.json && depcruise apps/admin/src --config .dependency-cruiser.cjs --ts-config apps/admin/tsconfig.json && depcruise apps/marketing/src --config .dependency-cruiser.cjs --ts-config apps/marketing/tsconfig.json",
+    "format": "prettier --write .",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --workspace-concurrency=1 typecheck",
+    "test": "vitest run",
+    "build": "pnpm -r build",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@learnopia/contracts": "workspace:*",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

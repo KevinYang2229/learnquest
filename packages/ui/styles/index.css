@@ -1,0 +1,9 @@
+/*
+ * Shared UI styles. Apps import Tailwind once, then this file.
+ * Must not import tailwindcss itself (avoids duplicate preflight).
+ */
+@import './tokens.css';
+@import './theme.css';
+@import './typography.css';
+@import './animations.css';
+@import './utilities.css';

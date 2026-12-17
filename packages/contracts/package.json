@@ -1,0 +1,21 @@
+{
+  "name": "@learnopia/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "ajv": "8.20.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

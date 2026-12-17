@@ -1,0 +1,11 @@
+backup/
+docs/
+contracts/
+content/
+pnpm-lock.yaml
+*.md
+.next/
+dist/
+dist-e2e/
+playwright-report/
+test-results/

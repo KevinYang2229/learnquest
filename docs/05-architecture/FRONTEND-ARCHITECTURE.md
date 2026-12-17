@@ -1,0 +1,45 @@
+# 前端架構
+v0.4｜待實作
+
+## 目錄與責任
+```text
+apps/marketing/src/
+  app/{page.tsx,layout.tsx,privacy/,terms/}
+  components/
+  styles/index.css
+apps/game/
+  public/assets/{characters,maps,tilesets,objects,effects,audio,fonts}/
+  src/
+    components/         # app 專用通用元件
+    features/{auth,adventure,character,inventory,learning,quests,rewards,parent,subscription}/
+    game/{config,scenes,bridge}/
+    layouts/
+    routes/
+    hooks/
+    stores/
+    services/{api,auth}/
+    styles/index.css
+    App.tsx
+    main.tsx
+apps/admin/src/
+  features/{auth,levels,review,publishing}/
+  components/
+  layouts/
+  routes/
+  services/{api,auth}/
+  styles/index.css
+  App.tsx
+  main.tsx
+```
+每個 feature 按需建立 components/hooks/model/api，不預建空層。routes 負責組裝、guard 與 lazy loading；services 封裝 HTTP、token 與錯誤，不含 UI。React Router 為 Vite app 暫定路由方案；marketing 用 Next App Router。依 PAGE-INVENTORY 分配路由：官網 /，game /demo、/login、/play/*、/parent/*，admin /admin/*；跨站連結使用環境設定的公開 origin。部署時 Vite history fallback，不能攔截 API 或資產。
+
+## React / Phaser 邊界
+React 擁有 DOM、對話框、導航、無障礙替代操作；Phaser 擁有 scene、相機、碰撞、動畫與物件操作。game-core 不依賴 React。app 的 game/scenes 組裝教材與共用互動；bridge 轉接 typed event bus，例 task:submitted、feedback:received、scene:disposed（名稱為初始契約，T02 定稿）。React mount 時建立 game，unmount destroy 並清除 listener、timer、audio；不得每次 render 重建。禁止將 Phaser instance 放入 Zustand。Zustand 僅保存 UI/暫態流程，伺服器資料以 API 為準；離開兒童模式清理 scoped token 與快取。
+
+## 樣式與資產
+Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件；Next 用 PostCSS、Vite 用官方 plugin；依 DESIGN-SYSTEM 驗證 @source。禁止 SCSS、CSS-in-JS、Bootstrap、MUI。Phaser 色彩由明確 token mapping 提供，不在 canvas 使用 utility class。素材以章節 manifest 載入，記錄授權、版本、尺寸；地圖 Tiled JSON、sprite atlas、WebP/PNG、音訊 OGG/MP3。私有教材不得放 public。支援平板觸控、鍵盤、點選替代拖曳、reduced motion；loading/error/empty/forbidden 狀態齊全。
+
+## 驗收
+三 app build、跨 app 共用 Button 樣式一致、路由刷新、登入隔離、場景重進無 listener 洩漏、試玩不接觸正式判分資料；以實機確認效能與觸控。不得宣稱未執行的測試已通過。
+
+註：bridge 事件名稱已於 T02 依 GAME-ENGINE 定稿（task:submit、task:feedback、scene:dispose 等），見 ADR-016。

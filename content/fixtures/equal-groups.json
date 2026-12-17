@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "levelId": "equal-groups-01",
+  "grade": 3,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把12顆水果平均放進3個籃子",
+      "objects": 12,
+      "targets": 3,
+      "hints": [
+        "每個籃子要一樣多"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# 開發任務
+
+版本 0.4｜2026-12-17｜待實作與審核
+
+每個任務先提交實作計畫，依賴通過才開始；所有任務初始 TODO。
+| ID | 工作 | 依賴 | 驗收 |
+|---|---|---|---|
+| T00 | 初始化 workspace、CI、scripts、Tailwind v4 與共用 UI | 無 | lint/typecheck/test/build 可執行；三 app 樣式 smoke test |
+| T01 | 教材 schema 與 fixture loader | T00 | 合法通過、非法拒絕 |
+| T02 | Phaser 場景與 typed bus | T00 | 場景退出無殘留 listener |
+| T03 | 分配、比較、排序模板 | T01,T02 | 點選與拖曳皆可操作 |
+| T04 | 純判分與提示 | T01,T03 | 正誤及提示測試 |
+| T05 | 訪客完整試玩 | T04 | 無登入完成一關 |
+| T06 | Auth、家庭、同意、RLS | T00 | 跨家庭拒絕 |
+| T07 | session/attempt/hint API | T04,T06 | 重送去重、版本固定 |
+| T08 | 地圖、進度、獎勵 | T07 | 重玩不重複發獎 |
+| T09 | 家長報告 | T07 | 不足資料與提示排除 |
+| T10 | 教材審核後台 | T01,T06 | 未審核不可發布 |
+| T11 | 10關試用與市場驗證 | T05,T08,T09,T10 | 教師審核、50家庭招募 |
+| T12 | 金流 sandbox 與權益 | T06,T08 | 驗簽、取消、重送 |
+| T13 | 40關及正式驗收 | T11,T12 | 通過市場門檻才擴建 |
+| T14 | 隱私匯出刪除、壓測 | T06,T13 | 權限、實機及效能報告 |
+
+T00 補充驗收：配置 Tailwind v4（Next PostCSS、Vite plugin）、packages/ui tokens 與 Button，三個 app production build 與樣式 smoke test 通過，提交 lockfile。T03/T05/T09/T10 UI 任務依 DESIGN-SYSTEM 驗收。
+
+## v0.4 詳細架構（必讀）
+- docs/05-architecture/PROJECT-STRUCTURE.md
+- docs/05-architecture/FRONTEND-ARCHITECTURE.md
+- docs/05-architecture/BACKEND-ARCHITECTURE.md
+- docs/05-architecture/MODULE-DEPENDENCIES.md
+T00 新增驗收：建立 workspace exports、alias、環境範例與依賴檢查；三 app build。T02 驗證 bridge 清理；T07 驗證 Edge 共用套件 bundling、交易與授權。
+
+## V01 視覺垂直切片（新增，TODO）
+依賴 T05；依 09-visual 完成原型及人工驗收。T11/T13 新增 V01 通過依賴。T06–T10 可平行，但不得跳過 V01 量產教材。
+
+## 實作狀態（2026-12-17）
+- T00：已實作，待人工審核（ADR-014）；CI 未在 GitHub 執行。
+- T01：已實作，待人工審核（ADR-015）。
+- T02：已實作，待人工審核（ADR-016）。
+- T03：已實作，待人工審核（ADR-017）；畫面為佔位圖形，正式素材於 V01 替換；實機觸控未測。
+- 其餘任務與 V01：TODO。

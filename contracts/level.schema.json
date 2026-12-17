@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "levelId",
+    "grade",
+    "tasks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "levelId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "grade": {
+      "enum": [
+        2,
+        3
+      ]
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "skill",
+          "prompt",
+          "objects",
+          "targets",
+          "hints"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "distribute",
+              "compare",
+              "order"
+            ]
+          },
+          "skill": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "objects": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "targets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 20,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "pick": {
+            "enum": [
+              "more",
+              "fewer"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "ascending",
+              "descending"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "distribute"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "groups"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "pick"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "direction"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "compare"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "groups",
+                "pick"
+              ],
+              "not": {
+                "required": [
+                  "direction"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "order"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "groups",
+                "direction"
+              ],
+              "not": {
+                "required": [
+                  "pick"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

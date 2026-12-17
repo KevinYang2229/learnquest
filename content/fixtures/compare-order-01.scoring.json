@@ -1,0 +1,7 @@
+{
+  "levelId": "compare-order-01",
+  "rules": {
+    "c1": { "expectedIndex": 1 },
+    "o1": { "expectedOrder": [1, 2, 0] }
+  }
+}

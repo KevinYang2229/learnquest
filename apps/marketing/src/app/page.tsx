@@ -1,0 +1,11 @@
+import { Button } from '@learnopia/ui';
+
+export default function HomePage() {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col items-center justify-center gap-6 px-6 text-center">
+      <h1 className="text-4xl font-bold text-brand">Learnopia</h1>
+      <p className="text-child">陪孩子在冒險中練習數學文字題。</p>
+      <Button data-testid="primary-button">免費試玩</Button>
+    </main>
+  );
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "levelId": "compare-order-01",
+  "grade": 2,
+  "tasks": [
+    {
+      "id": "c1",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "哪一籃的蘋果比較多？",
+      "objects": 12,
+      "targets": 2,
+      "groups": [5, 7],
+      "pick": "more",
+      "hints": ["一個一個數數看"]
+    },
+    {
+      "id": "o1",
+      "type": "order",
+      "skill": "add_compare",
+      "prompt": "把籃子由少排到多",
+      "objects": 9,
+      "targets": 3,
+      "groups": [4, 2, 3],
+      "direction": "ascending",
+      "hints": ["先找出最少的那一籃"]
+    }
+  ]
+}
