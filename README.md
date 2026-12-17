@@ -45,5 +45,6 @@ pnpm test:e2e     # 需先 pnpm build；預覽埠 3100/4173/4174/4175
 pnpm test:rls     # RLS 整合測試，連 .env.local 指定的 Supabase dev project
 pnpm test:api     # Edge API 整合測試（真實 adapter），同樣只連 dev project
 pnpm --filter @learnopia/edge build   # 打包 Edge Function 至 supabase/functions/dist
+node scripts/deploy-staging.mjs        # V01 試玩部署至 Cloudflare Pages 預覽分支（需 Access 保護，ADR-029）
 ```
 各 app 的環境變數範例在 apps/*/.env.example；根目錄 .env.example 列出 RLS 測試所需的 SUPABASE_*（只用 dev project）。實際 .env.local 不提交。版本與工具選型見 ADR-014。CI 的真後端測試需要 GitHub Environment `dev`（variables `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`，secret `SUPABASE_SECRET_KEY`），見 ADR-027。

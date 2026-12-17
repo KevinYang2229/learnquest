@@ -1,3 +1,6 @@
+# V01 staging 試玩部署｜2026-12-18
+新增 game 的 staging 建置模式（訪客試玩與 V01 素材，不連任何 Supabase 專案）與 scripts/deploy-staging.mjs：只部署到 Cloudflare Pages 預覽分支，部署前後檢查 Cloudflare Access 保護，未受保護即拒絕或刪除部署。試玩改用 learnquest-staging。決策見 ADR-029。
+
 # 兒童 token 背景續期｜2026-12-18
 兒童模式開啟期間，於 token 到期前 2 分鐘以本裝置上的家長登入換新 token，關卡不中斷也不重新載入；家長已登出時停止續期，到期後回家長區。伺服器與 token 有效期不變。新增單元、路由測試與真後端 E2E（Playwright clock）。決策見 ADR-028。
 

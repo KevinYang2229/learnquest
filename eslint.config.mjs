@@ -44,6 +44,7 @@ export default tseslint.config(
       'content/**',
       '**/dist/**',
       '**/dist-e2e/**',
+      '**/dist-staging/**',
       '**/.next/**',
       '**/next-env.d.ts',
       'playwright-report/**',

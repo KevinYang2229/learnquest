@@ -9,7 +9,8 @@
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -p tsconfig.json",
     "build:e2e": "vite build --mode e2e --outDir dist-e2e",
-    "preview:e2e": "vite preview --outDir dist-e2e --port 4175 --strictPort --bypass-lock"
+    "preview:e2e": "vite preview --outDir dist-e2e --port 4175 --strictPort --bypass-lock",
+    "build:staging": "vite build --mode staging --outDir dist-staging"
   },
   "dependencies": {
     "@learnopia/contracts": "workspace:*",

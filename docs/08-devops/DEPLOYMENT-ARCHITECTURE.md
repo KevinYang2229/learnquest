@@ -8,3 +8,5 @@ Cloudflare Pages 專案 `learnopia-staging` 的 `mobile` 預覽分支提供[手�
 首次部署 `c70faad2` 使用以 `7350611` 為基礎的暫存訪客版，只載入 GuestDemo 和 V01 素材，未連接正式資料庫。暫存建置包含本機 HTTP 測試用的 randomUUID 相容處理。建置腳本未納入版本控制，一般遊戲建置不會重現此試玩版。
 
 更新時先確認預覽分支與個別部署網址均受 Cloudflare Access 保護。部署後以未登入狀態檢查兩個網址的首頁、JavaScript 和圖片，應導向 Access 登入頁。首次部署已通過這些檢查。登入後仍需用實機完成三題並確認小星仔孵化。
+
+註（ADR-029）：V01 試玩改用 Cloudflare Pages `learnquest-staging` 的 `mobile` 預覽分支（[手機試玩入口](https://mobile.learnquest-staging.pages.dev/)），Access 涵蓋該分支與 `*.learnquest-staging.pages.dev`。建置與部署已納入版本控制：`pnpm --filter @learnopia/game build:staging` 與 `node scripts/deploy-staging.mjs`，腳本在部署前後檢查 Access 保護，未受保護即拒絕或刪除部署。

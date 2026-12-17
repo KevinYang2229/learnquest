@@ -8,7 +8,9 @@ import { DEMO_ANSWER_KEY, DEMO_LEVEL } from '../demo/demo-level';
 import { feedbackMessage } from '../feedback-messages';
 
 // Phaser is large: load it only once the child starts playing.
-const preview = import.meta.env.DEV || import.meta.env.MODE === 'e2e';
+// V01 art loads in dev, E2E and the Access-protected staging build only (ADR-020, ADR-029).
+const preview =
+  import.meta.env.DEV || import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'staging';
 const GameStage = preview
   ? lazy(() => import('./MarketStage'))
   : lazy(() => import('@/game/bridge/GameStage'));

@@ -7,5 +7,6 @@ pnpm-lock.yaml
 .next/
 dist/
 dist-e2e/
+dist-staging/
 playwright-report/
 test-results/

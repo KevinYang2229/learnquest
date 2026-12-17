@@ -269,3 +269,14 @@ GitHub 實跑：Environment `dev` 已建立並填值（值直接由 .env.local �
 4. 防止迴圈：若新 token 在本機時鐘看來已需立即續期（時鐘偏差），保留該 token 但不再續期。離開兒童模式或換兒童時停止續期，並忽略晚到的回應。
 驗證：renewal 單元測試 8 項（假時鐘：40 分鐘連續續期、拒絕即停止、暫時失敗重試、時鐘偏差不迴圈、晚到回應忽略、停止後不續期）；路由測試 2 項（續期不重新開始關卡、離開即停止）；真後端 E2E 以 Playwright clock 快轉 13.5 分鐘，確認續期請求成功且下一個 `/sessions` 帶新 token。
 未完成：裝置時鐘大幅偏差時續期時點不準，偏快時提早停止，偏慢時可能先收到 401 而回家長區；與 T14 隱私操作的重新驗證一併再評估。
+
+## ADR-029｜V01 staging 試玩建置與部署
+狀態：採用。日期：2026-12-18。
+背景：V01 手機試玩原本放在 Cloudflare Pages `learnopia-staging`，其暫存建置腳本未納入版本控制，無法由 repo 重現。使用者改用 `learnquest-staging`，並要求由本工作接手部署。ADR-020 規定 V01 插圖在授權審查前不進 production。
+決策：
+1. 新增 Vite `staging` 模式（`pnpm --filter @learnopia/game build:staging`，輸出 dist-staging）：GuestDemo 與 V01 素材同 dev／E2E 模式載入；apps/game/.env.staging 以空值覆蓋 .env.local，家長區與兒童模式維持「未設定」，建置不含任何 Supabase 專案網址或金鑰。
+2. 只部署到 Cloudflare Pages 預覽分支（預設 `learnquest-staging` 的 `mobile`），且必須在 Cloudflare Access 之後。Access 應用程式涵蓋 `mobile.learnquest-staging.pages.dev` 與 `*.learnquest-staging.pages.dev`（個別部署網址）。
+3. `node scripts/deploy-staging.mjs` 部署前以未登入請求確認分支網址與萬用網域都導向 Access，否則拒絕；apps/game 或 packages 有未提交變更也拒絕，讓每次部署對應一個 commit。部署後再檢查分支與新部署網址，任一未受保護即刪除該部署。wrangler 以 `pnpm dlx wrangler@4.175.0` 固定版本執行，不加入依賴。
+4. 範圍：這是授權審查前的內部試玩，不是 production；正式部署仍依 CI-CD-PIPELINE 另立任務並經人工核准。
+驗證：staging 建置不含 dev project ref 或 publishable／secret key；Access 設定後，分支網址、個別部署網址與靜態檔皆 302 導向 Access 登入。
+未完成：`learnopia-staging` 舊專案的去留由使用者決定；實機完成三題與小星仔孵化仍待人工驗收。
