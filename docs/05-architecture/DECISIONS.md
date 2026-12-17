@@ -99,3 +99,13 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 6. 隱私：試玩不使用 localStorage、sessionStorage、cookie，不發 API 請求；結果頁說明不保存紀錄，家長註冊入口待 T06（目前只顯示文字，無假按鈕）。
 7. 官網：「免費試玩」改為連到 `${NEXT_PUBLIC_GAME_URL}/demo`，以 Zod 驗證；packages/ui 新增 `buttonClasses()` 讓連結與 Button 外觀一致。`.env.development`（:5273）與 `.env.production`（本機 preview :4173）僅含公開 origin；正式部署須以環境變數覆蓋。
 驗證：見 CHANGELOG T05。實機觸控、教師審核題目內容、兒童試玩觀察未做（V01／T11）。
+
+## ADR-020｜V01 第一階段：送審包；任務沿用三模板
+狀態：採用（使用者決定，待人工審核）。日期：2026-12-17。
+背景：VERTICAL-SLICE 要求先審核概念稿再實作，正式驗收禁止佔位素材；repo 尚無任何美術。VERTICAL-SLICE 列出的任務為「比較、分組、分配」，T03 已定案模板為分配、比較、排序，沒有「分組」。ART-DIRECTION 的素材命名（底線）與 ASSET-SPECIFICATION（kebab-case）不一致。
+決策：
+1. V01 先交付送審包 `docs/09-visual/v01/`，內容為美術需求書、素材清單與授權紀錄、兒童試玩計畫與同意書範本、G1–G5 驗收清單。不寫程式、不放佔位素材。概念稿核准（G1）之前不開始 V01 實作。
+2. V01 的三個任務沿用現有模板：比較、分配、排序。「分組」以「排序」替代，不修改教材契約。若之後需要「分組」題型（multiply_groups），另立項處理，並依程序修改契約。
+3. 素材命名採 v0.6 的 kebab-case（`v01-player-walk-ne-v1.webp`）；ART-DIRECTION 的底線格式不再使用。
+4. 試玩只記錄代號、年級與裝置，不錄影、不錄音；同意書範本使用前須經專業審查。
+後果：V01 狀態為「送審包完成，等待概念稿」。G1–G5 是否通過由人工判定，工程不會代為宣稱通過。
