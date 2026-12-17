@@ -13,6 +13,8 @@ export const API_ERROR_CODES = [
   'no_more_hints',
   'entitlement_required',
   'level_incomplete',
+  'invalid_transition',
+  'already_exists',
   'content_error',
   'internal',
 ] as const;

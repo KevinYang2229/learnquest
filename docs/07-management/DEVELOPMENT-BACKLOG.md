@@ -44,5 +44,6 @@ T00 新增驗收：建立 workspace exports、alias、環境範例與依賴檢�
 - T07：已實作，待人工審核（ADR-022）；migration 已套用 dev project，Edge Function `api` 已部署 dev 並通過冒煙測試，`test:api` 對 dev 執行通過但未接入 CI；/complete 移至 T08，premium 權益待 T12，rate limiting 待 T14。
 - T08：已實作，待人工審核（ADR-023）；migration 已套用 dev、`api` 版本 2 已部署 dev，test:api 與真後端 E2E 通過但未接入 CI；技能熟練度移至 T09，裝飾兌換與家長區重新驗證待後續任務。
 - T09：已實作，待人工審核（ADR-024）；不需 migration，`api` 版本 3 已部署 dev，test:api 與真後端 E2E 通過但未接入 CI；recommend 待教材先備關係資料，家長區重新驗證待後續任務。
+- T10：已實作，待人工審核（ADR-025）；dev 已套用 migration `20261217124053_t10_content_review` 並部署 `api` 第 5 版，API 測試 25/25、相關 E2E 通過；角色授權以 SQL 進行，AI 草稿與素材上傳不在範圍。
 - V01：送審包已完成（docs/09-visual/v01，ADR-020），等待概念稿 G1 核准；尚未開始實作。
 - 其餘任務：TODO。

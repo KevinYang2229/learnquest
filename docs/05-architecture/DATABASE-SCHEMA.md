@@ -11,3 +11,5 @@
 註（T08，ADR-023）：已實作 reward_ledger（unique(child_id, level_id, reason)，reason 目前只有 first_completion；複合 FK 至 children 與 sessions）與 `complete_session` 交易函式（只授權 service_role）。sessions 新增部分唯一索引 sessions_one_active_per_level（child_id, level_id where status = 'active'）。skill_progress 未建，熟練度由 T09 從 attempts 計算。
 
 註（T09，ADR-024）：無 schema 變更。家長報告於讀取時從 attempts（is_first、hints、context_key、created_at）、hint_events 與 sessions 計算熟練度與練習次數；skill_progress 仍未建，資料量變大時於 T14 評估彙總表或索引。
+
+註（T10，ADR-025）：新增 staff_roles（user_id, role：editor／reviewer）與 audit_logs（actor_id, action, target_id, detail）；level_versions 加 author_id、submitted_at、reviewed_at、review_note，並有部分唯一索引（每關一個 published）。trigger 限制版本狀態變化：只能以 draft 建立、發布須由非作者的 reviewer、審核中內容鎖定；levels.current_version_id 只能指向 published。admin_* 函式只授權 service_role。

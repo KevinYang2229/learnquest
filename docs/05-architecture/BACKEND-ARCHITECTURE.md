@@ -53,3 +53,5 @@ supabase/
 註（T08，ADR-023）：完成關卡走 PostgreSQL 函式 `complete_session`（鎖 session、檢查每題答對、標記完成、發獎在同一交易），不以多個 HTTP 寫入代替交易。
 
 註（T09，ADR-024）：家長報告先以家長 JWT 經 RLS 確認擁有權，再以 service role 只讀該孩子的 attempts、hint_events、sessions；熟練度由 @learnopia/learning 純函式計算，不另存彙總表。
+
+註（T10，ADR-025）：modules/admin 驗證工作人員 JWT 與 staff_roles 後，呼叫 admin_* 交易函式；未審核不可發布的規則同時由資料庫 trigger 保證，不只依賴 API。

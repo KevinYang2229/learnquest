@@ -138,3 +138,68 @@ export interface PlayStore {
     range: { from: string; to: string },
   ) => Promise<ChildReportData>;
 }
+
+/** A level version as the content admin store returns it (T10). */
+export interface AdminVersionRow {
+  versionId: string;
+  version: number;
+  status: 'draft' | 'in_review' | 'published' | 'archived';
+  authorId: string | null;
+  reviewerId: string | null;
+  submittedAt: string | null;
+  publishedAt: string | null;
+  reviewNote: string | null;
+  publicPayload: unknown;
+  privateScoring: unknown;
+}
+
+export interface AdminLevelRow {
+  levelId: string;
+  slug: string;
+  grade: 2 | 3;
+  accessTier: 'free' | 'premium';
+  versions: AdminVersionRow[];
+}
+
+/** Outcomes of the admin_* database functions; every function re-checks the role itself. */
+export type CreateLevelOutcome =
+  { outcome: 'ok'; levelId: string } | { outcome: 'forbidden' | 'slug_taken' };
+export type SaveDraftOutcome =
+  | { outcome: 'ok'; versionId: string; version: number }
+  | { outcome: 'forbidden' | 'not_found' | 'invalid_state' | 'not_author' };
+export type TransitionOutcome =
+  | { outcome: 'ok'; status: AdminVersionRow['status'] }
+  | { outcome: 'forbidden' | 'not_found' | 'invalid_state' | 'not_author' };
+export type PublishOutcome =
+  | { outcome: 'ok' | 'already_published'; publishedAt: string }
+  | { outcome: 'forbidden' | 'not_found' | 'invalid_state' | 'same_person' };
+
+/** Content administration (service role); the API verifies the staff JWT and role first. */
+export interface AdminStore {
+  staffRoles: (userId: string) => Promise<('editor' | 'reviewer')[]>;
+  listLevels: () => Promise<AdminLevelRow[]>;
+  findLevel: (levelId: string) => Promise<AdminLevelRow | null>;
+  createLevel: (
+    actorId: string,
+    input: { slug: string; grade: 2 | 3; accessTier: 'free' | 'premium' },
+  ) => Promise<CreateLevelOutcome>;
+  saveDraft: (
+    actorId: string,
+    input: {
+      levelId: string;
+      versionId: string | null;
+      publicPayload: unknown;
+      privateScoring: unknown;
+    },
+  ) => Promise<SaveDraftOutcome>;
+  transition: (
+    actorId: string,
+    versionId: string,
+    action: 'submit' | 'reject' | 'archive',
+    note: string | null,
+  ) => Promise<TransitionOutcome>;
+  publish: (
+    actorId: string,
+    input: { levelId: string; versionId: string; checks: Record<string, true> },
+  ) => Promise<PublishOutcome>;
+}

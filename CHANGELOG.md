@@ -1,3 +1,6 @@
+# T10｜2026-12-17
+教材審核後台：apps/admin 新增工作人員登入、教材管理列表、關卡版本頁（JSON 草稿編輯與驗證、送審、退回附意見、勾選三項確認後發布、封存、以舊版建立新草稿）。資料庫以 trigger 保證未審核不可發布、作者不可發布自己的版本、審核中內容鎖定、遊戲只指向已發布版本；新增 staff_roles、audit_logs 與 admin_* 交易函式，Edge 新增 /admin/* API。既有測試改為經審核流程建立測試關卡。決策見 ADR-025。
+
 # T09｜2026-12-17
 家長報告：家長中心每位孩子有「學習報告」，頁面 `/parent/report/:childId` 分開顯示練習紀錄（開始、完成、作答、提示）與技能觀察（資料不足／練習中／初步掌握）。熟練度只採用沒看提示的第一次作答（最近 5 筆，至少 4 筆答對且涵蓋兩種題型）；有提示的作答與再試都另外列出、不算入判斷。新增 learning `summarizeSkill`／`summarizeSkills`、contracts 報告 schema 與 OpenAPI component、`GET /children/{id}/report`（家長 JWT，跨家庭 403）、單元、test:api 與 E2E。沒有新增 migration。決策見 ADR-024。
 

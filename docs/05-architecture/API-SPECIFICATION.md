@@ -13,3 +13,5 @@ T04：POST /sessions/{id}/attempts 的 response 定義為 components.schemas.Tas
 註（T08，ADR-023）：新增 `POST /sessions/{id}/complete` → CompleteSessionResponse {firstCompletion, starsAwarded, totalStars, duplicate}；每一題都答對後才可完成，否則 409 `level_incomplete`；重送回原結果。`GET /levels` 的 LevelSummary 加上 completed、stars，回應加上 totalStars。`POST /sessions` 會接續同一關進行中的 session，回應加上 resumed 與 progress {solvedTaskIds, hintsUsed}。
 
 註（T09，ADR-024）：新增 `GET /children/{id}/report?from&to`（家長 JWT）→ ChildReportResponse {childId, from, to, practice {sessionsStarted, levelsCompleted, attempts, hintsUsed}, skills[] {skill, status, sample, firstAttempts {total, correct, withHints}, retries, errorTags}}。預設最近 30 天，最長 366 天，期間錯誤回 400；別的家庭的孩子、不存在或格式錯誤的 id 一律回 403；兒童 token 回 401。
+
+註（T10，ADR-025）：新增 `/admin/*`（工作人員登入 JWT＋伺服器上的 staff_roles）：GET /admin/me、GET/POST /admin/levels、GET /admin/levels/{id}、POST /admin/levels/{id}/drafts、POST /admin/levels/{id}/publish（審核者、非作者、三項確認）、POST /admin/versions/{id}/submit|reject|archive。新增錯誤碼 invalid_transition、already_exists（409）。

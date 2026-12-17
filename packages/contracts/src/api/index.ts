@@ -7,3 +7,4 @@ export {
 export * from './family';
 export * from './sessions';
 export * from './report';
+export * from './admin';

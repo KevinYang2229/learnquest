@@ -175,3 +175,18 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 - E2E（真後端，`api` 版本 3 已部署 dev）：家長中心 → 學習報告 → 5 筆首次作答中 1 筆用了提示時顯示「資料不足」（4 題）與「用了提示 1 題」→ 以鍵盤回家長中心；另一家庭只看到中性訊息；自己沒有作答的孩子顯示資料不足；未登入轉 /login。全套 E2E 52 項中 51 項通過；失敗的 1 項是 T05 訪客試玩，與 T08 時相同，該處有另一個進行中的 V01 視覺修改，本任務沒有更動。
 - advisor 沒有新項目（只有既有的 RLS 無 policy INFO 與 accept_consent WARN）。測試後已以 SQL 確認 dev 資料清空。
 未完成：test:api 與真後端 E2E 尚未接入 CI；recommend 與家長區重新驗證待後續任務；實機觸控與螢幕報讀器人工檢查未做。
+
+## ADR-025｜T10 教材審核後台
+狀態：採用（T10 實作，待人工審核）。日期：2026-12-17。
+背景：T10 驗收為「未審核不可發布」。PRD F08：草稿、審核、發布、封存，發布版本不可變。USER-FLOW：教材編輯→草稿→另一位審核者→發布。CONTENT-SCHEMA：schema→語意驗證→授權→教師審核→實機→發布。DEVELOPMENT-SPEC：`POST /admin/levels/:id/publish`（審核者），管理員角色由伺服器驗證，audit_logs。
+決策：
+1. 資料庫保證：新增 migration（staff_roles、audit_logs，level_versions 加 author_id、submitted_at、reviewed_at、review_note）。由 trigger 限制狀態變化：新版本只能以 draft 建立；狀態只能 draft→in_review→draft／published，或 published→archived；發布時審核者必須持有 reviewer 角色，且不可是作者；審核中的內容不可修改。levels.current_version_id 只能指向 published 版本，每關最多一個 published。即使 service role 或腳本直接寫表，也無法跳過審核；不關閉 RLS。
+2. 角色：staff_roles（editor、reviewer）只由營運者以 SQL 授予，不提供自助申請或前端授權；同一人可兼兩種角色，但仍不能發布自己寫的版本。staff_roles 與 audit_logs 開啟 RLS，並對 anon／authenticated revoke all。
+3. 交易函式：`admin_create_level`、`admin_save_draft`、`admin_transition_version`（submit、reject、archive）、`admin_publish_version`，皆為 SECURITY INVOKER、只授權 service_role，函式內會再檢查角色，並在同一交易寫入 audit_logs。發布時先下架舊版、封存，再發布新版並設為 current；重送時回傳原結果。封存時先把關卡從地圖下架。
+4. API：Edge `api` 新增 `/admin/me`、`/admin/levels`（GET、POST）、`/admin/levels/{id}`、`/admin/levels/{id}/drafts`、`/admin/levels/{id}/publish`、`/admin/versions/{id}/submit|reject|archive`。登入方式與家長相同（Supabase Auth），角色以伺服器上的 staff_roles 判定。儲存草稿與發布前都會跑完整的教材驗證（schema、語意、答案可達），內容的 levelId 與年級也必須與關卡相符。發布時須確認三項：課綱／年級、素材授權、實機試玩（皆為 true）。新增錯誤碼 `invalid_transition`、`already_exists`（409）。
+5. 後台 app（apps/admin）：React Router，頁面為 /admin/login（工作人員登入連結；不建立新帳號，未開通的信箱也回同樣訊息）、/admin/levels（列表與新增關卡）、/admin/levels/:levelId（版本、JSON 編輯器、送審、退回附意見、勾選確認後發布、封存、以舊版建立新草稿，作為回退方式）。前端會先跑一次相同的驗證並列出問題；審核頁以文字呈現題目與提示。
+6. 範圍：營運者授權角色的介面、AI 草稿、素材上傳與授權紀錄的實際檔案，不在 T10 範圍。admin 的 API client 與 Supabase client 是從 game 複製的小型模組；是否抽成共用 package，待第二個使用者出現時再評估。
+
+### ADR-020 補記｜V01 音效預覽
+
+由 GuestDemo 管理單一 Web Audio 音效通道，依村莊出發、抵達事件及已接受的答題回饋播放。Phaser 保持 noAudio。只在使用者開啟後建立 AudioContext，合成波形按需快取。暫停或換場景停止音源，靜音、背景化、離頁及卸載時釋放音訊資源。沿用文字回饋，音效不影響判分或任務狀態。設定不寫入瀏覽器儲存空間。僅供開發與 E2E 預覽。

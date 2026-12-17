@@ -1,8 +1,18 @@
 import { z } from 'zod';
 import { bearerToken } from './auth/bearer';
 import type { ChildClaims, ChildTokens } from './auth/child-token';
-import type { ParentGateway, PlayStore } from './db/ports';
+import type { AdminStore, ParentGateway, PlayStore } from './db/ports';
 import { HttpError } from './http/errors';
+import {
+  adminLevelDetail,
+  adminMe,
+  createLevel,
+  listAdminLevels,
+  publishVersion,
+  requireStaff,
+  saveDraft,
+  transitionVersion,
+} from './modules/admin/service';
 import { listLevels } from './modules/content/service';
 import { createChild, issueChildSession } from './modules/families/service';
 import { requestHint, submitAttempt } from './modules/learning/service';
@@ -12,6 +22,8 @@ import { completeSession, createSession } from './modules/sessions/service';
 export interface ApiDeps {
   parents: ParentGateway;
   store: PlayStore;
+  /** Content administration (T10). */
+  admin: AdminStore;
   tokens: ChildTokens;
   /** CORS allowlist (ALLOWED_ORIGINS). */
   allowedOrigins: readonly string[];
@@ -24,7 +36,10 @@ export interface ApiDeps {
 type Route =
   | { name: 'children' | 'child-sessions' | 'levels' | 'sessions' }
   | { name: 'attempts' | 'hints' | 'complete'; sessionId: string }
-  | { name: 'report'; childId: string };
+  | { name: 'report'; childId: string }
+  | { name: 'admin-me' | 'admin-levels' | 'admin-create-level' }
+  | { name: 'admin-level' | 'admin-drafts' | 'admin-publish'; levelId: string }
+  | { name: 'admin-submit' | 'admin-reject' | 'admin-archive'; versionId: string };
 
 const idSchema = z.uuid();
 
@@ -36,6 +51,8 @@ function matchRoute(method: string, pathname: string): Route | null {
   if (method === 'POST' && path === '/child-sessions') return { name: 'child-sessions' };
   if (method === 'GET' && path === '/levels') return { name: 'levels' };
   if (method === 'POST' && path === '/sessions') return { name: 'sessions' };
+  const admin = matchAdminRoute(method, path);
+  if (admin !== undefined) return admin;
   const report = /^\/children\/([^/]+)\/report$/.exec(path);
   if (method === 'GET' && report?.[1]) {
     return { name: 'report', childId: report[1] };
@@ -49,6 +66,33 @@ function matchRoute(method: string, pathname: string): Route | null {
   ) {
     if (!idSchema.safeParse(match[1]).success) return null;
     return { name: action, sessionId: match[1] };
+  }
+  return null;
+}
+
+/** /admin/* routes (T10); undefined when the path is not an admin path. */
+function matchAdminRoute(method: string, path: string): Route | null | undefined {
+  if (!path.startsWith('/admin/')) return undefined;
+  if (method === 'GET' && path === '/admin/me') return { name: 'admin-me' };
+  if (path === '/admin/levels') {
+    if (method === 'GET') return { name: 'admin-levels' };
+    if (method === 'POST') return { name: 'admin-create-level' };
+    return null;
+  }
+  const level = /^\/admin\/levels\/([^/]+)(?:\/(drafts|publish))?$/.exec(path);
+  if (level?.[1] && idSchema.safeParse(level[1]).success) {
+    const levelId = level[1];
+    if (method === 'GET' && !level[2]) return { name: 'admin-level', levelId };
+    if (method === 'POST' && level[2] === 'drafts') return { name: 'admin-drafts', levelId };
+    if (method === 'POST' && level[2] === 'publish') return { name: 'admin-publish', levelId };
+    return null;
+  }
+  const version = /^\/admin\/versions\/([^/]+)\/(submit|reject|archive)$/.exec(path);
+  if (method === 'POST' && version?.[1] && idSchema.safeParse(version[1]).success) {
+    const versionId = version[1];
+    if (version[2] === 'submit') return { name: 'admin-submit', versionId };
+    if (version[2] === 'reject') return { name: 'admin-reject', versionId };
+    if (version[2] === 'archive') return { name: 'admin-archive', versionId };
   }
   return null;
 }
@@ -75,6 +119,10 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
     return claims;
   }
 
+  function staff(request: Request, role?: 'editor' | 'reviewer') {
+    return requireStaff(deps.parents, deps.admin, bearerToken(request), role);
+  }
+
   async function dispatch(route: Route, request: Request): Promise<unknown> {
     switch (route.name) {
       case 'children':
@@ -97,6 +145,36 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
         return requestHint(deps.store, await childClaims(request), route.sessionId, request);
       case 'complete':
         return completeSession(deps.store, await childClaims(request), route.sessionId);
+      case 'admin-me':
+        return adminMe(await staff(request));
+      case 'admin-levels':
+        await staff(request);
+        return listAdminLevels(deps.admin);
+      case 'admin-level':
+        return adminLevelDetail(deps.admin, await staff(request), route.levelId);
+      case 'admin-create-level':
+        return createLevel(deps.admin, await staff(request, 'editor'), request);
+      case 'admin-drafts':
+        return saveDraft(deps.admin, await staff(request, 'editor'), route.levelId, request);
+      case 'admin-publish':
+        return publishVersion(deps.admin, await staff(request, 'reviewer'), route.levelId, request);
+      case 'admin-submit':
+        return transitionVersion(
+          deps.admin,
+          await staff(request, 'editor'),
+          route.versionId,
+          'submit',
+          request,
+        );
+      case 'admin-reject':
+      case 'admin-archive':
+        return transitionVersion(
+          deps.admin,
+          await staff(request, 'reviewer'),
+          route.versionId,
+          route.name === 'admin-reject' ? 'reject' : 'archive',
+          request,
+        );
       case 'report':
         return childReport(
           deps.parents,

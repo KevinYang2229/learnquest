@@ -1,5 +1,6 @@
 import { CONSENT_POLICY_VERSION } from '@learnopia/contracts';
 import { expect, test } from '@playwright/test';
+import { deleteLevels, grantStaff, publishVersion } from '../support/content-admin';
 import { GAME_E2E_URL } from './support/game';
 import {
   adminClient,
@@ -139,29 +140,19 @@ test.describe('T09 parent report (DEV Supabase + Edge API)', () => {
       .single();
     if (level.error) throw level.error;
     levelUuid = level.data.id;
-    const version = await admin
-      .from('level_versions')
-      .insert({
-        level_id: levelUuid,
-        version: 1,
-        status: 'published',
-        public_payload: LEVEL,
-        private_scoring: SCORING,
-        published_at: new Date().toISOString(),
-      })
-      .select('id')
-      .single();
-    if (version.error) throw version.error;
-    versionId = version.data.id;
+    // Content goes live only through review (T10): author drafts, another reviewer publishes.
+    const author = await signedInParent('author');
+    const reviewer = await signedInParent('reviewer');
+    const staff = { authorId: author.session.user.id, reviewerId: reviewer.session.user.id };
+    await grantStaff(admin, staff);
+    versionId = await publishVersion(admin, staff, levelUuid, LEVEL, SCORING);
     familyA = await parentWithChild('report-a', '小兔');
     await seedHistory(familyA.familyId, familyA.childId);
   });
 
   test.afterAll(async () => {
     await deleteTestUsers(); // families → children → sessions → attempts, hints
-    const admin = adminClient();
-    if (versionId) await admin.from('level_versions').delete().eq('id', versionId);
-    if (levelUuid) await admin.from('levels').delete().eq('id', levelUuid);
+    await deleteLevels(adminClient(), [levelUuid]);
   });
 
   test('a parent opens the report: hinted attempts are excluded and shown as such', async ({

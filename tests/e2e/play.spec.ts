@@ -1,5 +1,6 @@
 import { CONSENT_POLICY_VERSION } from '@learnopia/contracts';
 import { expect, test, type Page } from '@playwright/test';
+import { deleteLevels, grantStaff, publishVersion } from '../support/content-admin';
 import { GAME_E2E_URL } from './support/game';
 import {
   adminClient,
@@ -44,7 +45,6 @@ const SCORING = {
 };
 
 let levelUuid = '';
-let versionId = '';
 
 async function distribute(page: Page, counts: readonly number[]) {
   for (const [index, times] of counts.entries()) {
@@ -79,35 +79,17 @@ test.describe('T08 child mode: map, progress and rewards (DEV Supabase + Edge AP
       .single();
     if (level.error) throw level.error;
     levelUuid = level.data.id;
-    const version = await admin
-      .from('level_versions')
-      .insert({
-        level_id: levelUuid,
-        version: 1,
-        status: 'published',
-        public_payload: LEVEL,
-        private_scoring: SCORING,
-        published_at: new Date().toISOString(),
-      })
-      .select('id')
-      .single();
-    if (version.error) throw version.error;
-    versionId = version.data.id;
-    const current = await admin
-      .from('levels')
-      .update({ current_version_id: versionId })
-      .eq('id', levelUuid);
-    if (current.error) throw current.error;
+    // Content goes live only through review (T10): author drafts, another reviewer publishes.
+    const author = await signedInParent('author');
+    const reviewer = await signedInParent('reviewer');
+    const staff = { authorId: author.session.user.id, reviewerId: reviewer.session.user.id };
+    await grantStaff(admin, staff);
+    await publishVersion(admin, staff, levelUuid, LEVEL, SCORING);
   });
 
   test.afterAll(async () => {
     await deleteTestUsers(); // families → children → sessions → attempts, hints, rewards
-    const admin = adminClient();
-    if (levelUuid) {
-      await admin.from('levels').update({ current_version_id: null }).eq('id', levelUuid);
-      if (versionId) await admin.from('level_versions').delete().eq('id', versionId);
-      await admin.from('levels').delete().eq('id', levelUuid);
-    }
+    await deleteLevels(adminClient(), [levelUuid]);
   });
 
   test('map → level → leave and resume → first reward → replay earns nothing', async ({ page }) => {

@@ -49,3 +49,5 @@ Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件
 註（T08，ADR-023）：game 新增兒童模式 /play/map、/play/level/:levelId、/play/result（lazy）。兒童 token 只存在記憶體（features/adventure/model/child-session.ts），離開兒童模式或到期即清除；HTTP 封裝在 services/api/client.ts，回應一律以 contracts Zod 驗證。
 
 註（T09，ADR-024）：新增 /parent/report/:childId（lazy），資料由 ParentServices.loadReport 取得；呈現元件為 features/parent/components/ChildReport.tsx，狀態色以靜態 class map 對應並一律附文字。
+
+註（T10，ADR-025）：apps/admin 採 React Router，路由為 /admin/login、/admin/levels、/admin/levels/:levelId（lazy）；功能在 features/auth、features/levels，HTTP 在 services/api/client.ts。角色只由 GET /admin/me 取得，前端依角色隱藏按鈕，但權限仍由伺服器判定。

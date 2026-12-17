@@ -1,5 +1,5 @@
 # Learnopia Development Kit
-兒童互動數學冒險，Web 優先。T00–T09 已實作 pnpm workspace、教材契約、Phaser bridge、三種互動模板（佔位圖形）、純判分與提示、訪客試玩（/demo）、家長登入與兒童檔案（RLS）、session／作答／提示 Edge API（去重與版本固定）、兒童模式地圖與首次完成獎勵（重玩不重複發獎）、家長學習報告（資料不足標示與提示排除）；其餘任務待實作。
+兒童互動數學冒險，Web 優先。T00–T10 已實作 pnpm workspace、教材契約、Phaser bridge、三種互動模板（佔位圖形）、純判分與提示、訪客試玩（/demo）、家長登入與兒童檔案（RLS）、session／作答／提示 Edge API（去重與版本固定）、兒童模式地圖與首次完成獎勵（重玩不重複發獎）、家長學習報告（資料不足標示與提示排除）、教材審核後台（未審核不可發布）；其餘任務待實作。
 ## 開始
 1. 將本目錄內容放到 repository 根目錄。
 2. AI Agent 先讀 AGENTS.md、docs/01-product/MVP-SCOPE.md、docs/05-architecture/DECISIONS.md。

@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApi } from './app';
 import { createChildTokens, type ChildTokens } from './auth/child-token';
 import { FakeParents, FakeStore } from './testing/fakes';
+import { FakeAdminStore } from './testing/fake-admin';
 
 const SECRET = 'test-signing-key-0123456789abcdef-xyz';
 const FAMILY_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -60,7 +61,13 @@ beforeEach(async () => {
     privateScoring: scoringV1,
   });
   tokens = await createChildTokens(SECRET);
-  api = createApi({ parents, store, tokens, allowedOrigins: [ORIGIN] });
+  api = createApi({
+    parents,
+    store,
+    admin: new FakeAdminStore(store),
+    tokens,
+    allowedOrigins: [ORIGIN],
+  });
 });
 
 function call(method: string, path: string, token?: string, body?: unknown, origin?: string) {

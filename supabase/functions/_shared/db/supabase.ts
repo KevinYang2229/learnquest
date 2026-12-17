@@ -1,8 +1,11 @@
 import type { ChildInput, FeedbackCode } from '@learnopia/contracts';
 import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '../../../types/database';
+import type { Database, Json } from '../../../types/database';
 import {
   REPORT_ATTEMPT_LIMIT,
+  type AdminLevelRow,
+  type AdminStore,
+  type AdminVersionRow,
   type ParentGateway,
   type PlayStore,
   type PublishedLevelSummary,
@@ -425,6 +428,193 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
         levelsCompleted,
         hintsUsed,
       };
+    },
+  };
+}
+
+const VERSION_STATUSES = new Set<string>(['draft', 'in_review', 'published', 'archived']);
+
+function versionStatus(status: string): AdminVersionRow['status'] {
+  if (!VERSION_STATUSES.has(status)) throw new Error('unknown version status');
+  return status as AdminVersionRow['status'];
+}
+
+const iso = (value: string | null) => (value === null ? null : new Date(value).toISOString());
+
+/** Content administration with the service role; each write is one admin_* transaction. */
+export function createAdminStore(url: string, serviceRoleKey: string): AdminStore {
+  const db: Db = createClient<Database>(url, serviceRoleKey, stateless);
+  const levelColumns =
+    'id, slug, grade, access_tier, level_versions!level_versions_level_id_fkey(id, version, status, author_id, reviewer_id, submitted_at, published_at, review_note, public_payload, private_scoring)';
+
+  type LevelQueryRow = {
+    id: string;
+    slug: string;
+    grade: number;
+    access_tier: string;
+    level_versions: {
+      id: string;
+      version: number;
+      status: string;
+      author_id: string | null;
+      reviewer_id: string | null;
+      submitted_at: string | null;
+      published_at: string | null;
+      review_note: string | null;
+      public_payload: unknown;
+      private_scoring: unknown;
+    }[];
+  };
+
+  function toLevel(row: LevelQueryRow): AdminLevelRow {
+    if (row.grade !== 2 && row.grade !== 3) throw new Error('unknown grade');
+    return {
+      levelId: row.id,
+      slug: row.slug,
+      grade: row.grade,
+      accessTier: row.access_tier === 'premium' ? 'premium' : 'free',
+      versions: row.level_versions
+        .map((v) => ({
+          versionId: v.id,
+          version: v.version,
+          status: versionStatus(v.status),
+          authorId: v.author_id,
+          reviewerId: v.reviewer_id,
+          submittedAt: iso(v.submitted_at),
+          publishedAt: iso(v.published_at),
+          reviewNote: v.review_note,
+          publicPayload: v.public_payload,
+          privateScoring: v.private_scoring,
+        }))
+        .sort((a, b) => b.version - a.version),
+    };
+  }
+
+  function first<T>(operation: string, rows: T[]): T {
+    const row = rows[0];
+    if (!row) throw new Error(`${operation} returned no row`);
+    return row;
+  }
+
+  return {
+    async staffRoles(userId) {
+      const rows = must(
+        'staffRoles',
+        await db.from('staff_roles').select('role').eq('user_id', userId),
+      );
+      return rows.flatMap((r) => (r.role === 'editor' || r.role === 'reviewer' ? [r.role] : []));
+    },
+
+    async listLevels() {
+      const rows = must('adminLevels', await db.from('levels').select(levelColumns).order('slug'));
+      return rows.map(toLevel);
+    },
+
+    async findLevel(levelId) {
+      const row = maybe(
+        'adminLevel',
+        await db.from('levels').select(levelColumns).eq('id', levelId).maybeSingle(),
+      );
+      return row ? toLevel(row) : null;
+    },
+
+    async createLevel(actorId, { slug, grade, accessTier }) {
+      const row = first(
+        'createLevel',
+        must(
+          'createLevel',
+          await db.rpc('admin_create_level', {
+            p_actor: actorId,
+            p_slug: slug,
+            p_grade: grade,
+            p_access_tier: accessTier,
+          }),
+        ),
+      );
+      if (row.outcome === 'ok') return { outcome: 'ok', levelId: row.level_id };
+      if (row.outcome === 'forbidden' || row.outcome === 'slug_taken')
+        return { outcome: row.outcome };
+      throw new Error('createLevel returned an unknown outcome');
+    },
+
+    async saveDraft(actorId, { levelId, versionId, publicPayload, privateScoring }) {
+      const row = first(
+        'saveDraft',
+        must(
+          'saveDraft',
+          await db.rpc('admin_save_draft', {
+            p_actor: actorId,
+            p_level_id: levelId,
+            ...(versionId ? { p_version_id: versionId } : {}),
+            p_public: publicPayload as Json,
+            p_scoring: privateScoring as Json,
+          }),
+        ),
+      );
+      switch (row.outcome) {
+        case 'ok':
+          return { outcome: 'ok', versionId: row.version_id, version: row.version };
+        case 'forbidden':
+        case 'not_found':
+        case 'invalid_state':
+        case 'not_author':
+          return { outcome: row.outcome };
+        default:
+          throw new Error('saveDraft returned an unknown outcome');
+      }
+    },
+
+    async transition(actorId, versionId, action, note) {
+      const row = first(
+        'transition',
+        must(
+          'transition',
+          await db.rpc('admin_transition_version', {
+            p_actor: actorId,
+            p_version_id: versionId,
+            p_action: action,
+            ...(note ? { p_note: note } : {}),
+          }),
+        ),
+      );
+      switch (row.outcome) {
+        case 'ok':
+          return { outcome: 'ok', status: versionStatus(row.status) };
+        case 'forbidden':
+        case 'not_found':
+        case 'invalid_state':
+        case 'not_author':
+          return { outcome: row.outcome };
+        default:
+          throw new Error('transition returned an unknown outcome');
+      }
+    },
+
+    async publish(actorId, { levelId, versionId, checks }) {
+      const row = first(
+        'publish',
+        must(
+          'publish',
+          await db.rpc('admin_publish_version', {
+            p_actor: actorId,
+            p_level_id: levelId,
+            p_version_id: versionId,
+            p_checks: checks,
+          }),
+        ),
+      );
+      switch (row.outcome) {
+        case 'ok':
+        case 'already_published':
+          return { outcome: row.outcome, publishedAt: new Date(row.published_at).toISOString() };
+        case 'forbidden':
+        case 'not_found':
+        case 'invalid_state':
+        case 'same_person':
+          return { outcome: row.outcome };
+        default:
+          throw new Error('publish returned an unknown outcome');
+      }
     },
   };
 }

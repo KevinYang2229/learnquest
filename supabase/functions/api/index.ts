@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  createAdminStore,
   createApi,
   createChildTokens,
   createParentGateway,
@@ -44,6 +45,7 @@ async function handler(): Promise<(request: Request) => Promise<Response>> {
   return createApi({
     parents: createParentGateway(data.SUPABASE_URL, data.SUPABASE_ANON_KEY),
     store: createPlayStore(data.SUPABASE_URL, data.SUPABASE_SERVICE_ROLE_KEY),
+    admin: createAdminStore(data.SUPABASE_URL, data.SUPABASE_SERVICE_ROLE_KEY),
     tokens: await createChildTokens(data.CHILD_TOKEN_SIGNING_KEY),
     allowedOrigins: data.ALLOWED_ORIGINS.split(',')
       .map((o) => o.trim())

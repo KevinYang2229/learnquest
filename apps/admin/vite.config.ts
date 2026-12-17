@@ -14,5 +14,6 @@ export default defineConfig({
   test: {
     name: 'admin',
     environment: 'jsdom',
+    setupFiles: ['./src/vitest.setup.ts'],
   },
 });

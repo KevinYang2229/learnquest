@@ -2,7 +2,12 @@ import {
   CONSENT_POLICY_VERSION,
   apiErrorSchema,
   attemptResponseSchema,
+  adminLevelDetailResponseSchema,
   childReportResponseSchema,
+  createLevelResponseSchema,
+  publishVersionResponseSchema,
+  saveDraftResponseSchema,
+  versionTransitionResponseSchema,
   childSessionResponseSchema,
   completeSessionResponseSchema,
   createSessionResponseSchema,
@@ -10,6 +15,7 @@ import {
   levelListResponseSchema,
 } from '@learnopia/contracts';
 import {
+  createAdminStore,
   createApi,
   createChildTokens,
   createParentGateway,
@@ -18,6 +24,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Json } from '../../supabase/types/database';
 import { admin, cleanup, createParent, env, type TestParent } from '../rls/support';
+import { deleteLevels, grantStaff, publishVersion, type Reviewers } from '../support/content-admin';
 
 const SLUG = `api-pin-${crypto.randomUUID().slice(0, 8)}`;
 // T08 tests use their own level so they do not depend on the pinning test's versions.
@@ -54,7 +61,10 @@ let childA: string;
 let levelUuid: string;
 let rewardLevelUuid: string;
 let childB: string;
-const versionIds: string[] = [];
+let staff: Reviewers;
+let firstVersionId = '';
+/** Levels created through the admin API (T10 tests). */
+const adminLevelIds: string[] = [];
 
 async function jwtOf(parent: TestParent): Promise<string> {
   const { data } = await parent.db.auth.getSession();
@@ -80,32 +90,13 @@ async function errorCode(response: Response): Promise<string> {
   return apiErrorSchema.parse(await response.json()).code;
 }
 
+/** Publishes through review (T10): draft by the author, published by another reviewer. */
 async function publish(
-  version: number,
   publicPayload: NonNullable<Json>,
   privateScoring: NonNullable<Json>,
   level = () => levelUuid,
 ) {
-  const { data, error } = await admin
-    .from('level_versions')
-    .insert({
-      level_id: level(),
-      version,
-      status: 'published',
-      public_payload: publicPayload,
-      private_scoring: privateScoring,
-      published_at: new Date().toISOString(),
-    })
-    .select('id')
-    .single();
-  if (error) throw error;
-  versionIds.push(data.id);
-  const update = await admin
-    .from('levels')
-    .update({ current_version_id: data.id })
-    .eq('id', level());
-  if (update.error) throw update.error;
-  return data.id;
+  return publishVersion(admin, staff, level(), publicPayload, privateScoring);
 }
 
 async function childToken(jwt = jwtA, childId = childA): Promise<string> {
@@ -144,9 +135,13 @@ beforeAll(async () => {
   api = createApi({
     parents: createParentGateway(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY),
     store: createPlayStore(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY),
+    admin: createAdminStore(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY),
     tokens: await createChildTokens(`api-test-${crypto.randomUUID()}-${crypto.randomUUID()}`),
     allowedOrigins: [],
   });
+  const [author, reviewer] = [await createParent('api-author'), await createParent('api-reviewer')];
+  staff = { authorId: author.userId, reviewerId: reviewer.userId };
+  await grantStaff(admin, staff);
   a = await createParent('api-a');
   b = await createParent('api-b');
   for (const parent of [a, b]) {
@@ -165,7 +160,7 @@ beforeAll(async () => {
     .single();
   if (level.error) throw level.error;
   levelUuid = level.data.id;
-  await publish(1, levelV1, scoringV1);
+  firstVersionId = await publish(levelV1, scoringV1);
 
   const rewardLevel = await admin
     .from('levels')
@@ -175,7 +170,6 @@ beforeAll(async () => {
   if (rewardLevel.error) throw rewardLevel.error;
   rewardLevelUuid = rewardLevel.data.id;
   await publish(
-    1,
     { ...levelV1, levelId: REWARD_SLUG },
     { ...scoringV1, levelId: REWARD_SLUG },
     () => rewardLevelUuid,
@@ -184,12 +178,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await cleanup(); // users → families → children → sessions → attempts/hints (cascade)
-  const levelIds = [levelUuid, rewardLevelUuid].filter(Boolean);
-  if (levelIds.length > 0) {
-    await admin.from('levels').update({ current_version_id: null }).in('id', levelIds);
-    await admin.from('level_versions').delete().in('id', versionIds);
-    await admin.from('levels').delete().in('id', levelIds);
-  }
+  await deleteLevels(admin, [levelUuid, rewardLevelUuid, ...adminLevelIds]);
 });
 
 describe('POST /children through RLS', () => {
@@ -275,7 +264,7 @@ describe('attempts: dedupe and pinning (T07 acceptance)', () => {
     const pinned = await freshSession(token);
     expect(pinned.version).toBe(1);
 
-    await publish(2, levelV2, scoringV2);
+    await publish(levelV2, scoringV2);
     const archived = await admin
       .from('level_versions')
       .update({ status: 'archived' })
@@ -307,7 +296,7 @@ describe('attempts: dedupe and pinning (T07 acceptance)', () => {
     const { error } = await admin
       .from('level_versions')
       .update({ private_scoring: { levelId: SLUG, rules: { t1: { expectedCounts: [1, 1, 10] } } } })
-      .eq('id', versionIds[0] ?? '');
+      .eq('id', firstVersionId);
     expect(error?.code).toBe('55000');
   });
 });
@@ -531,5 +520,163 @@ describe('parent report (T09: insufficient data shown, hints excluded, ownership
     const db = await firstAttemptsInDb(childB);
     expect(body.practice.attempts).toBe(db.all);
     expect(body.skills.reduce((sum, s) => sum + s.firstAttempts.total, 0)).toBe(db.total);
+  });
+});
+
+describe('content review (T10: 未審核不可發布)', () => {
+  const ADMIN_SLUG = `api-admin-${crypto.randomUUID().slice(0, 8)}`;
+  const content = { ...levelV1, levelId: ADMIN_SLUG };
+  const scoring = { ...scoringV1, levelId: ADMIN_SLUG };
+  let authorJwt: string;
+  let reviewerJwt: string;
+  let bothJwt: string;
+  let t10: Reviewers;
+
+  beforeAll(async () => {
+    const author = await createParent('api-t10-author');
+    const reviewer = await createParent('api-t10-reviewer');
+    const both = await createParent('api-t10-both');
+    t10 = { authorId: author.userId, reviewerId: reviewer.userId };
+    await grantStaff(admin, t10);
+    await grantStaff(admin, { authorId: both.userId, reviewerId: both.userId });
+    authorJwt = await jwtOf(author);
+    reviewerJwt = await jwtOf(reviewer);
+    bothJwt = await jwtOf(both);
+  });
+
+  async function json<T>(response: Response, schema: { parse: (v: unknown) => T }) {
+    expect(response.status, await response.clone().text()).toBe(200);
+    return schema.parse(await response.json());
+  }
+
+  async function newDraft(jwt: string, slug: string) {
+    const { levelId } = await json(
+      await call('POST', '/admin/levels', jwt, { slug, grade: 3, accessTier: 'free' }),
+      createLevelResponseSchema,
+    );
+    adminLevelIds.push(levelId);
+    const draft = await json(
+      await call('POST', `/admin/levels/${levelId}/drafts`, jwt, {
+        publicPayload: { ...content, levelId: slug },
+        privateScoring: { ...scoring, levelId: slug },
+      }),
+      saveDraftResponseSchema,
+    );
+    return { levelId, versionId: draft.versionId };
+  }
+
+  const checks = { curriculum: true, assets: true, device: true };
+  const publishCall = (jwt: string, levelId: string, versionId: string) =>
+    call('POST', `/admin/levels/${levelId}/publish`, jwt, { versionId, checks });
+
+  async function mapSlugs() {
+    const levels = levelListResponseSchema.parse(
+      await (await call('GET', '/levels', await childToken())).json(),
+    );
+    return levels.levels.map((l) => l.levelId);
+  }
+
+  it('a parent without a staff role is refused; client roles cannot read staff data', async () => {
+    const response = await call('GET', '/admin/levels', jwtA);
+    expect(response.status).toBe(403);
+    for (const table of ['staff_roles', 'audit_logs'] as const) {
+      const { data, error } = await a.db.from(table).select('*').limit(1);
+      expect(error !== null || data.length === 0).toBe(true);
+    }
+    const rpc = await a.db.rpc('admin_create_level', {
+      p_actor: a.userId,
+      p_slug: 'hack',
+      p_grade: 3,
+      p_access_tier: 'free',
+    });
+    expect(rpc.error).not.toBeNull();
+  });
+
+  it('an unsubmitted draft and a self-review are both refused; the map never shows them', async () => {
+    const own = await newDraft(bothJwt, `${ADMIN_SLUG}-self`);
+    expect((await publishCall(bothJwt, own.levelId, own.versionId)).status).toBe(409);
+    expect((await call('POST', `/admin/versions/${own.versionId}/submit`, bothJwt)).status).toBe(
+      200,
+    );
+    const self = await publishCall(bothJwt, own.levelId, own.versionId);
+    expect(self.status).toBe(403);
+    expect(await errorCode(self)).toBe('forbidden');
+    expect(await mapSlugs()).not.toContain(`${ADMIN_SLUG}-self`);
+  });
+
+  it('the database itself refuses unreviewed content, whatever the caller', async () => {
+    const { levelId, versionId } = await newDraft(authorJwt, `${ADMIN_SLUG}-db`);
+    const directInsert = await admin.from('level_versions').insert({
+      level_id: levelId,
+      version: 99,
+      status: 'published',
+      public_payload: content,
+      private_scoring: scoring,
+      published_at: new Date().toISOString(),
+      reviewed_at: new Date().toISOString(),
+      author_id: staff.authorId,
+    });
+    expect(directInsert.error?.code).toBe('55000');
+    const skipReview = await admin
+      .from('level_versions')
+      .update({
+        status: 'published',
+        published_at: new Date().toISOString(),
+        reviewed_at: new Date().toISOString(),
+        reviewer_id: staff.reviewerId,
+      })
+      .eq('id', versionId);
+    expect(skipReview.error?.code).toBe('55000');
+    const pointAtDraft = await admin
+      .from('levels')
+      .update({ current_version_id: versionId })
+      .eq('id', levelId);
+    expect(pointAtDraft.error?.code).toBe('55000');
+  });
+
+  it('reviewed by another person, the version goes live; archiving takes it down', async () => {
+    const slug = `${ADMIN_SLUG}-live`;
+    const { levelId, versionId } = await newDraft(authorJwt, slug);
+    await call('POST', `/admin/versions/${versionId}/submit`, authorJwt);
+    const locked = await call('POST', `/admin/levels/${levelId}/drafts`, authorJwt, {
+      versionId,
+      publicPayload: { ...content, levelId: slug },
+      privateScoring: { ...scoring, levelId: slug },
+    });
+    expect(locked.status).toBe(409);
+    const published = await json(
+      await publishCall(reviewerJwt, levelId, versionId),
+      publishVersionResponseSchema,
+    );
+    expect(published.duplicate).toBe(false);
+    const retry = await json(
+      await publishCall(reviewerJwt, levelId, versionId),
+      publishVersionResponseSchema,
+    );
+    expect(retry).toEqual({ ...published, duplicate: true });
+    expect(await mapSlugs()).toContain(slug);
+
+    const audit = await admin
+      .from('audit_logs')
+      .select('action, actor_id')
+      .eq('target_id', versionId)
+      .order('id');
+    expect(audit.data).toEqual([
+      { action: 'draft_saved', actor_id: t10.authorId },
+      { action: 'submitted', actor_id: t10.authorId },
+      { action: 'published', actor_id: t10.reviewerId },
+    ]);
+
+    await json(
+      await call('POST', `/admin/versions/${versionId}/archive`, reviewerJwt),
+      versionTransitionResponseSchema,
+    );
+    expect(await mapSlugs()).not.toContain(slug);
+    const detail = await json(
+      await call('GET', `/admin/levels/${levelId}`, authorJwt),
+      adminLevelDetailResponseSchema,
+    );
+    expect(detail.level.publishedVersion).toBeNull();
+    expect(detail.versions[0]).toMatchObject({ status: 'archived', authoredByMe: true });
   });
 });
