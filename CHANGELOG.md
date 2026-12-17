@@ -1,3 +1,6 @@
+# CI 真後端測試｜2026-12-17
+CI 拆成 verify（無 secret）與 backend 兩個 job；backend 使用 GitHub Environment `dev`，對 dev project 跑 test:rls、test:api 與 E2E，並以 REQUIRE_SUPABASE=1 讓缺少設定時失敗而非 skip；同時間只跑一個 backend job。決策見 ADR-027。
+
 # T12｜2026-12-17
 金流 sandbox 與權益：供應商中立的 PaymentGateway，加上內建模擬供應商（HMAC 簽章 webhook，不會扣款）。新增 billing_checkouts、subscriptions、payment_events 與 billing_apply_event 交易函式，處理去重、亂序、取消（到期前仍有權益）、到期、退款。新增 /billing/* API，購買與取消需 10 分鐘內登入（reauth_required）。家長區新增「訂閱方案」頁與 sandbox 付款頁；兒童地圖由伺服器回傳 locked，付費關卡需家庭有效訂閱。migration 與 `api` 已套用／部署至 dev project。決策見 ADR-026。
 

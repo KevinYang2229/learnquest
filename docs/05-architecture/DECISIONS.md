@@ -203,3 +203,15 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 6. 兒童端：`GET /levels` 新增 `locked`，由伺服器依家庭權益判斷；`POST /sessions` 在未訂閱時對付費關卡回 entitlement_required。兒童模式不顯示價格，也不提供購買入口，只顯示「需要家長開通」。
 7. 方案：P0 只有月費 NT$299，這是 PRODUCT-PROPOSAL 的試算價，不是定價；正式價格、條款與供應商待商業決定。
 範圍外：真實供應商、發票、退款操作介面、App 內購（P2）、交易資料的保留與隔離（T14）。
+
+## ADR-027｜CI 接入真後端測試（RLS、Edge API、E2E）
+狀態：採用。日期：2026-12-17。
+背景：T06–T12 的 `test:rls`、`test:api` 與真後端 E2E 只在本機以 .env.local 執行；CI 少了這些設定時，真後端 E2E 會被 skip，看起來卻是通過。CI-CD-PIPELINE 要求 PR 跑 E2E 與 RLS，而且 GitHub secrets 要按環境隔離。
+決策：
+1. CI 拆成兩個 job。`verify` 不用任何 secret，執行 lint、typecheck、unit、build。`backend` 在 verify 之後執行，連 learnquest dev project 跑 test:rls、test:api、test:e2e；不連 staging 或 production。
+2. 設定放在 GitHub Environment `dev`：variables `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`（公開值，也用於 build 的 VITE_SUPABASE_URL／VITE_SUPABASE_ANON_KEY）；secret 只有 `SUPABASE_SECRET_KEY`，而且只注入跑測試的那一步，install 與 build 拿不到。
+3. CI 設 `REQUIRE_SUPABASE=1`：缺少任一值時，真後端 E2E 直接失敗，不再 skip；test:rls／test:api 原本就以 Zod 驗證環境變數，缺值即失敗。
+4. 共用 dev 資料庫：`concurrency: dev-supabase` 讓同一時間只有一個 backend job，且不中途取消，避免清理被跳過。測試資料一律用隨機 id，結束時清除。
+5. Fork 來的 PR 拿不到 secrets，backend job 不執行；只有同 repo 的 push 與 PR 才跑。
+驗證：在乾淨 worktree（無 .env.local，VITE_* 只來自環境變數）模擬 backend job：test:rls 21/21、test:api 30/30、E2E 50/50，無 skip；缺少 secret key 時 E2E 以 REQUIRE_SUPABASE 錯誤失敗。
+未完成：GitHub Environment `dev` 需由使用者建立並填值；尚未在 GitHub 上實際跑過。Edge Function 與 migration 仍由人工部署，不在 CI 自動化範圍。

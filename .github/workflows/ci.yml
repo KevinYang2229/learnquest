@@ -23,11 +23,47 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  # Real backend: RLS, Edge API and E2E against the learnquest DEV Supabase project (ADR-027).
+  # Never staging or production. Fork PRs get no secrets, so the job only runs for this repo.
+  backend:
+    needs: verify
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: dev
+    # One run at a time against the shared dev database; never cancel mid-run (cleanup would be skipped).
+    concurrency:
+      group: dev-supabase
+      cancel-in-progress: false
+    env:
+      # Public client settings (URL and publishable key) are environment variables, not secrets.
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - name: RLS, Edge API and E2E (dev project)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          # Backend suites fail instead of skipping when the values above are missing.
+          REQUIRE_SUPABASE: '1'
+        run: |
+          pnpm test:rls
+          pnpm test:api
+          pnpm test:e2e
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report/
+          # CI uses the github reporter; traces and screenshots of failed tests land in test-results/.
+          name: playwright-test-results
+          path: test-results/
           retention-days: 7
