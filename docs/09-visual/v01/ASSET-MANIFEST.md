@@ -111,3 +111,7 @@ OpenAI imagegen 依核准概念稿生成，工具未回傳模型版號。以 sha
 | MP3 | [v01-bgm-village.mp3](../../../apps/game/src/features/learning/demo/art/v01-bgm-village.mp3) | 720,525 bytes | 相容性備援與試聽 |
 
 每種版本均低於 900 KB，兩個版本合計 1,378,099 bytes。載入或解碼失敗再請求備援。僅供開發及 E2E 預覽，實機聽感與正式素材審核待完成。
+
+### V01-PET 小星仔 r1
+
+[星星蛋與小星仔](../../../apps/game/src/features/learning/demo/art/v01-starling-v1.webp) 由 Codex 協作使用 imagegen 依原創角色描述生成，Sharp 縮放並轉為透明 WebP，512×256，兩格各 256×256，46,154 bytes。左格為星星蛋，右格為小星仔。授權及人工審核待確認，僅使用於開發與 E2E 預覽。

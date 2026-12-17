@@ -54,12 +54,14 @@ for (const [width, height] of [
     await page.getByTestId('group-option-0').press('Enter');
     await submit.press('Enter');
     await expect(page.getByTestId('feedback')).toContainText('再比一比');
+    await expect(page.getByTestId('egg-progress')).toHaveCount(0);
     await expect(page.locator('.market-host span')).toHaveCount(0);
     await page.getByRole('button', { name: '提示', exact: true }).tap();
     await expect(page.getByTestId('hints')).toBeInViewport({ ratio: 1 });
     await page.getByTestId('group-option-1').press('Space');
     await submit.press('Enter');
     await expect(page.getByTestId('feedback')).toContainText('蘋果比較多');
+    await expect(page.getByTestId('egg-progress')).toHaveText('★☆☆');
     await expect(page.locator('.market-host span')).toHaveCSS('animation-name', 'none');
     await expect(page.locator('.market-trail [data-done=true]')).toHaveCount(1);
     await expect(page.getByTestId('next-task')).toBeInViewport({ ratio: 1 });
@@ -98,6 +100,7 @@ for (const [width, height] of [
       await expect(page.getByTestId('basket-count-' + (n - 1))).toContainText('4 顆');
     }
     await submit.tap();
+    await expect(page.getByTestId('egg-progress')).toHaveText('★★☆');
     await page.getByTestId('next-task').tap();
     await expect(page.getByTestId('order-position-0')).toContainText('4 顆');
     await checkScene('store');
@@ -105,7 +108,12 @@ for (const [width, height] of [
     await page.getByRole('button', { name: '第 2 籃右移' }).press('Enter');
     await expect(page.getByTestId('order-position-0')).toContainText('2 顆');
     await submit.tap();
+    await expect(page.getByTestId('egg-progress')).toHaveText('★★★');
     await page.getByTestId('next-task').tap();
+    await expect(page.locator('.starling-reveal [data-form=bird]')).toHaveCSS(
+      'animation-name',
+      'none',
+    );
     await expect(scene).toHaveCount(0);
     await expect(page.getByRole('heading', { name: /你完成了/ })).toBeFocused();
     const stamps = page.getByRole('list', { name: '完成的任務' }).getByRole('listitem');
@@ -159,8 +167,17 @@ test('walk to villagers, accept tasks in order and return without losing progres
   await submit.tap();
   await button('看看成果').tap();
   await expect(page.getByRole('heading', { name: /你完成了/ })).toBeVisible();
+  await expect(page.getByText('小星仔孵出來了！')).toBeVisible();
   await button('再玩一次').tap();
   await expect(button('兔子村長')).toBeEnabled();
+  await expect(page.getByRole('status')).toContainText('小星仔跟來了');
+  for (const place of ['小橋', '蘑菇圈', '風車']) {
+    await button(place).tap();
+    await expect(page.getByRole('status')).toContainText('小星仔');
+    await expect(page.locator('.village-message')).toHaveAttribute('data-walking', 'false');
+  }
+  await page.reload();
+  await expect(page.getByRole('status')).toContainText('星星蛋');
   await expect(page.locator('canvas')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
@@ -332,7 +349,8 @@ test('village HUD keeps the map aligned after rotation and highlights the curren
     await expect(page.getByTestId('primary-button')).toBeInViewport({ ratio: 1 });
     const map = await stage.boundingBox();
     if (!map) throw new Error('Missing village stage');
-    await page.touchscreen.tap(map.x + map.width * 0.2, map.y + map.height * 0.4);
+    // Let Playwright wait for the rotated layout to settle before resolving the tap origin.
+    await stage.tap({ position: { x: map.width * 0.2, y: map.height * 0.4 } });
     await expect(page.getByRole('button', { name: '接受任務' })).toBeVisible();
     await expect(page.getByTestId('primary-button')).toBeHidden();
     await page.getByRole('button', { name: '小橋' }).tap();

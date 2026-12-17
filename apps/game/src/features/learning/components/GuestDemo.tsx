@@ -88,6 +88,8 @@ export function GuestDemo() {
       </label>
     </div>
   );
+  // Cosmetic preview for this mounted demo only. No account or reward ledger.
+  const [companion, setCompanion] = useState(false);
   const [visiting, setVisiting] = useState(false);
   const [exploring, setExploring] = useState(false);
   const pause = useRef<HTMLDialogElement>(null);
@@ -133,6 +135,7 @@ export function GuestDemo() {
         {Village && (
           <Suspense fallback={<div className="aspect-video w-full" />}>
             <Village
+              companion={companion}
               effectsToggle={toggle}
               audio={audio}
               settings={settings}
@@ -164,6 +167,12 @@ export function GuestDemo() {
   }
 
   const completed = flow.phase === 'complete';
+  function restart() {
+    if (preview && completed) setCompanion(true);
+    setExploring(false);
+    audio?.stop();
+    dispatch({ type: 'restart' });
+  }
   const hints = task.hints.slice(0, flow.hintsShown);
   const canHint = flow.phase === 'interact' && flow.hintsShown < task.hints.length;
   const isLast = flow.taskIndex === TASK_IDS.length - 1;
@@ -201,15 +210,7 @@ export function GuestDemo() {
             : 'flex w-full max-w-5xl flex-wrap items-center justify-between gap-3'
         }
       >
-        <Button
-          aria-label="離開試玩"
-          variant="secondary"
-          onClick={() => {
-            setExploring(false);
-            audio?.stop();
-            dispatch({ type: 'restart' });
-          }}
-        >
+        <Button aria-label="離開試玩" variant="secondary" onClick={restart}>
           {market ? '返回' : '離開試玩'}
         </Button>
         {market && <strong>{milestones[task.type].place}</strong>}
@@ -289,9 +290,12 @@ export function GuestDemo() {
           <span className="village-stars text-5xl text-brand" aria-hidden="true">
             {preview ? (
               <>
-                <span>★</span>
-                <span>★</span>
-                <span>★</span>
+                <span>✦</span>
+                <span className="starling-reveal" data-hatch={!companion}>
+                  <i className="starling-art" data-form="egg" />
+                  <i className="starling-art" data-form="bird" />
+                </span>
+                <span>✦</span>
               </>
             ) : (
               '✦ ★ ✦'
@@ -310,7 +314,18 @@ export function GuestDemo() {
               <Village />
             </Suspense>
           )}
-          <p className="text-child">兔子村的大家都很謝謝你。</p>
+          <p className="text-child">
+            {preview ? (
+              <>
+                <strong className="block text-brand">
+                  {companion ? '小星仔又陪你完成了冒險！' : '小星仔孵出來了！'}
+                </strong>
+                帶牠去小橋看蝴蝶吧！
+              </>
+            ) : (
+              '兔子村的大家都很謝謝你。'
+            )}
+          </p>
           {preview && (
             <ul className="village-stamps" aria-label="完成的任務">
               {DEMO_LEVEL.tasks.map((step) => (
@@ -322,15 +337,7 @@ export function GuestDemo() {
               ))}
             </ul>
           )}
-          <Button
-            onClick={() => {
-              setExploring(false);
-              audio?.stop();
-              dispatch({ type: 'restart' });
-            }}
-          >
-            再玩一次
-          </Button>
+          <Button onClick={restart}>再玩一次</Button>
           <p className="text-parent">試玩不會保存紀錄。</p>
         </section>
       ) : (
@@ -338,16 +345,36 @@ export function GuestDemo() {
           ref={response}
           className={market ? 'market-response' : 'flex w-full max-w-5xl flex-col gap-4 text-left'}
         >
+          {market && feedback?.correct && !companion && (
+            <div className="egg-progress" data-testid="egg-progress" aria-hidden="true">
+              <span className="starling-art" data-form="egg" />
+              <span>
+                {'★'.repeat(flow.taskIndex + 1)}
+                {'☆'.repeat(TASK_IDS.length - flow.taskIndex - 1)}
+              </span>
+            </div>
+          )}
           <p
             role="status"
             data-testid="feedback"
             className={feedback?.correct ? 'text-child font-bold text-success' : 'text-child'}
           >
-            {market && feedback?.correct
-              ? '✓ 答對了！' + milestones[task.type].thanks
-              : feedback
-                ? `${feedback.correct ? '✓ ' : '↻ '}${feedbackMessage(task, feedback.feedbackCode)}`
-                : ''}
+            {market && feedback?.correct ? (
+              <>
+                ✓ 答對了！{milestones[task.type].thanks}
+                {!companion && (
+                  <span className="block text-brand">
+                    {isLast
+                      ? '三顆星亮齊了！快看看誰要孵出來。'
+                      : '星星蛋還差 ' + (TASK_IDS.length - flow.taskIndex - 1) + ' 顆星！'}
+                  </span>
+                )}
+              </>
+            ) : feedback ? (
+              `${feedback.correct ? '✓ ' : '↻ '}${feedbackMessage(task, feedback.feedbackCode)}`
+            ) : (
+              ''
+            )}
           </p>
           {(!market || flow.phase === 'feedback') && (
             <div className="flex flex-wrap gap-3">

@@ -295,3 +295,19 @@
     line-height: 1.2;
   }
 }
+
+.starling-art {
+  display: block;
+  flex: none;
+  width: 54px;
+  aspect-ratio: 1;
+  background: url('../demo/art/v01-starling-v1.webp') left center / 200% 100% no-repeat;
+}
+.starling-art[data-form='bird'] {
+  background-position: right center;
+}
+@media (max-height: 540px) {
+  .village-message .starling-art {
+    width: 38px;
+  }
+}

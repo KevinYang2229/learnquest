@@ -18,6 +18,7 @@ export interface VillageOptions {
   meadow: string;
   walker: string;
   villagers: string;
+  companion: string | null;
 }
 const hosts = [
   { stop: 'rabbit', x: 254, y: 346 },
@@ -35,6 +36,8 @@ export class VillageScene extends Phaser.Scene {
   private path: Point[] = [];
   private target: VillageStop | null = null;
   private player?: Phaser.GameObjects.Sprite;
+  private companion?: Phaser.GameObjects.Image;
+  private cheerStart = -10;
   private shadow?: Phaser.GameObjects.Ellipse;
   private arrow?: Phaser.GameObjects.Graphics;
   private mill?: Phaser.GameObjects.Graphics;
@@ -53,6 +56,11 @@ export class VillageScene extends Phaser.Scene {
   }
   preload() {
     this.load.imageLoadType = 'HTMLImageElement';
+    if (this.options.companion)
+      this.load.spritesheet('starling', this.options.companion, {
+        frameWidth: 256,
+        frameHeight: 256,
+      });
     this.load.image('meadow', this.options.meadow);
     this.load.spritesheet('walker', this.options.walker, { frameWidth: 224, frameHeight: 224 });
     this.load.spritesheet('villagers', this.options.villagers, {
@@ -149,6 +157,12 @@ export class VillageScene extends Phaser.Scene {
       .sprite(start.x, start.y, 'walker', 8)
       .setOrigin(0.5, 0.96)
       .setDisplaySize(148, 148);
+    if (this.options.companion && this.textures.exists('starling')) {
+      this.companion = this.add
+        .image(start.x + 88, start.y - 78, 'starling', 1)
+        .setDisplaySize(88, 88)
+        .setDepth(750);
+    }
     this.arrow = this.add.graphics();
     for (let i = 0; i < 4; i++)
       this.anims.create({
@@ -166,7 +180,11 @@ export class VillageScene extends Phaser.Scene {
     // The HUD can recenter the canvas without resizing it. Refresh its offset
     // before Phaser translates the first touch or mouse event to world space.
     const canvas = this.game.canvas;
-    const refreshBounds = () => this.scale.updateBounds();
+    const refreshBounds = () => {
+      // A tap can arrive after rotation but before the ResizeObserver callback.
+      if (this.scale.getParentBounds()) this.scale.refresh();
+      else this.scale.updateBounds();
+    };
     canvas.addEventListener('touchstart', refreshBounds, { capture: true, passive: true });
     canvas.addEventListener('mousedown', refreshBounds, true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -188,6 +206,7 @@ export class VillageScene extends Phaser.Scene {
 
   private walk(point: Point, target: VillageStop | null) {
     if (!this.player) return;
+    this.cheerStart = -10;
     this.target = target;
     this.path = route(this.player, point);
     this.bus.emit('village:depart', target);
@@ -250,6 +269,7 @@ export class VillageScene extends Phaser.Scene {
                     ? 8
                     : direction * 4,
             );
+          this.cheerStart = t;
           this.bus.emit('village:arrive', this.target);
           if (this.target === 'ring' && !still && t >= this.sparklesUntil) {
             this.sparklesUntil = t + 0.7;
@@ -269,6 +289,23 @@ export class VillageScene extends Phaser.Scene {
           }
         }
       } else player.setPosition(player.x + (dx * step) / length, player.y + (dy * step) / length);
+    }
+    const bird = this.companion;
+    if (bird) {
+      const phase = Math.min(1, (t - this.cheerStart) / 1.2);
+      const arc = still ? 0 : Math.sin(Math.PI * phase);
+      const flutter = this.target === 'bridge' ? arc * 38 : 0;
+      const hop = this.target === 'ring' ? Math.abs(Math.sin(phase * Math.PI * 3)) * arc * 44 : 0;
+      const spin = this.target === 'mill' && !still ? 360 * phase : 0;
+      const follow = still ? 1 : 1 - Math.exp(-seconds * 14);
+      const side = player.x > 860 ? -88 : 88;
+      const y = player.y - 78 - flutter - hop + (still ? 0 : 5 * Math.sin(t * 4));
+      bird
+        .setPosition(
+          Phaser.Math.Linear(bird.x, player.x + side, follow),
+          Phaser.Math.Linear(bird.y, y, follow),
+        )
+        .setAngle(spin + (still ? 0 : Math.sin(t * 5) * (flutter ? 16 : 5)));
     }
     player.setDepth(player.y);
     foreground.forEach((prop, index) => {

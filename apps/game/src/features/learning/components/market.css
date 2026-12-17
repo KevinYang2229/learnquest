@@ -554,3 +554,112 @@
     }
   }
 }
+
+.egg-progress {
+  display: grid;
+  justify-items: center;
+  color: var(--lp-brand);
+  line-height: 1;
+  font-size: 19px;
+}
+.market-response:has(.egg-progress) p {
+  flex: 1 1 220px;
+}
+.starling-reveal {
+  position: relative;
+  width: clamp(88px, 16dvh, 154px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    white 25%,
+    color-mix(in srgb, var(--lp-brand) 15%, white),
+    transparent 72%
+  );
+}
+.starling-reveal .starling-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.starling-reveal [data-form='egg'] {
+  opacity: 0;
+}
+@media (max-height: 540px) and (min-width: 640px) {
+  [data-village-finale] > section {
+    grid-template-columns: minmax(0, 1fr) 76px 250px;
+    grid-template-areas: 'art stars title' 'art stars thanks' 'art stamps stamps' 'art replay replay' 'art note note';
+  }
+  [data-village-finale] .village-stars > span:not(.starling-reveal) {
+    display: none;
+  }
+  [data-village-finale] section > p:first-of-type {
+    line-height: 1.15;
+  }
+  .starling-reveal {
+    width: 76px;
+  }
+  .egg-progress .starling-art {
+    width: 36px;
+  }
+  .market-response:has(.egg-progress) {
+    padding: 4px 8px;
+    margin-top: 6px;
+  }
+  .market-response:has(.egg-progress) p {
+    line-height: 1.15;
+  }
+}
+@media (max-height: 720px) and (max-width: 639px) {
+  .starling-reveal {
+    width: 56px;
+  }
+  [data-village-finale] > section {
+    gap: 5px;
+  }
+  .village-stamps li::before {
+    width: 54px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .starling-reveal[data-hatch='true'] [data-form='egg'] {
+    animation: egg-wiggle 720ms ease-in-out both;
+  }
+  .starling-reveal[data-hatch='true'] [data-form='bird'] {
+    animation: starling-hatch 420ms 640ms ease-out backwards;
+  }
+  .egg-progress .starling-art {
+    animation: village-pop 230ms ease-out;
+  }
+  @keyframes egg-wiggle {
+    0%,
+    80% {
+      opacity: 1;
+      transform: rotate(0);
+    }
+    30%,
+    65% {
+      transform: rotate(-10deg);
+    }
+    50%,
+    75% {
+      transform: rotate(10deg);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+  @keyframes starling-hatch {
+    from {
+      opacity: 0;
+      transform: translateY(12%) scale(0.5);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(-8%) scale(1.08);
+    }
+    to {
+      transform: none;
+    }
+  }
+}

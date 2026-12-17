@@ -5,6 +5,7 @@ import type { VillageEvents, VillageStop } from '@learnopia/contracts';
 import { createEventBus, type EventBus } from '@learnopia/game-core';
 import { Button } from '@learnopia/ui';
 import { useEffect, useRef, useState } from 'react';
+import starling from '../demo/art/v01-starling-v1.webp';
 import village from '../demo/art/v01-village-v1.webp';
 import meadow from '../demo/art/v01-meadow-v1.webp';
 import walker from '../demo/art/v01-walker-v1.webp';
@@ -32,7 +33,15 @@ const messages = {
   gate: '歡迎來到兔子村！',
 };
 
+const companionMessages = {
+  ...messages,
+  bridge: '小星仔和蝴蝶一起飛！去蘑菇圈看看吧。',
+  ring: '小星仔在星光裡跳舞！去風車玩吧。',
+  mill: '小星仔跟著風車轉了一圈！',
+};
+
 interface VillageProps {
+  companion?: boolean;
   audio?: VillageAudio | null;
   settings?: ReactNode;
   effectsToggle?: ReactNode;
@@ -42,6 +51,7 @@ interface VillageProps {
 }
 
 export default function Village({
+  companion = false,
   audio = null,
   effectsToggle,
   settings,
@@ -64,6 +74,7 @@ export default function Village({
     );
   return (
     <WalkableVillage
+      companion={companion}
       effectsToggle={effectsToggle}
       audio={audio}
       settings={settings}
@@ -74,12 +85,14 @@ export default function Village({
 }
 
 function WalkableVillage({
+  companion,
   audio,
   effectsToggle,
   settings,
   taskIndex,
   accept,
 }: {
+  companion: boolean;
   audio: VillageAudio | null;
   settings: ReactNode;
   effectsToggle: ReactNode;
@@ -117,7 +130,14 @@ function WalkableVillage({
     void import('@/game/bridge/village-bridge')
       .then(({ mountVillage }) => {
         if (!bus.disposed)
-          destroy = mountVillage(parent, bus, { start, active, walker, villagers, meadow });
+          destroy = mountVillage(parent, bus, {
+            start,
+            active,
+            walker,
+            villagers,
+            meadow,
+            companion: companion ? starling : null,
+          });
       })
       .catch(() => {
         if (!bus.disposed) setReady(false);
@@ -129,8 +149,13 @@ function WalkableVillage({
       bus.dispose();
       destroy?.();
     };
-  }, [audio, start, active]);
+  }, [audio, start, active, companion]);
 
+  const goal = companion
+    ? '小星仔跟來了！帶牠去小橋看蝴蝶。'
+    : taskIndex === 0
+      ? '幫完三位村民，星星蛋就會孵化！'
+      : '星星蛋還差 ' + (hosts.length - taskIndex) + ' 顆星，去找' + labels[active] + '吧！';
   const hostIndex = hosts.findIndex((key) => key === place);
   const text =
     ready === null
@@ -140,12 +165,12 @@ function WalkableVillage({
         : walking
           ? '正在前往' + (place ? labels[place] : '小徑') + '…'
           : !place
-            ? '點小徑走走，或找' + labels[active] + '接任務。'
+            ? goal
             : hostIndex >= 0 && hostIndex < taskIndex
               ? '謝謝你的幫忙！下一站是' + labels[active] + '。'
               : hostIndex > taskIndex
                 ? '先去幫幫' + labels[active] + '，我在這裡等你！'
-                : messages[place];
+                : (companion ? companionMessages : messages)[place];
   const enabled = music.status === 'on' || music.status === 'loading';
   const musicToggle = (
     <Button
@@ -262,7 +287,15 @@ function WalkableVillage({
           ))}
         </div>
         <div className="village-message" data-walking={walking} data-place={place}>
-          <span className="village-icon" aria-hidden="true" data-stop={place ?? active} />
+          {!place ? (
+            <span
+              className="starling-art"
+              data-form={companion ? 'bird' : 'egg'}
+              aria-hidden="true"
+            />
+          ) : (
+            <span className="village-icon" aria-hidden="true" data-stop={place} />
+          )}
           <p className="text-child" role="status">
             {!walking && hostIndex >= 0 && place && (
               <strong className="mr-2">{labels[place]}</strong>

@@ -80,6 +80,13 @@ describe('GuestDemo', () => {
     await user.click(screen.getByRole('button', { name: '再玩一次' }));
     expect(screen.getByRole('button', { name: '開始冒險' })).toBeInTheDocument();
     expect(screen.queryByTestId('game-stage')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '開始冒險' }));
+    for (const action of ['下一題', '下一題', '看看成果']) {
+      await user.click(await screen.findByRole('button', { name: 'stub-right' }));
+      expect(screen.queryByTestId('egg-progress')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: action }));
+    }
+    expect(screen.getByText('小星仔又陪你完成了冒險！')).toBeInTheDocument();
     expect(setItem).not.toHaveBeenCalled();
     expect(document.cookie).toBe('');
   });
