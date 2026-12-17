@@ -4,6 +4,7 @@ import type { EventBus } from '@learnopia/game-core';
 import { VillageScene, type VillageOptions } from '../scenes/VillageScene';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config/constants';
 import { readPhaserTheme } from '../config/phaser-theme';
+import { recordVillageTeardown, registerVillage } from './diagnostics';
 
 export function mountVillage(
   parent: HTMLElement,
@@ -29,9 +30,28 @@ export function mountVillage(
     game.scale.refresh();
   });
   resize.observe(parent);
+  const unregister = registerVillage({
+    effects: scene.effects,
+    sparkles: () => scene.sparkleStats(),
+  });
+  let destroyed = false;
   return () => {
+    if (destroyed) return;
+    destroyed = true;
     resize.disconnect();
-    bus.dispose();
-    game.destroy(true);
+    try {
+      // Stop the scene first so its SHUTDOWN handler releases listeners and tweens.
+      if (game.isBooted && scene.sys.isActive()) {
+        game.scene.stop(scene.sys.settings.key);
+        recordVillageTeardown({
+          tweens: scene.tweens.getTweens().length,
+          sceneListeners: bus.listenerCount('village:visit') + bus.listenerCount('village:pause'),
+        });
+      }
+    } finally {
+      bus.dispose();
+      game.destroy(true);
+      unregister();
+    }
   };
 }

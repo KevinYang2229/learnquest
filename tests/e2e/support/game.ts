@@ -23,6 +23,12 @@ declare global {
       disposedChannels(): number;
       sceneListenersAtTeardown(): number[];
       hitAreas(): HitArea[];
+      village(): {
+        active: number;
+        effects: 'full' | 'low' | null;
+        sparkles: { live: number; peak: number; bursts: number };
+        teardowns: { tweens: number; sceneListeners: number }[];
+      };
     };
   }
 }

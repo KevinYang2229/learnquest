@@ -281,3 +281,39 @@ GitHub 實跑：Environment `dev` 已建立並填值（值直接由 .env.local �
 驗證：staging 建置不含 dev project ref 或 publishable／secret key；Access 設定後，分支網址、個別部署網址與靜態檔皆 302 導向 Access 登入。
 部署：`c4354696`（commit 06585e9）部署至 `learnquest-staging` 的 `mobile` 分支，分支、部署網址與 /demo 未登入皆導向 Access；舊佔位部署 `5366f0ff` 與舊專案 `learnopia-staging` 已依使用者指示刪除。
 未完成：實機完成三題與小星仔孵化仍待人工驗收。
+
+## ADR-030｜V01 G3 工程驗收：特效預算、村莊清理診斷與私有答案檢查
+狀態：採用。日期：2026-12-18。
+背景：V01 驗收清單 G3 仍有五項工程項目未勾：鍵盤與點選替代、HUD 規格、離場清理、背景音訊、粒子上限與低效能模式，以及 bundle 不含私有答案。BROWSER-AUDIT 記錄了三個缺口：村莊遊戲未納入 E2E 診斷、bundle 檢查不涵蓋私有答案、音訊只測 pagehide。
+決策：
+1. 特效預算放在 `apps/game/src/game/config/effects.ts`：
+   - `MAX_SPARKLES = 6`，一次只允許一組星光，前一組淡出後才可能出現下一組。
+   - 淡出 620 ms（`SPARKLE_FADE_MS`），遠低於每秒 3 次閃爍的光敏上限。
+   - 抵達蘑菇圈只觸發一次，停留不重播。
+2. 低效能模式（`EffectsLevel = 'low'`）由裝置自動判定，不新增設定 UI：
+   - 觸發條件為 Save-Data、`deviceMemory ≤ 2` 或 `hardwareConcurrency ≤ 2`。
+   - 瀏覽器沒提供的提示（例如 Safari 沒有 deviceMemory）不會單獨降級。
+   - 低效能時關閉星光、蝴蝶與水波這類純裝飾，保留角色移動、風車與所有玩法提示。
+   - prefers-reduced-motion 維持原行為：所有動畫停止。
+   - 門檻是初版推估，需以 G4 實機結果校正。
+3. 村莊遊戲納入 E2E 診斷，只在 `VITE_E2E_DIAGNOSTICS=true` 時記錄，正式與 staging 建置不含：
+   - `village()` 回報掛載中的村莊數、特效等級與星光統計（當下、峰值、次數）。
+   - 每次離場記錄殘留的 tween 與場景監聽器數。
+   - 離場時先停止 scene 再銷毀 game，與 game-bridge 的順序一致。
+4. 私有答案檢查擴充 bundle-secrets E2E：
+   - 讀取 `content/fixtures/*scoring.json`，以「任務 id＋規則」與「levelId＋rules」為比對字串。
+   - 去除引號與空白後比對，涵蓋壓縮後物件、JSON 字串與原始檔。
+   - 掃描範圍為 game、e2e、admin 建置，存在時加上 staging 建置，以及兩個 app 的 public 目錄。
+   - 試玩答案表依 ADR-019 本來就公開，且使用自己的任務 id，不在比對範圍。
+驗證：
+- 新增 tests/e2e/v01-g3.spec.ts，共 5 項：
+  - 只用 Tab／Enter／Space 完成三任務與 HUD 暫停。
+  - 兒童文字至少 20 px，HUD 觸控區至少 48 px。
+  - 背景時音效與音樂皆停止，回到前景不自動恢復。
+  - 兩次離開村莊後遊戲數歸零，tween 與監聽器殘留皆為 0。
+  - 星光峰值 6、一次觸發且淡出；低效能裝置為 0。
+- bundle 檢查先以植入的答案檔驗證會失敗，再移除。
+- effects 單元測試 7 項。
+未完成：
+- 低效能門檻、GPU 與記憶體使用需在 G4 實機量測。
+- 正式素材取代佔位與 ASSET-MANIFEST 授權核准屬美術與人工審核，不在本 ADR 範圍。

@@ -51,3 +51,29 @@ pnpm exec playwright test v01-audit --workers=1
 | `pnpm exec playwright test village guest-demo templates game-bridge ui-smoke bundle-secrets --workers=2 --timeout=75000` | 51 項通過，含橫直版、拖曳替代、鍵盤、減少動態效果、靜音與離場 |
 
 本輪建置範圍為遊戲 app。瀏覽器測試使用現有的後台與行銷站建置。私密金鑰檢查不涵蓋所有私有教材答案，音訊測試的 pagehide 事件也未涵蓋實機背景恢復。
+
+## G3 工程項目（ADR-030）
+
+2026-12-18 補齊上列缺口，對應驗收清單 G3 六個工程項目。決策見 ADR-030。
+
+| 清單項目 | 證據 |
+| --- | --- |
+| 拖曳有點選替代；HUD 與任務可用鍵盤 | V01 三任務都以按鈕操作：比較用點選，分配用「放一個到第 n 籃」，排序用「右移」。`v01-g3` 只用 Tab／Enter／Space 走完村莊、三任務、成果與暫停，Escape 後焦點回到暫停鈕 |
+| HUD 規格、觸控區與正文 | HUD 有任務（village-quest）、進度、暫停、音效與音樂分開的音量、返回（回到村莊／離開試玩）。`v01-g3` 量測任務、題目、提示、回饋文字至少 20 px，HUD 按鈕最短邊至少 48 px；三任務按鈕另見 `village` 測試 |
+| 離場停止 tween、timer、listener、audio | 村莊已納入 E2E 診斷。`v01-g3` 在星光淡出前離場兩次：掛載數歸零，每次殘留 tween 與場景監聽器皆為 0，只會有一張畫布。村莊場景不使用 Phaser 計時事件或 setTimeout（程式檢查）。音樂在開始任務時關閉，見 `village` 測試 |
+| 音訊需使用者操作才啟動、背景暫停、不自動恢復 | 開啟前沒有 AudioContext。`v01-g3` 模擬 `document.hidden` 並送出 visibilitychange：音效與音樂兩個 context 都停止，回到前景仍維持 0 個執行中，按鈕顯示「開啟」。pagehide 見 `village` 測試 |
+| 粒子上限、低效能模式、無快速閃爍 | 星光上限 6、淡出 620 ms，抵達只觸發一次。`v01-g3` 量得峰值 6、觸發 1 次、1.5 秒後歸零。模擬 `deviceMemory = 1` 時為低效能模式，星光為 0 |
+| 公開素材與 bundle 不含私有答案 | `bundle-secrets` 新增私有答案比對，範圍為 dist、dist-e2e、admin dist，存在時加 dist-staging，以及兩個 public 目錄。植入答案檔時測試會失敗 |
+
+### 本次執行紀錄
+
+| 指令 | 結果 |
+| --- | --- |
+| `pnpm lint` | 通過 |
+| `pnpm typecheck` | 通過 |
+| `pnpm test` | 475 項通過（遊戲 95 項，含 effects 7 項） |
+| `pnpm build` | 通過 |
+| `pnpm exec playwright test v01-g3`（連續兩次） | 5 項通過 |
+| `pnpm test:e2e` | 72 項全部通過，含真後端測試 |
+
+仍未涵蓋：GPU 與記憶體用量、實機背景切換與恢復、低效能門檻是否合適。這些在 G4 實機驗收量測。

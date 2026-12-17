@@ -1,3 +1,13 @@
+# V01 G3 工程驗收｜2026-12-18
+補齊 V01 驗收清單 G3 的六個工程項目。
+- 村莊星光上限 6、淡出 620 ms，抵達只觸發一次。
+- 新增自動低效能模式：Save-Data、記憶體或 CPU 核心數 ≤ 2 時關閉純裝飾特效。
+- 村莊納入 E2E 診斷：掛載數、tween 與監聽器殘留。
+- bundle 檢查新增私有答案比對，涵蓋 staging 建置與 public 目錄。
+- 新增 v01-g3 E2E：只用鍵盤完成、20 px 文字、背景停止音訊、離場清理、粒子上限。
+
+正式素材與授權核准仍待美術與人工審核。決策見 ADR-030。
+
 # V01 staging 試玩部署｜2026-12-18
 新增 game 的 staging 建置模式（訪客試玩與 V01 素材，不連任何 Supabase 專案）與 scripts/deploy-staging.mjs：只部署到 Cloudflare Pages 預覽分支，部署前後檢查 Cloudflare Access 保護，未受保護即拒絕或刪除部署。試玩改用 learnquest-staging。決策見 ADR-029。
 

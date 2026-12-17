@@ -10,6 +10,12 @@ import {
   stops,
   type Point,
 } from './village-paths';
+import {
+  detectEffectsLevel,
+  MAX_SPARKLES,
+  SPARKLE_FADE_MS,
+  type EffectsLevel,
+} from '../config/effects';
 import type { PhaserTheme } from '../config/phaser-theme';
 
 export interface VillageOptions {
@@ -19,6 +25,8 @@ export interface VillageOptions {
   walker: string;
   villagers: string;
   companion: string | null;
+  /** Decorative effects budget; detected from the device when omitted (ADR-030). */
+  effects?: EffectsLevel;
 }
 const hosts = [
   { stop: 'rabbit', x: 254, y: 346 },
@@ -47,12 +55,22 @@ export class VillageScene extends Phaser.Scene {
   private clock = 0;
   private readonly ripples: Phaser.GameObjects.Ellipse[] = [];
   private sparklesUntil = 0;
+  private sparkles = 0;
+  private sparklePeak = 0;
+  private sparkleBursts = 0;
+  readonly effects: EffectsLevel;
   constructor(
     private readonly bus: EventBus<VillageEvents>,
     private readonly options: VillageOptions,
     private readonly theme: PhaserTheme,
   ) {
     super('Village');
+    this.effects = options.effects ?? detectEffectsLevel();
+  }
+
+  /** Sparkle particles alive now, the most ever alive at once, and bursts shown (E2E diagnostics). */
+  sparkleStats(): { live: number; peak: number; bursts: number } {
+    return { live: this.sparkles, peak: this.sparklePeak, bursts: this.sparkleBursts };
   }
   preload() {
     this.load.imageLoadType = 'HTMLImageElement';
@@ -224,20 +242,24 @@ export class VillageScene extends Phaser.Scene {
     this.clock += seconds;
     const t = this.clock;
     if (this.mill) this.mill.angle += seconds * (this.target === 'mill' ? 65 : 14);
-    this.ripples.forEach((r, i) => {
-      const phase = t * 1.9 + i * 2;
-      r.setScale(1 + 0.38 * Math.cos(phase), 1).setAlpha(0.36 + 0.25 * Math.sin(phase));
-    });
-    this.butterflies.forEach((wing, i) => {
-      const phase = i * 2.1 + t * 1.6;
-      wing
-        .setPosition(
-          245 + 60 * Math.sin(phase),
-          426 + 23 * Math.cos(phase * 2) - (this.target === 'bridge' ? 37 : 0),
-        )
-        .setScale(0.72 + 0.28 * Math.sin(phase * 6), 0.82)
-        .setAngle(16 * Math.sin(phase));
-    });
+    // Low effects: water and butterflies stay where they were drawn (no per-frame work).
+    const decor = this.effects === 'full' && seconds > 0;
+    if (decor)
+      this.ripples.forEach((r, i) => {
+        const phase = t * 1.9 + i * 2;
+        r.setScale(1 + 0.38 * Math.cos(phase), 1).setAlpha(0.36 + 0.25 * Math.sin(phase));
+      });
+    if (decor)
+      this.butterflies.forEach((wing, i) => {
+        const phase = i * 2.1 + t * 1.6;
+        wing
+          .setPosition(
+            245 + 60 * Math.sin(phase),
+            426 + 23 * Math.cos(phase * 2) - (this.target === 'bridge' ? 37 : 0),
+          )
+          .setScale(0.72 + 0.28 * Math.sin(phase * 6), 0.82)
+          .setAngle(16 * Math.sin(phase));
+      });
     this.friends.forEach((sprite, i) => {
       const greeting = hosts[i]?.stop === this.target;
       const wave = greeting || (!still && hosts[i]?.stop === this.options.active && t % 3 < 1);
@@ -271,19 +293,32 @@ export class VillageScene extends Phaser.Scene {
             );
           this.cheerStart = t;
           this.bus.emit('village:arrive', this.target);
-          if (this.target === 'ring' && !still && t >= this.sparklesUntil) {
+          if (
+            this.target === 'ring' &&
+            !still &&
+            this.effects === 'full' &&
+            this.sparkles === 0 &&
+            t >= this.sparklesUntil
+          ) {
             this.sparklesUntil = t + 0.7;
-            for (let i = 0; i < 6; i++) {
-              const a = (i * Math.PI) / 3;
+            this.sparkleBursts += 1;
+            // One burst at a time: a slow fade, never a strobe (≤ 3 flashes per second).
+            for (let i = 0; i < MAX_SPARKLES; i++) {
+              const a = (i * 2 * Math.PI) / MAX_SPARKLES;
               const sparkle = this.add
                 .star(638 + 78 * Math.cos(a), 365 + 42 * Math.sin(a), 4, 4, 13, 0xffef85)
                 .setDepth(800);
+              this.sparkles += 1;
+              this.sparklePeak = Math.max(this.sparklePeak, this.sparkles);
               this.tweens.add({
                 targets: sparkle,
                 y: sparkle.y - 38,
                 alpha: 0,
-                duration: 620,
-                onComplete: () => sparkle.destroy(),
+                duration: SPARKLE_FADE_MS,
+                onComplete: () => {
+                  this.sparkles -= 1;
+                  sparkle.destroy();
+                },
               });
             }
           }
