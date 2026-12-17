@@ -123,7 +123,7 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 7. 範圍：兒童檔案先由家長端透過 RLS 直接讀寫；OpenAPI 的 `POST /children` 與兒童短效 token（`/child-sessions`）待 T07 建立 Edge API 時實作。撤回同意、匯出與刪除家庭資料屬 T14。
 8. 型別與 migration：`supabase/types/database.ts` 由 `generate_typescript_types` 產生，是 game 與 tests/rls 的唯一型別來源。migration 透過 Supabase MCP 套用，本機檔名版本與遠端一致（20261217080725）；之後改用鎖定版本的 Supabase CLI。
 驗證：`pnpm test:rls` 對 dev project 執行 21 項，含跨家庭讀寫刪拒絕、未同意不可建兒童、偽造同意或成員拒絕、private schema 不對外、暱稱 DB 約束。家長 E2E 涵蓋同意、建兒童、重新整理、另一家庭看不到。測試帳號用 admin API 建立（不寄信），結束後刪除，已以 SQL 確認無殘留。
-未完成：CI 尚未執行 RLS 與家長 E2E（需要 secrets，或改用本機 Supabase）；真實信件登入只做了人工流程設計，未自動化測試；同意書文字須法律審查。
+未完成：CI 尚未執行 RLS 與家長 E2E（需要 secrets，或改用本機 Supabase；已由 ADR-027 解決）；真實信件登入只做了人工流程設計，未自動化測試；同意書文字須法律審查。
 
 ## ADR-022｜T07 Edge API：session、attempt、hint
 狀態：採用（T07 實作，待人工審核）。日期：2026-12-17。
@@ -214,4 +214,5 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 4. 共用 dev 資料庫：`concurrency: dev-supabase` 讓同一時間只有一個 backend job，且不中途取消，避免清理被跳過。測試資料一律用隨機 id，結束時清除。
 5. Fork 來的 PR 拿不到 secrets，backend job 不執行；只有同 repo 的 push 與 PR 才跑。
 驗證：在乾淨 worktree（無 .env.local，VITE_* 只來自環境變數）模擬 backend job：test:rls 21/21、test:api 30/30、E2E 50/50，無 skip；缺少 secret key 時 E2E 以 REQUIRE_SUPABASE 錯誤失敗。
-未完成：GitHub Environment `dev` 需由使用者建立並填值；尚未在 GitHub 上實際跑過。Edge Function 與 migration 仍由人工部署，不在 CI 自動化範圍。
+GitHub 實跑：Environment `dev` 已建立並填值（值直接由 .env.local 寫入，未經對話）。run 50067697822（f5f0fab）verify 與 backend 通過，E2E 49 通過、1 flaky（play.spec「歡迎回來！」5 秒內未出現，重試通過）；afcdf9b 將 play.spec 斷言改用 BACKEND_EXPECT_TIMEOUT（15 秒）後，run 50070335236 為 RLS 21/21、API 30/30、E2E 50/50，無 flaky、無 skip。ADR-021～024 所列「test:api／真後端 E2E 尚未接入 CI」由此解決。
+未完成：Edge Function 與 migration 仍由人工部署，不在 CI 自動化範圍；flaky 只觀察一次，若再發生需查明後端哪一步慢。
