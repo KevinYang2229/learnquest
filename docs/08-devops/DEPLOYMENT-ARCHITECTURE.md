@@ -3,10 +3,8 @@ GitHub + Actions；Next.js 官網 Vercel（商用合規方案）；Vite game/adm
 
 ## V01 手機試玩環境
 
-Cloudflare Pages 專案 `learnopia-staging` 的 `mobile` 預覽分支提供[手機試玩入口](https://mobile.learnopia-staging.pages.dev/)。專案主網域未部署遊戲，預覽分支的 Access 設定不涵蓋主網域。
+Cloudflare Pages 專案 `learnquest-staging` 的 `mobile` 預覽分支提供[手機試玩入口](https://mobile.learnquest-staging.pages.dev/)（ADR-029）。專案主網域未部署遊戲。Cloudflare Access 涵蓋 `mobile.learnquest-staging.pages.dev` 與 `*.learnquest-staging.pages.dev`（個別部署網址）。
 
-首次部署 `c70faad2` 使用以 `7350611` 為基礎的暫存訪客版，只載入 GuestDemo 和 V01 素材，未連接正式資料庫。暫存建置包含本機 HTTP 測試用的 randomUUID 相容處理。建置腳本未納入版本控制，一般遊戲建置不會重現此試玩版。
+試玩版以 `pnpm --filter @learnopia/game build:staging` 建置：只有訪客試玩與 V01 素材，不連任何 Supabase 專案。部署一律使用 `node scripts/deploy-staging.mjs`：部署前確認分支與萬用網域受 Access 保護且 apps/game、packages 無未提交變更，部署後再檢查分支與新部署網址，未受保護即刪除該部署。2026-12-18 首次部署 `c4354696`（commit 06585e9）已通過未登入導向 Access 的檢查。登入後仍需用實機完成三題並確認小星仔孵化。
 
-更新時先確認預覽分支與個別部署網址均受 Cloudflare Access 保護。部署後以未登入狀態檢查兩個網址的首頁、JavaScript 和圖片，應導向 Access 登入頁。首次部署已通過這些檢查。登入後仍需用實機完成三題並確認小星仔孵化。
-
-註（ADR-029）：V01 試玩改用 Cloudflare Pages `learnquest-staging` 的 `mobile` 預覽分支（[手機試玩入口](https://mobile.learnquest-staging.pages.dev/)），Access 涵蓋該分支與 `*.learnquest-staging.pages.dev`。建置與部署已納入版本控制：`pnpm --filter @learnopia/game build:staging` 與 `node scripts/deploy-staging.mjs`，腳本在部署前後檢查 Access 保護，未受保護即拒絕或刪除部署。
+舊專案 `learnopia-staging`（未納入版本控制的暫存建置，部署 `c70faad2`）已由使用者指示於 2026-12-18 刪除。

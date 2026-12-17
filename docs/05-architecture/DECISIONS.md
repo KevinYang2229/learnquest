@@ -279,4 +279,5 @@ GitHub 實跑：Environment `dev` 已建立並填值（值直接由 .env.local �
 3. `node scripts/deploy-staging.mjs` 部署前以未登入請求確認分支網址與萬用網域都導向 Access，否則拒絕；apps/game 或 packages 有未提交變更也拒絕，讓每次部署對應一個 commit。部署後再檢查分支與新部署網址，任一未受保護即刪除該部署。wrangler 以 `pnpm dlx wrangler@4.175.0` 固定版本執行，不加入依賴。
 4. 範圍：這是授權審查前的內部試玩，不是 production；正式部署仍依 CI-CD-PIPELINE 另立任務並經人工核准。
 驗證：staging 建置不含 dev project ref 或 publishable／secret key；Access 設定後，分支網址、個別部署網址與靜態檔皆 302 導向 Access 登入。
-未完成：`learnopia-staging` 舊專案的去留由使用者決定；實機完成三題與小星仔孵化仍待人工驗收。
+部署：`c4354696`（commit 06585e9）部署至 `learnquest-staging` 的 `mobile` 分支，分支、部署網址與 /demo 未登入皆導向 Access；舊佔位部署 `5366f0ff` 與舊專案 `learnopia-staging` 已依使用者指示刪除。
+未完成：實機完成三題與小星仔孵化仍待人工驗收。
