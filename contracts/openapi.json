@@ -20,6 +20,76 @@
         "type": "http",
         "scheme": "bearer"
       }
+    },
+    "schemas": {
+      "TaskResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "counts"
+            ],
+            "properties": {
+              "kind": {
+                "const": "distribute"
+              },
+              "counts": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "selectedIndex"
+            ],
+            "properties": {
+              "kind": {
+                "const": "compare"
+              },
+              "selectedIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 19
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "sequence"
+            ],
+            "properties": {
+              "kind": {
+                "const": "order"
+              },
+              "sequence": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 20,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 19
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "paths": {
@@ -232,7 +302,7 @@
                     "type": "string"
                   },
                   "response": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/TaskResponse"
                   }
                 }
               }

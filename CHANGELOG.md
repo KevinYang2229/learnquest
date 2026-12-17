@@ -1,3 +1,6 @@
+# T04｜2026-12-17
+contracts 新增作答 Zod schema 並細化 openapi TaskResponse；learning 新增純函式 grade（正誤與 LDD 錯因標籤）與逐步提示 nextHint／countHints（重送去重）；fixture 整合測試確認標準答案判為正確。決策見 ADR-018。
+
 # T00–T03 實作｜2026-12-17
 - T00：pnpm workspace（三 app、四 package）、Tailwind v4、packages/ui tokens 與 Button、ESLint 邊界與 dependency-cruiser、Vitest、Playwright、CI workflow（ADR-014）。
 - T01：教材 Zod schema、私有判分 schema、語意與答案可達性驗證、Zod⇔JSON Schema 一致性測試、測試專用 fixture loader（ADR-015）。

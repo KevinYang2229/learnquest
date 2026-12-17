@@ -7,3 +7,4 @@ export type ContentSchemaVersion = typeof CONTENT_SCHEMA_VERSION;
 
 export * from './content';
 export * from './events';
+export * from './api';

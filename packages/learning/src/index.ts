@@ -1,7 +1,6 @@
 /**
  * Public entry of @learnopia/learning — pure learning-domain functions only
- * (no DOM, Phaser, HTTP, DB or Auth). Scoring/mastery land in T04.
+ * (no DOM, Phaser, HTTP, DB or Auth). Official grading runs on the server (Edge) only.
  */
-import { CONTENT_SCHEMA_VERSION, type ContentSchemaVersion } from '@learnopia/contracts';
-
-export const SUPPORTED_SCHEMA_VERSION: ContentSchemaVersion = CONTENT_SCHEMA_VERSION;
+export * from './scoring';
+export * from './hints';

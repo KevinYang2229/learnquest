@@ -76,3 +76,13 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 6. 視覺：T03 畫面為佔位圖形（圓點、方框、星星），正式素材、動畫、音效依 09-visual 於 V01 替換；互動邏輯與事件不需改動。
 驗證：單元 133、E2E 32（Chromium 拖曳、點選、觸控點選、純鍵盤、375/768px、反覆進出無殘留 listener）；實機未測。
 待決：order 初始排列若已是正確答案目前不擋；提示事件待 T04/T07。
+
+## ADR-018｜T04 純判分與提示
+狀態：採用（T04 實作，待人工審核）。日期：2026-12-17。
+決策：
+1. 作答格式：contracts 新增 Zod `taskResponseSchema`，openapi 作答 API 的 `response` 由籠統 object 細化為 `components.schemas.TaskResponse`（oneOf distribute/compare/order）；以 Ajv 對同組樣本比對 Zod 與 openapi，並以編譯期檢查確保 Zod 型別等同事件契約的 `TaskResponse`。
+2. `grade(task, response, privateRule)`（@learnopia/learning，純函式，僅伺服器使用）：先以 Zod 驗證，再檢查 kind 與題型一致、長度／索引／排列符合題目。格式或範圍不合法 → `invalid_response`（不算一次作答，API 應回 400）；私有規則與題目不符 → `rule_mismatch`（教材錯誤，不歸咎孩子）。前端送來的 correct 等額外欄位一律拒絕。
+3. 錯因標籤（LDD 觀察假設，非診斷）：distribute 總數不等於 objects → `quantity`，總數正確但分配錯 → `relation`；compare／order 答錯 → `relation`；`operation` 保留給未來算式題；`unknown` 目前不產生。
+4. 提示：`nextHint(task, priorEvents, request)` 依序給出 task.hints（作者依「具體物件→關係→算式」撰寫）；同一 clientEventId 重送回傳原本那則且不前進；用完回 `no_more_hints`。`countHints` 以伺服器記錄的事件去重計數，不信任前端 hintCount。提示不扣獎勵。
+5. 範圍：熟練度 `summarize` 與推薦 `recommend`（LEARNING-ENGINE）不在 T04，於 T08/T09 依需求實作；新增 learning/src/hints 目錄（LEARNING-ENGINE 已將提示列為學習引擎職責）。
+驗證：判分與提示單元測試、fixture 整合測試（每個 fixture 的標準答案皆判為正確）、刻意改 Zod 時型別檢查失敗；瀏覽器 bundle 不含 learning。

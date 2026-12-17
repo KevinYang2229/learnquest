@@ -12,5 +12,8 @@
   },
   "dependencies": {
     "@learnopia/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
   }
 }

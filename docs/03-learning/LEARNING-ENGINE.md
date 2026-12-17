@@ -3,3 +3,5 @@
 版本 0.2｜2026-12-17｜待實作與審核
 
 純函式 grade(task, response, privateRule) → correct/errorCode；summarize(attempts) → mastery/sampleCount；recommend(skills, prerequisites) → skillCode。最近5筆未提示首次作答、至少4筆正確且至少兩種情境才為初步掌握；不足5筆 insufficient，其他 practicing。只採伺服器確認的首次作答；提示由伺服器事件記錄，不信任前端 hintCount。推薦優先先備技能，無資料使用年級起始關。測試：4/5、3/5、單情境、提示排除、重送排除。
+
+實作（T04，ADR-018）：@learnopia/learning 的 grade、nextHint、countHints；錯因 distribute 總數錯為 quantity、分配錯為 relation，compare/order 錯為 relation。summarize/recommend 待 T08/T09。
