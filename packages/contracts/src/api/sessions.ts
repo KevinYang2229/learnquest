@@ -15,6 +15,7 @@ export const API_ERROR_CODES = [
   'level_incomplete',
   'invalid_transition',
   'already_exists',
+  'reauth_required',
   'content_error',
   'internal',
 ] as const;
@@ -55,6 +56,8 @@ export const levelSummarySchema = z.strictObject({
   completed: z.boolean(),
   /** Stars this child earned on this level. */
   stars: starsSchema,
+  /** Premium level and the family has no active subscription (T12); free levels never lock. */
+  locked: z.boolean(),
 });
 export type LevelSummary = z.infer<typeof levelSummarySchema>;
 export const levelListResponseSchema = z.strictObject({

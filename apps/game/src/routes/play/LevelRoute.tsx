@@ -51,7 +51,7 @@ export function LevelRoute() {
   }
   if (view.status !== 'ready') {
     const message = {
-      locked: '這一關還沒開放。',
+      locked: '這一關需要家長開通，先玩其他關卡吧。',
       missing: '找不到這一關。',
       error: '關卡暫時打不開，請稍後再試。',
     }[view.status];

@@ -12,9 +12,10 @@ export async function listLevels(
   if (!child || child.familyId !== claims.familyId) {
     throw new HttpError('forbidden', 'Child profile is no longer available');
   }
-  const [levels, rewards] = await Promise.all([
+  const [levels, rewards, premium] = await Promise.all([
     store.listPublishedLevels(child.grade),
     store.rewardsByLevel(child.childId),
+    store.hasPremium(child.familyId),
   ]);
   const stars = new Map(rewards.map((r) => [r.levelUuid, r.stars]));
   return {
@@ -23,6 +24,7 @@ export async function listLevels(
       // Completion is recorded by the first-completion reward (one per child and level).
       completed: stars.has(levelUuid),
       stars: stars.get(levelUuid) ?? 0,
+      locked: summary.accessTier === 'premium' && !premium,
     })),
     // Stars of every level, including ones no longer published.
     totalStars: rewards.reduce((sum, r) => sum + r.stars, 0),

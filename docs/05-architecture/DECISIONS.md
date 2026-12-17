@@ -190,3 +190,16 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 ### ADR-020 補記｜V01 音效預覽
 
 由 GuestDemo 管理單一 Web Audio 音效通道，依村莊出發、抵達事件及已接受的答題回饋播放。Phaser 保持 noAudio。只在使用者開啟後建立 AudioContext，合成波形按需快取。暫停或換場景停止音源，靜音、背景化、離頁及卸載時釋放音訊資源。沿用文字回饋，音效不影響判分或任務狀態。設定不寫入瀏覽器儲存空間。僅供開發與 E2E 預覽。
+
+## ADR-026｜T12 金流 sandbox 與權益
+狀態：採用（T12 實作，待人工審核）。日期：2026-12-17。
+背景：T12 驗收為「驗簽、取消、重送」。CROSS-PLATFORM-BILLING 規定 P0 只做 Web sandbox，且供應商待選；伺服器驗證交易與 webhook、去重，處理退款、取消、到期，統一家庭權益，不信任前端；家長重新驗證後才可購買。PRD F07：家長確認價格、可取消，取消後保留免費關卡與紀錄。AGENTS：不得啟用真實收費。
+決策（使用者選擇：供應商中立；近期登入才可購買）：
+1. 供應商中立：以 PaymentGateway 介面隔離供應商，P0 只實作內建模擬供應商（BILLING_PROVIDER=sandbox）。它代替供應商的付款頁與 webhook，用 PAYMENT_WEBHOOK_SECRET 簽章（`Learnopia-Sandbox-Signature: t=<unix>,v1=<HMAC-SHA256("t.body")>`，時間誤差容許 300 秒），再走與 `POST /billing/webhook` 相同的驗簽、去重、套用流程。沒有卡號，也不連外部帳號，不會扣款。選定真實供應商後只需新增 adapter，正式環境不得設定 sandbox。
+2. 資料：新增 migration（billing_checkouts、subscriptions、payment_events），皆開啟 RLS 並對 anon／authenticated revoke all，只有 Edge API（service role）能存取。`billing_apply_event` 在同一交易內處理：先寫入 payment_events，以 (provider, event_id) 主鍵去重；再依 last_event_at 判斷亂序，較舊的事件標為 stale；收到不認識的訂閱時不記錄，回 409，讓供應商之後重送。每個家庭同時最多一筆 active 訂閱。權益不另存欄位，依「status=active 且 current_period_end > 現在」計算。
+3. 狀態：checkout.completed 建立訂閱；subscription.canceled 只設 cancel_at_period_end，到期前仍可玩付費關卡；expired、refunded 立即失去權益；renewed 延長期間。取消後免費關卡與學習紀錄全部保留。
+4. 重新驗證：購買與取消要求這次登入在 10 分鐘內（RECENT_AUTH_MAX_AGE_SECONDS）。依據是 Supabase access token 的 `amr` 登入時間，先經 auth.getUser 驗證；token 刷新不會延長這個時間。超過時回 403 `reauth_required`，前端寄登入連結回 /parent/billing。同一機制之後可給隱私匯出、刪除（T14）使用。
+5. API：`GET /billing/subscription`、`POST /billing/checkout`（planId → checkoutUrl）、`POST /billing/cancel`、`POST /billing/webhook`（無 bearer，驗簽）、`POST /billing/sandbox/checkouts/{id}/complete`（僅 sandbox）。他家或不存在的 checkout 一律回 403。未設定金流 secret 時只有 /billing/* 回錯誤，其餘 API 不受影響。webhook 仍放在 `api` function 內（BACKEND-ARCHITECTURE 允許獨立 URL，之後若需要再拆出）。
+6. 兒童端：`GET /levels` 新增 `locked`，由伺服器依家庭權益判斷；`POST /sessions` 在未訂閱時對付費關卡回 entitlement_required。兒童模式不顯示價格，也不提供購買入口，只顯示「需要家長開通」。
+7. 方案：P0 只有月費 NT$299，這是 PRODUCT-PROPOSAL 的試算價，不是定價；正式價格、條款與供應商待商業決定。
+範圍外：真實供應商、發票、退款操作介面、App 內購（P2）、交易資料的保留與隔離（T14）。

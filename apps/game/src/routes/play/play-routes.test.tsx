@@ -26,9 +26,43 @@ const CHILD: ChildSession = {
 
 const MAP: LevelListResponse = {
   levels: [
-    { levelId: 'lv-a', grade: 3, accessTier: 'free', version: 1, completed: true, stars: 10 },
-    { levelId: 'lv-b', grade: 3, accessTier: 'free', version: 2, completed: false, stars: 0 },
-    { levelId: 'lv-c', grade: 3, accessTier: 'premium', version: 1, completed: false, stars: 0 },
+    {
+      levelId: 'lv-a',
+      grade: 3,
+      accessTier: 'free',
+      version: 1,
+      completed: true,
+      stars: 10,
+      locked: false,
+    },
+    {
+      levelId: 'lv-b',
+      grade: 3,
+      accessTier: 'free',
+      version: 2,
+      completed: false,
+      stars: 0,
+      locked: false,
+    },
+    {
+      levelId: 'lv-c',
+      grade: 3,
+      accessTier: 'premium',
+      version: 1,
+      completed: false,
+      stars: 0,
+      locked: true,
+    },
+    // A premium level the family's subscription opened (T12).
+    {
+      levelId: 'lv-d',
+      grade: 3,
+      accessTier: 'premium',
+      version: 1,
+      completed: false,
+      stars: 0,
+      locked: false,
+    },
   ],
   totalStars: 10,
 };
@@ -128,6 +162,8 @@ describe('map', () => {
     );
     expect(screen.getByTestId('map-level-lv-b')).toHaveAccessibleName('第 2 關，還沒完成');
     expect(screen.getByTestId('map-level-lv-c')).toBeDisabled();
+    expect(screen.getByTestId('map-level-lv-c')).toHaveAccessibleName('第 3 關，需要家長開通');
+    expect(screen.getByTestId('map-level-lv-d')).toBeEnabled();
     expect(factory).toHaveBeenCalledWith(CHILD);
   });
 
@@ -162,7 +198,7 @@ describe('map', () => {
       }),
       '/play/level/lv-c',
     );
-    expect(await screen.findByRole('alert')).toHaveTextContent('這一關還沒開放');
+    expect(await screen.findByRole('alert')).toHaveTextContent('這一關需要家長開通');
   });
 });
 

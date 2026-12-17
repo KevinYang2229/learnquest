@@ -219,6 +219,7 @@ describe('child sessions', () => {
       version: 1,
       completed: false,
       stars: 0,
+      locked: false,
     });
     expect(body.totalStars).toBe(0);
   });

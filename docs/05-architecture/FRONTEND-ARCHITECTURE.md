@@ -51,3 +51,5 @@ Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件
 註（T09，ADR-024）：新增 /parent/report/:childId（lazy），資料由 ParentServices.loadReport 取得；呈現元件為 features/parent/components/ChildReport.tsx，狀態色以靜態 class map 對應並一律附文字。
 
 註（T10，ADR-025）：apps/admin 採 React Router，路由為 /admin/login、/admin/levels、/admin/levels/:levelId（lazy）；功能在 features/auth、features/levels，HTTP 在 services/api/client.ts。角色只由 GET /admin/me 取得，前端依角色隱藏按鈕，但權限仍由伺服器判定。
+
+註（T12，ADR-026）：game 新增 /parent/billing（訂閱方案、取消兩步驟確認、重新驗證提示）與 /parent/billing/sandbox/:checkoutId（模擬付款頁），功能放在 features/billing。前端只讀取權益，不寫入。

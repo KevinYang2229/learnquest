@@ -71,7 +71,8 @@ const cases: Case[] = [
       { levels: [], totalStars: 0 },
       {
         levels: [
-          { levelId: 'equal-groups-01', grade: 3, accessTier: 'free', version: 1, completed: true, stars: 10 },
+          { levelId: 'equal-groups-01', grade: 3, accessTier: 'free', version: 1, completed: true, stars: 10, locked: false },
+          { levelId: 'equal-groups-02', grade: 3, accessTier: 'premium', version: 1, completed: false, stars: 0, locked: true },
         ],
         totalStars: 10,
       },
@@ -79,6 +80,11 @@ const cases: Case[] = [
     invalid: [
       { levels: [] },
       { levels: [{ levelId: 'equal-groups-01', grade: 3, accessTier: 'free', version: 1 }], totalStars: 0 },
+      // `locked` is required (T12): the map must not guess the entitlement.
+      {
+        levels: [{ levelId: 'equal-groups-01', grade: 3, accessTier: 'free', version: 1, completed: false, stars: 0 }],
+        totalStars: 0,
+      },
       {
         levels: [{ levelId: 'Bad Slug', grade: 3, accessTier: 'free', version: 1, completed: false, stars: 0 }],
         totalStars: 0,

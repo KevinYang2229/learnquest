@@ -13,6 +13,14 @@ import {
   saveDraft,
   transitionVersion,
 } from './modules/admin/service';
+import {
+  billingStatus,
+  cancelSubscription,
+  completeSandboxCheckout,
+  createCheckout,
+  receiveWebhook,
+  type BillingDeps,
+} from './modules/billing/service';
 import { listLevels } from './modules/content/service';
 import { createChild, issueChildSession } from './modules/families/service';
 import { requestHint, submitAttempt } from './modules/learning/service';
@@ -24,6 +32,8 @@ export interface ApiDeps {
   store: PlayStore;
   /** Content administration (T10). */
   admin: AdminStore;
+  /** Billing (T12); absent when PAYMENT_WEBHOOK_SECRET / BILLING_PROVIDER are not configured. */
+  billing?: BillingDeps;
   tokens: ChildTokens;
   /** CORS allowlist (ALLOWED_ORIGINS). */
   allowedOrigins: readonly string[];
@@ -39,7 +49,9 @@ type Route =
   | { name: 'report'; childId: string }
   | { name: 'admin-me' | 'admin-levels' | 'admin-create-level' }
   | { name: 'admin-level' | 'admin-drafts' | 'admin-publish'; levelId: string }
-  | { name: 'admin-submit' | 'admin-reject' | 'admin-archive'; versionId: string };
+  | { name: 'admin-submit' | 'admin-reject' | 'admin-archive'; versionId: string }
+  | { name: 'billing-status' | 'billing-checkout' | 'billing-cancel' | 'billing-webhook' }
+  | { name: 'billing-sandbox-complete'; checkoutId: string };
 
 const idSchema = z.uuid();
 
@@ -53,6 +65,8 @@ function matchRoute(method: string, pathname: string): Route | null {
   if (method === 'POST' && path === '/sessions') return { name: 'sessions' };
   const admin = matchAdminRoute(method, path);
   if (admin !== undefined) return admin;
+  const billing = matchBillingRoute(method, path);
+  if (billing !== undefined) return billing;
   const report = /^\/children\/([^/]+)\/report$/.exec(path);
   if (method === 'GET' && report?.[1]) {
     return { name: 'report', childId: report[1] };
@@ -97,6 +111,20 @@ function matchAdminRoute(method: string, path: string): Route | null | undefined
   return null;
 }
 
+/** /billing/* routes (T12); undefined when the path is not a billing path. */
+function matchBillingRoute(method: string, path: string): Route | null | undefined {
+  if (!path.startsWith('/billing/')) return undefined;
+  if (method === 'GET' && path === '/billing/subscription') return { name: 'billing-status' };
+  if (method === 'POST' && path === '/billing/checkout') return { name: 'billing-checkout' };
+  if (method === 'POST' && path === '/billing/cancel') return { name: 'billing-cancel' };
+  if (method === 'POST' && path === '/billing/webhook') return { name: 'billing-webhook' };
+  const sandbox = /^\/billing\/sandbox\/checkouts\/([^/]+)\/complete$/.exec(path);
+  if (method === 'POST' && sandbox?.[1] && idSchema.safeParse(sandbox[1]).success) {
+    return { name: 'billing-sandbox-complete', checkoutId: sandbox[1] };
+  }
+  return null;
+}
+
 export function createApi(deps: ApiDeps): (request: Request) => Promise<Response> {
   const newId = deps.newId ?? (() => crypto.randomUUID());
   const now = deps.now ?? (() => new Date());
@@ -121,6 +149,11 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
 
   function staff(request: Request, role?: 'editor' | 'reviewer') {
     return requireStaff(deps.parents, deps.admin, bearerToken(request), role);
+  }
+
+  function billing(): BillingDeps {
+    if (!deps.billing) throw new HttpError('internal', 'Billing is not configured');
+    return deps.billing;
   }
 
   async function dispatch(route: Route, request: Request): Promise<unknown> {
@@ -175,6 +208,23 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
           route.name === 'admin-reject' ? 'reject' : 'archive',
           request,
         );
+      case 'billing-status':
+        return billingStatus(deps.parents, billing(), bearerToken(request), now());
+      case 'billing-checkout':
+        return createCheckout(deps.parents, billing(), bearerToken(request), request, now());
+      case 'billing-cancel':
+        return cancelSubscription(deps.parents, billing(), bearerToken(request), now());
+      case 'billing-sandbox-complete':
+        return completeSandboxCheckout(
+          deps.parents,
+          billing(),
+          bearerToken(request),
+          route.checkoutId,
+          request,
+          now(),
+        );
+      case 'billing-webhook':
+        return receiveWebhook(billing(), request, now());
       case 'report':
         return childReport(
           deps.parents,

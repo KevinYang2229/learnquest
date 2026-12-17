@@ -12,6 +12,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   level_incomplete: 409,
   invalid_transition: 409,
   already_exists: 409,
+  reauth_required: 403,
   content_error: 500,
   internal: 500,
 };

@@ -1,4 +1,10 @@
-import type { ChildInput, FeedbackCode } from '@learnopia/contracts';
+import type {
+  BillingPlanId,
+  ChildInput,
+  FeedbackCode,
+  PaymentProvider,
+  SubscriptionStatus,
+} from '@learnopia/contracts';
 
 /**
  * Data access used by the API. Parent operations run with the parent's JWT (RLS enforces
@@ -15,6 +21,13 @@ export interface ParentGateway {
     jwt: string,
     input: ChildInput,
   ) => Promise<{ childId: string } | 'no_family' | 'consent_required'>;
+  /** The caller's family (RLS), or null before consent created one. */
+  familyOf: (jwt: string) => Promise<string | null>;
+  /**
+   * When the caller last proved control of the account (sign-in time of this session, JWT
+   * `amr`), or null if the token is invalid. Token refreshes do not move it (T12 重新驗證).
+   */
+  authenticatedAt: (jwt: string) => Promise<Date | null>;
 }
 
 export interface PublishedLevel {
@@ -137,6 +150,8 @@ export interface PlayStore {
     childId: string,
     range: { from: string; to: string },
   ) => Promise<ChildReportData>;
+  /** The family has an active subscription whose period has not ended (T12). */
+  hasPremium: (familyId: string) => Promise<boolean>;
 }
 
 /** A level version as the content admin store returns it (T10). */
@@ -202,4 +217,67 @@ export interface AdminStore {
     actorId: string,
     input: { levelId: string; versionId: string; checks: Record<string, true> },
   ) => Promise<PublishOutcome>;
+}
+
+/** A checkout the parent opened; the provider's event completes or fails it (T12). */
+export interface CheckoutRow {
+  checkoutId: string;
+  familyId: string;
+  provider: PaymentProvider;
+  planId: BillingPlanId;
+  status: 'open' | 'completed' | 'failed' | 'expired';
+  expiresAt: string;
+}
+
+export interface SubscriptionRow {
+  provider: PaymentProvider;
+  externalId: string;
+  planId: BillingPlanId;
+  status: SubscriptionStatus;
+  currentPeriodEnd: string;
+  cancelAtPeriodEnd: boolean;
+}
+
+/** A verified provider event, already translated from the provider's own format. */
+export type BillingEvent = {
+  provider: PaymentProvider;
+  eventId: string;
+  /** Provider time of the event; older events than the subscription's last one are stale. */
+  occurredAt: string;
+} & (
+  | {
+      type: 'checkout.completed';
+      checkoutId: string;
+      externalId: string;
+      periodEnd: string;
+    }
+  | { type: 'checkout.failed'; checkoutId: string }
+  | { type: 'subscription.renewed'; externalId: string; periodEnd: string }
+  | {
+      type: 'subscription.canceled' | 'subscription.expired' | 'subscription.refunded';
+      externalId: string;
+    }
+);
+
+/**
+ * Result of the billing_apply_event transaction. `unknown_subscription` records nothing, so the
+ * provider's retry is processed once the subscription exists (out-of-order delivery).
+ */
+export type ApplyEventOutcome =
+  'applied' | 'duplicate' | 'stale' | 'ignored' | 'already_subscribed' | 'unknown_subscription';
+
+/** Billing tables (service role); the API resolves the family from the parent JWT first. */
+export interface BillingStore {
+  createCheckout: (input: {
+    familyId: string;
+    createdBy: string;
+    provider: PaymentProvider;
+    planId: BillingPlanId;
+    expiresAt: string;
+  }) => Promise<{ checkoutId: string }>;
+  findCheckout: (checkoutId: string) => Promise<CheckoutRow | null>;
+  /** The family's active subscription, otherwise its most recent one, otherwise null. */
+  latestSubscription: (familyId: string) => Promise<SubscriptionRow | null>;
+  /** Dedupes by (provider, eventId) and applies the event in one transaction. */
+  applyEvent: (event: BillingEvent) => Promise<ApplyEventOutcome>;
 }

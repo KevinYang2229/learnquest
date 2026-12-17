@@ -1,8 +1,19 @@
-import type { ChildInput, FeedbackCode } from '@learnopia/contracts';
+import {
+  billingPlanIdSchema,
+  paymentProviderSchema,
+  subscriptionStatusSchema,
+  type ChildInput,
+  type FeedbackCode,
+} from '@learnopia/contracts';
 import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
 import type { Database, Json } from '../../../types/database';
 import {
   REPORT_ATTEMPT_LIMIT,
+  type ApplyEventOutcome,
+  type BillingStore,
+  type CheckoutRow,
+  type SubscriptionRow,
   type AdminLevelRow,
   type AdminStore,
   type AdminVersionRow,
@@ -37,6 +48,25 @@ function must<R extends QueryResult>(operation: string, result: R): NonNullable<
   const data = maybe(operation, result);
   if (data === null) throw new Error(`${operation} returned no data`);
   return data;
+}
+
+/** The `amr` claim of a Supabase access token: how and when this session signed in. */
+const amrClaimsSchema = z.object({
+  amr: z.array(z.object({ method: z.string(), timestamp: z.number() })).min(1),
+});
+
+/** Payload of a JWT that auth.getUser() already verified; null if it has no sign-in time. */
+function signInTime(jwt: string): Date | null {
+  const payload = jwt.split('.')[1];
+  if (!payload) return null;
+  try {
+    const json = atob(payload.replaceAll('-', '+').replaceAll('_', '/'));
+    const claims = amrClaimsSchema.safeParse(JSON.parse(json));
+    if (!claims.success) return null;
+    return new Date(Math.max(...claims.data.amr.map((entry) => entry.timestamp)) * 1000);
+  } catch {
+    return null;
+  }
 }
 
 /** Parent requests run as the parent (publishable key + parent JWT) so RLS decides access. */
@@ -75,6 +105,20 @@ export function createParentGateway(url: string, publishableKey: string): Parent
       if (error?.code === '42501') return 'consent_required';
       if (error) throw new StoreError('createChild', error);
       return { childId: data.id };
+    },
+    async familyOf(jwt) {
+      const row = maybe(
+        'familyOf',
+        await asParent(jwt).from('families').select('id').maybeSingle(),
+      );
+      return row?.id ?? null;
+    },
+    async authenticatedAt(jwt) {
+      // Verify with the auth server first; only then read the token's own claims.
+      const { error } = await asParent(jwt).auth.getUser(jwt);
+      if (error) return null;
+      // No sign-in time in a verified token: treat it as old so the parent signs in again.
+      return signInTime(jwt) ?? new Date(0);
     },
   };
 }
@@ -360,6 +404,19 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
       }
     },
 
+    async hasPremium(familyId) {
+      const rows = must(
+        'hasPremium',
+        await db
+          .from('subscriptions')
+          .select('id')
+          .eq('family_id', familyId)
+          .eq('status', 'active')
+          .gt('current_period_end', new Date().toISOString())
+          .limit(1),
+      );
+      return rows.length > 0;
+    },
     async childReportData(childId, { from, to }) {
       const attempts = must(
         'reportAttempts',
@@ -615,6 +672,102 @@ export function createAdminStore(url: string, serviceRoleKey: string): AdminStor
         default:
           throw new Error('publish returned an unknown outcome');
       }
+    },
+  };
+}
+
+/** Billing tables (T12), service role; the API resolved the family from the parent JWT. */
+export function createBillingStore(url: string, serviceRoleKey: string): BillingStore {
+  const db = createClient<Database>(url, serviceRoleKey, stateless);
+  const outcomes: readonly ApplyEventOutcome[] = [
+    'applied',
+    'duplicate',
+    'stale',
+    'ignored',
+    'already_subscribed',
+    'unknown_subscription',
+  ];
+  const isOutcome = (value: string | undefined): value is ApplyEventOutcome =>
+    outcomes.some((outcome) => outcome === value);
+  const checkoutStatus = z.enum(['open', 'completed', 'failed', 'expired']);
+  const iso = (value: string) => new Date(value).toISOString();
+
+  return {
+    async createCheckout(input) {
+      const row = must(
+        'createCheckout',
+        await db
+          .from('billing_checkouts')
+          .insert({
+            family_id: input.familyId,
+            created_by: input.createdBy,
+            provider: input.provider,
+            plan_id: input.planId,
+            expires_at: input.expiresAt,
+          })
+          .select('id')
+          .single(),
+      );
+      return { checkoutId: row.id };
+    },
+    async findCheckout(checkoutId): Promise<CheckoutRow | null> {
+      const row = maybe(
+        'findCheckout',
+        await db
+          .from('billing_checkouts')
+          .select('id, family_id, provider, plan_id, status, expires_at')
+          .eq('id', checkoutId)
+          .maybeSingle(),
+      );
+      if (!row) return null;
+      return {
+        checkoutId: row.id,
+        familyId: row.family_id,
+        provider: paymentProviderSchema.parse(row.provider),
+        planId: billingPlanIdSchema.parse(row.plan_id),
+        status: checkoutStatus.parse(row.status),
+        expiresAt: iso(row.expires_at),
+      };
+    },
+    async latestSubscription(familyId): Promise<SubscriptionRow | null> {
+      const rows = must(
+        'latestSubscription',
+        await db
+          .from('subscriptions')
+          .select(
+            'provider, external_id, plan_id, status, current_period_end, cancel_at_period_end',
+          )
+          .eq('family_id', familyId)
+          .order('created_at', { ascending: false })
+          .limit(20),
+      );
+      const row = rows.find((r) => r.status === 'active') ?? rows[0];
+      if (!row) return null;
+      return {
+        provider: paymentProviderSchema.parse(row.provider),
+        externalId: row.external_id,
+        planId: billingPlanIdSchema.parse(row.plan_id),
+        status: subscriptionStatusSchema.parse(row.status),
+        currentPeriodEnd: iso(row.current_period_end),
+        cancelAtPeriodEnd: row.cancel_at_period_end,
+      };
+    },
+    async applyEvent(event) {
+      const rows = must(
+        'applyEvent',
+        await db.rpc('billing_apply_event', {
+          p_provider: event.provider,
+          p_event_id: event.eventId,
+          p_type: event.type,
+          p_occurred_at: event.occurredAt,
+          ...('checkoutId' in event ? { p_checkout_id: event.checkoutId } : {}),
+          ...('externalId' in event ? { p_external_id: event.externalId } : {}),
+          ...('periodEnd' in event ? { p_period_end: event.periodEnd } : {}),
+        }),
+      );
+      const outcome = rows[0]?.outcome;
+      if (!isOutcome(outcome)) throw new Error('applyEvent returned an unknown outcome');
+      return outcome;
     },
   };
 }

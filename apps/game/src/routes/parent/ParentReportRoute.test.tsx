@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
+import type { BillingApi } from '@/features/billing/api/billing-api';
 import type { ParentAuth } from '@/features/auth/api/auth';
 import type { FamilyApi } from '@/features/parent/api/family';
 import { ApiFailure } from '@/services/api/client';
@@ -41,11 +42,12 @@ function services(loadReport: ParentServices['loadReport'], signedIn = true): Pa
     sendLink: vi.fn(() => Promise.resolve({ ok: true as const })),
     signOut: vi.fn(() => Promise.resolve()),
     currentUserId: () => Promise.resolve(signedIn ? 'parent-1' : null),
+    currentEmail: () => Promise.resolve('parent@example.com'),
     accessToken: () => Promise.resolve(signedIn ? 'parent-jwt' : null),
     onChange: () => () => undefined,
   };
   const family = {} as FamilyApi;
-  return { auth, family, startChildSession: vi.fn(), loadReport };
+  return { auth, family, startChildSession: vi.fn(), loadReport, billing: {} as BillingApi };
 }
 
 function renderRoute(value: ParentServices, state?: unknown) {

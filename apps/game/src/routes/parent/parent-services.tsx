@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { ChildReportResponse, ChildSessionResponse } from '@learnopia/contracts';
 import { createParentAuth, type ParentAuth } from '@/features/auth/api/auth';
+import { createBillingApi, type BillingApi } from '@/features/billing/api/billing-api';
 import { issueChildSession } from '@/features/parent/api/child-session';
 import { createFamilyApi, type FamilyApi } from '@/features/parent/api/family';
 import { fetchChildReport } from '@/features/parent/api/report';
@@ -14,6 +15,8 @@ export interface ParentServices {
   startChildSession: (childId: string) => Promise<ChildSessionResponse>;
   /** The last 30 days of one child's learning (T09). */
   loadReport: (childId: string) => Promise<ChildReportResponse>;
+  /** Subscription status, checkout and cancellation (T12). */
+  billing: BillingApi;
 }
 
 let defaults: ParentServices | null | undefined;
@@ -36,6 +39,7 @@ function defaultServices(): ParentServices | null {
         startChildSession: async (childId) =>
           issueChildSession(client, await parentToken(), childId),
         loadReport: async (childId) => fetchChildReport(client, await parentToken(), childId),
+        billing: createBillingApi(client, parentToken),
       };
     } else {
       defaults = null;

@@ -177,6 +177,7 @@ describe('levels and sessions', () => {
           version: 1,
           completed: false,
           stars: 0,
+          locked: false,
         },
       ],
       totalStars: 0,

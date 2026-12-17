@@ -49,6 +49,8 @@ export class FakeStore implements PlayStore {
   hints = new Map<string, HintRecord[]>();
   /** Database clock (tests move it to place rows in time). */
   clock = () => new Date();
+  /** Family entitlement (T12); FakeBillingStore replaces it with its subscriptions. */
+  premiumOf: (familyId: string) => boolean = () => false;
   /** created_at of attempts, hint events and session start/completion, by key. */
   readonly times = new Map<string, string>();
   private stamp(key: string): void {
@@ -75,6 +77,8 @@ export class FakeStore implements PlayStore {
   }
 
   findChild = (childId: string) => Promise.resolve(this.children.get(childId) ?? null);
+
+  hasPremium = (familyId: string) => Promise.resolve(this.premiumOf(familyId));
 
   listPublishedLevels = (grade: number) =>
     Promise.resolve(
@@ -306,7 +310,10 @@ export class FakeStore implements PlayStore {
 
 /** Parents identified by fake JWT strings; ownership mimics RLS. */
 export class FakeParents implements ParentGateway {
-  users = new Map<string, { userId: string; familyId: string | null; consented: boolean }>();
+  users = new Map<
+    string,
+    { userId: string; familyId: string | null; consented: boolean; signedInAt?: Date }
+  >();
   constructor(private readonly store: FakeStore) {}
 
   userId = (jwt: string) => Promise.resolve(this.users.get(jwt)?.userId ?? null);
@@ -328,5 +335,13 @@ export class FakeParents implements ParentGateway {
     const childId = crypto.randomUUID();
     this.store.addChild({ childId, familyId: user.familyId, grade: input.grade });
     return Promise.resolve({ childId });
+  };
+
+  familyOf = (jwt: string) => Promise.resolve(this.users.get(jwt)?.familyId ?? null);
+
+  /** signedInAt defaults to "just now" (a fresh sign-in). */
+  authenticatedAt = (jwt: string) => {
+    const user = this.users.get(jwt);
+    return Promise.resolve(user ? (user.signedInAt ?? new Date()) : null);
   };
 }

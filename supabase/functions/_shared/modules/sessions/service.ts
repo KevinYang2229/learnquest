@@ -71,8 +71,8 @@ export async function createSession(
   }
   const published = await store.findPublishedLevel(body.levelId);
   if (!published) throw new HttpError('not_found', 'Level is not published');
-  // Entitlements arrive with billing (T12): until then premium levels stay locked.
-  if (published.accessTier !== 'free') {
+  // Premium levels need the family's active subscription (T12), checked by the server.
+  if (published.accessTier !== 'free' && !(await store.hasPremium(child.familyId))) {
     throw new HttpError('entitlement_required', 'This level needs a subscription');
   }
   // Validate the current version before a session is pinned to it.

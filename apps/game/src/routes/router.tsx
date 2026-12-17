@@ -28,6 +28,16 @@ export const routes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./parent/ParentChildrenRoute')).default }),
   },
   {
+    path: '/parent/billing',
+    lazy: async () => ({ Component: (await import('./parent/ParentBillingRoute')).default }),
+  },
+  {
+    path: '/parent/billing/sandbox/:checkoutId',
+    lazy: async () => ({
+      Component: (await import('./parent/ParentSandboxCheckoutRoute')).default,
+    }),
+  },
+  {
     path: '/parent/report/:childId',
     lazy: async () => ({ Component: (await import('./parent/ParentReportRoute')).default }),
   },

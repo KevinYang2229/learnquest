@@ -1,3 +1,6 @@
+# T12｜2026-12-17
+金流 sandbox 與權益：供應商中立的 PaymentGateway，加上內建模擬供應商（HMAC 簽章 webhook，不會扣款）。新增 billing_checkouts、subscriptions、payment_events 與 billing_apply_event 交易函式，處理去重、亂序、取消（到期前仍有權益）、到期、退款。新增 /billing/* API，購買與取消需 10 分鐘內登入（reauth_required）。家長區新增「訂閱方案」頁與 sandbox 付款頁；兒童地圖由伺服器回傳 locked，付費關卡需家庭有效訂閱。migration 與 `api` 已套用／部署至 dev project。決策見 ADR-026。
+
 # T10｜2026-12-17
 教材審核後台：apps/admin 新增工作人員登入、教材管理列表、關卡版本頁（JSON 草稿編輯與驗證、送審、退回附意見、勾選三項確認後發布、封存、以舊版建立新草稿）。資料庫以 trigger 保證未審核不可發布、作者不可發布自己的版本、審核中內容鎖定、遊戲只指向已發布版本；新增 staff_roles、audit_logs 與 admin_* 交易函式，Edge 新增 /admin/* API。既有測試改為經審核流程建立測試關卡。決策見 ADR-025。
 

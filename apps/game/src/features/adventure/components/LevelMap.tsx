@@ -9,7 +9,8 @@ export interface LevelMapProps {
 
 /**
  * Adventure map (F03): published levels of the child's grade in order, with completion and stars.
- * Premium levels stay locked until entitlements exist (T12); there is no purchase prompt here.
+ * The server decides `locked` from the family's subscription (T12). Child mode never shows a
+ * price or a purchase prompt: only that a parent can open the level.
  */
 export function LevelMap({ levels, totalStars, onSelect }: LevelMapProps) {
   return (
@@ -27,9 +28,9 @@ export function LevelMap({ levels, totalStars, onSelect }: LevelMapProps) {
       ) : (
         <ol className="grid w-full gap-4 sm:grid-cols-2" aria-label="關卡">
           {levels.map((level, index) => {
-            const locked = level.accessTier !== 'free';
+            const { locked } = level;
             const label = `第 ${index + 1} 關`;
-            const status = locked ? '尚未開放' : level.completed ? '已完成' : '還沒完成';
+            const status = locked ? '需要家長開通' : level.completed ? '已完成' : '還沒完成';
             return (
               <li key={level.levelId}>
                 <button

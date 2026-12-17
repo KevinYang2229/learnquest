@@ -1,7 +1,7 @@
 import type { ChildProfile } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import { Button, buttonClasses } from '@learnopia/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { childSessionStore } from '@/features/adventure/model/child-session';
 import { ChildrenPanel } from '@/features/parent/components/ChildrenPanel';
 import { ConsentPanel } from '@/features/parent/components/ConsentPanel';
@@ -106,6 +106,15 @@ function ParentChildren({ services }: { services: ParentServices }) {
             await navigate('/play/map');
           }}
         />
+      ) : null}
+      {view.status === 'ready' ? (
+        <Link
+          to="/parent/billing"
+          className={buttonClasses({ variant: 'secondary', size: 'parent' })}
+          data-testid="billing-link"
+        >
+          訂閱方案
+        </Link>
       ) : null}
       <Button
         variant="secondary"

@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { childSessionStore } from '@/features/adventure/model/child-session';
 import { ApiFailure } from '@/services/api/client';
+import type { BillingApi } from '@/features/billing/api/billing-api';
 import type { ParentAuth } from '@/features/auth/api/auth';
 import { FamilyApiError, type FamilyApi } from '@/features/parent/api/family';
 import { ParentChildrenRoute } from './ParentChildrenRoute';
@@ -30,6 +31,7 @@ function fakeServices({
     sendLink: vi.fn(() => Promise.resolve({ ok: true as const })),
     signOut: vi.fn(() => Promise.resolve()),
     currentUserId: () => Promise.resolve(signedIn ? 'parent-1' : null),
+    currentEmail: () => Promise.resolve('parent@example.com'),
     accessToken: () => Promise.resolve(signedIn ? 'parent-jwt' : null),
     onChange: () => () => undefined,
   };
@@ -58,7 +60,9 @@ function fakeServices({
         }),
   );
   const loadReport = vi.fn(() => Promise.reject(new ApiFailure('internal', 500)));
-  const services: ParentServices = { auth, family, startChildSession, loadReport };
+  // Billing is exercised in ParentBillingRoute.test.tsx.
+  const billing = {} as BillingApi;
+  const services: ParentServices = { auth, family, startChildSession, loadReport, billing };
   return services;
 }
 
