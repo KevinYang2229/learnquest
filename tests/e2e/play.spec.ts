@@ -208,6 +208,8 @@ test.describe('T08 child mode: map, progress and rewards (DEV Supabase + Edge AP
     await page.getByRole('button', { name: '讓 小熊 開始遊玩' }).click();
     const first = childSessionResponseSchema.parse(await (await issued).json());
     await expect(page).toHaveURL(`${GAME_E2E_URL}play/map`);
+    // Tokens carry whole-second iat/exp: let a real second pass so the renewed token differs.
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
 
     const renewed = page.waitForResponse(
       (r) => r.url().endsWith('/child-sessions') && r.request().method() === 'POST',

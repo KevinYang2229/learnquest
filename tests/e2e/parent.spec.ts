@@ -1,11 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect as baseExpect, test } from '@playwright/test';
 import { GAME_E2E_URL } from './support/game';
 import {
+  BACKEND_EXPECT_TIMEOUT,
   deleteTestUsers,
   signedInParent,
   supabaseConfigured,
   useSession,
 } from './support/supabase';
+
+// Every step waits on the deployed Edge API / dev database (slow from CI runners).
+const expect = baseExpect.configure({ timeout: BACKEND_EXPECT_TIMEOUT });
 
 const signedInSession = async (label: string) => (await signedInParent(label)).session;
 

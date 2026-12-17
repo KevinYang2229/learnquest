@@ -1,13 +1,17 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect as baseExpect, test, type Browser, type Page } from '@playwright/test';
 import { deleteLevels, grantStaff } from '../support/content-admin';
 import {
   adminClient,
+  BACKEND_EXPECT_TIMEOUT,
   deleteTestUsers,
   signedInParent,
   supabaseConfigured,
   useSession,
   type SignedInParent,
 } from './support/supabase';
+
+// Every step waits on the deployed Edge API / dev database (slow from CI runners).
+const expect = baseExpect.configure({ timeout: BACKEND_EXPECT_TIMEOUT });
 
 // Real stack: admin production build (:4174) → deployed Edge Function `api` → DEV database.
 const ADMIN_URL = 'http://localhost:4174';
