@@ -3,7 +3,10 @@ import type { ChildClaims } from '../../auth/child-token';
 import type { PlayStore } from '../../db/ports';
 import { HttpError } from '../../http/errors';
 
-/** GET /levels: the map for the child's grade, with this child's completion and stars (T08). */
+/**
+ * GET /levels: the map up to the child's grade (lower grades stay open for review, ADR-040),
+ * with this child's completion and stars (T08).
+ */
 export async function listLevels(
   store: PlayStore,
   claims: ChildClaims,

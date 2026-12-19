@@ -80,21 +80,23 @@ export class FakeStore implements PlayStore {
 
   hasPremium = (familyId: string) => Promise.resolve(this.premiumOf(familyId));
 
-  listPublishedLevels = (grade: number) =>
+  listPublishedLevels = (maxGrade: number) =>
     Promise.resolve(
-      [...this.levels.entries()].flatMap(([slug, l]): PublishedLevelSummary[] =>
-        l.current && l.grade === grade && (l.grade === 2 || l.grade === 3)
-          ? [
-              {
-                levelUuid: l.levelUuid,
-                levelId: slug,
-                grade: l.grade,
-                accessTier: l.accessTier,
-                version: l.current.version,
-              },
-            ]
-          : [],
-      ),
+      [...this.levels.entries()]
+        .sort(([a, x], [b, y]) => x.grade - y.grade || a.localeCompare(b))
+        .flatMap(([slug, l]): PublishedLevelSummary[] =>
+          l.current && l.grade <= maxGrade && (l.grade === 2 || l.grade === 3)
+            ? [
+                {
+                  levelUuid: l.levelUuid,
+                  levelId: slug,
+                  grade: l.grade,
+                  accessTier: l.accessTier,
+                  version: l.current.version,
+                },
+              ]
+            : [],
+        ),
     );
 
   rewardsByLevel = (childId: string) => {

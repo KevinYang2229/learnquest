@@ -117,7 +117,8 @@ export interface PlayStore {
   findChild: (
     childId: string,
   ) => Promise<{ childId: string; familyId: string; grade: number } | null>;
-  listPublishedLevels: (grade: number) => Promise<PublishedLevelSummary[]>;
+  /** Published levels up to the child's grade, lower grades first, then by slug (ADR-040). */
+  listPublishedLevels: (maxGrade: number) => Promise<PublishedLevelSummary[]>;
   /** Stars per level earned by the child (first-completion rewards). */
   rewardsByLevel: (childId: string) => Promise<{ levelUuid: string; stars: number }[]>;
   findPublishedLevel: (slug: string) => Promise<PublishedLevel | null>;

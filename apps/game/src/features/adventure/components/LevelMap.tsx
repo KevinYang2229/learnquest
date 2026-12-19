@@ -8,7 +8,8 @@ export interface LevelMapProps {
 }
 
 /**
- * Adventure map (F03): published levels of the child's grade in order, with completion and stars.
+ * Adventure map (F03): published levels up to the child's grade (lower grades first, ADR-040),
+ * with completion and stars.
  * The server decides `locked` from the family's subscription (T12). Child mode never shows a
  * price or a purchase prompt: only that a parent can open the level.
  */

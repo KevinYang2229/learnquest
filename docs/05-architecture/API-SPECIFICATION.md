@@ -22,3 +22,5 @@ T04：POST /sessions/{id}/attempts 的 response 定義為 components.schemas.Tas
 註（ADR-035）：新增 GET /family/pin → {isSet, lockedUntil}；POST /family/pin {pin}（4–6 位數字；已有 PIN 時須 10 分鐘內登入，否則 403 reauth_required）；POST /family/pin/verify {pin} → {outcome: ok | incorrect(remainingAttempts) | locked(lockedUntil) | not_set}。皆用家長 JWT，家庭由 JWT 決定；無新增錯誤碼。
 
 T10（ADR-037）新增 `POST /admin/levels/{id}/preview`。只接受審核者身分，請求為 `ReviewAttempt`（versionId、taskId、clientEventId、response），結果為 `ReviewResult`（correct、feedbackCode）。版本不屬於指定關卡回 404，已離開審核中狀態回 409。每次皆即時計算，不儲存作答、計入進度或發放獎勵。
+
+註（ADR-040）：`GET /levels` 改為回傳年級小於或等於孩子年級的已發布關卡，先依年級、再依關卡代號排序；回應格式不變。

@@ -184,6 +184,31 @@ describe('levels and sessions', () => {
     });
   });
 
+  it('also lists lower-grade levels, lower grades first, but never higher ones', async () => {
+    const CHILD_G2 = 'aaaaaaaa-0000-4000-8000-000000000003';
+    store.addChild({ childId: CHILD_G2, familyId: FAMILY_A, grade: 2 });
+    store.publish(
+      'review-g2',
+      {
+        versionId: crypto.randomUUID(),
+        version: 1,
+        publicPayload: { ...levelV1, levelId: 'review-g2', grade: 2 },
+        privateScoring: { ...scoringV1, levelId: 'review-g2' },
+      },
+      { grade: 2 },
+    );
+    const ids = async (childId: string) =>
+      levelListResponseSchema
+        .parse(await json(await call('GET', '/levels', await childToken('jwt-a', childId))))
+        .levels.map((l) => [l.levelId, l.grade]);
+
+    expect(await ids(CHILD_A)).toEqual([
+      ['review-g2', 2],
+      ['pin-test', 3],
+    ]);
+    expect(await ids(CHILD_G2)).toEqual([['review-g2', 2]]);
+  });
+
   it('returns the public payload only, never the private scoring', async () => {
     const response = await call('POST', '/sessions', await childToken(), {
       childId: CHILD_A,

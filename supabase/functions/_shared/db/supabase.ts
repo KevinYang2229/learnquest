@@ -158,14 +158,15 @@ export function createPlayStore(url: string, serviceRoleKey: string): PlayStore 
       return row ? { childId: row.id, familyId: row.family_id, grade: row.grade } : null;
     },
 
-    async listPublishedLevels(grade) {
+    async listPublishedLevels(maxGrade) {
       const levels = must(
         'listLevels',
         await db
           .from('levels')
           .select('id, slug, grade, access_tier, current_version_id')
-          .eq('grade', grade)
+          .lte('grade', maxGrade)
           .not('current_version_id', 'is', null)
+          .order('grade')
           .order('slug'),
       );
       const ids = levels.flatMap((l) => (l.current_version_id ? [l.current_version_id] : []));
