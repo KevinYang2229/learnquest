@@ -91,6 +91,7 @@ test.describe('T10 content review (admin app + DEV Supabase + Edge API)', () => 
     await expect(editor.getByTestId('versions-empty')).toBeVisible();
 
     await editor.getByRole('button', { name: '新增草稿' }).click();
+    await editor.getByRole('button', { name: '改用 JSON 編輯' }).click();
     // Broken scoring first: the editor shows the validation issue and nothing is saved.
     await editor.getByLabel(/教材內容/).fill(JSON.stringify(CONTENT));
     await editor

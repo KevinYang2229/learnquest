@@ -125,6 +125,7 @@ function Level({
         <DraftEditor
           key={`${editing.title}-${editing.versionId ?? 'new'}`}
           title={editing.title}
+          level={{ slug: level.slug, grade: level.grade }}
           initialPublic={editing.publicPayload}
           initialScoring={editing.privateScoring}
           {...(editing.versionId ? { versionId: editing.versionId } : {})}

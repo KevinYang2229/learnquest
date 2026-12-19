@@ -48,10 +48,6 @@ const CONTENT = {
     },
   ],
 };
-const SCORING = {
-  levelId: SLUG,
-  rules: { t1: { expectedCounts: [3, 3, 3, 3] }, t2: { expectedCounts: [3, 3] } },
-};
 
 let editor: SignedInParent;
 let reviewer: SignedInParent;
@@ -106,9 +102,16 @@ test.describe('content pipeline: admin → review → DEV database → child pla
     await edit.getByLabel(/關卡代號/).fill(SLUG);
     await edit.getByRole('button', { name: '建立關卡' }).click();
     await expect(edit.getByTestId('versions-empty')).toBeVisible();
+    // Written with the task form (ADR-038): the author never sees JSON or scoring rules.
     await edit.getByRole('button', { name: '新增草稿' }).click();
-    await edit.getByLabel(/教材內容/).fill(JSON.stringify(CONTENT));
-    await edit.getByLabel(/判分規則/).fill(JSON.stringify(SCORING));
+    for (const [index, task] of CONTENT.tasks.entries()) {
+      await edit.getByRole('button', { name: '新增一題' }).click();
+      const form = edit.getByRole('group', { name: `第 ${index + 1} 題` });
+      await form.getByLabel(/題目/).fill(task.prompt);
+      await form.getByLabel('物品數量').fill(String(task.objects));
+      await form.getByLabel('籃子數').fill(String(task.targets));
+      await form.getByLabel(/提示/).fill(task.hints.join('\n'));
+    }
     await edit.getByRole('button', { name: '儲存草稿' }).click();
     const card = edit.getByTestId('version-1');
     await card.getByRole('button', { name: '送出審核' }).click();
