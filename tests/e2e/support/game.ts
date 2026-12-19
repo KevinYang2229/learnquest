@@ -39,10 +39,18 @@ export async function hitAreas(page: Page): Promise<HitArea[]> {
 
 /** Screen position of a logical hit area, via the canvas bounding box (FIT scaling). */
 export async function point(page: Page, id: string): Promise<{ x: number; y: number }> {
+  // Polls until the scene reports the area as tappable (drawn for the current state and live
+  // for Phaser's input), then uses that same reading.
+  let area: HitArea | undefined;
   await expect
-    .poll(async () => (await hitAreas(page)).some((h) => h.id === id), { message: id })
+    .poll(
+      async () => {
+        area = (await hitAreas(page)).find((h) => h.id === id);
+        return area !== undefined;
+      },
+      { message: id },
+    )
     .toBe(true);
-  const area = (await hitAreas(page)).find((h) => h.id === id);
   const box = await page.locator('[data-testid="game-stage"] canvas').boundingBox();
   if (!area || !box) throw new Error(`No hit area or canvas for ${id}`);
   return {

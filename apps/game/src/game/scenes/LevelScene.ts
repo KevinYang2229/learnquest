@@ -37,6 +37,12 @@ export class LevelScene extends Phaser.Scene {
   private active: ActiveTask | null = null;
   private prompt: Phaser.GameObjects.Text | undefined;
   private dirty = false;
+  /**
+   * `game.loop.frame` from which the last render's game objects take input. Phaser hit-tests DOM
+   * pointer events at once, but objects made interactive during a step join the hit list only in
+   * the next step's preUpdate; the frame counter grows after each step.
+   */
+  private inputReadyFrame = 0;
 
   constructor(
     private readonly port: ScenePort,
@@ -95,12 +101,24 @@ export class LevelScene extends Phaser.Scene {
   override update(): void {
     if (!this.dirty || !this.active) return;
     this.dirty = false;
-    this.active.view.render(this.active.state);
+    this.renderActive();
   }
 
-  /** Logical-coordinate hit areas of the current task (E2E diagnostics). */
+  /**
+   * Logical-coordinate hit areas of the current task (E2E diagnostics). Empty until what is drawn
+   * matches the state and can be tapped, so a test never taps a stale or not yet live object.
+   */
   hitAreas(): HitArea[] {
-    return this.active?.view.hitAreas() ?? [];
+    if (!this.active || this.dirty || this.game.loop.frame < this.inputReadyFrame) return [];
+    return this.active.view.hitAreas();
+  }
+
+  private renderActive(): void {
+    if (!this.active) return;
+    this.active.view.render(this.active.state);
+    // Rendered in step N (frame reads N): step N+1 inserts the objects, after which frame reads
+    // N+2. Outside a step (a new task) one step would do; waiting one more is harmless.
+    this.inputReadyFrame = this.game.loop.frame + 2;
   }
 
   private startTask(task: LevelTask): void {
@@ -119,7 +137,7 @@ export class LevelScene extends Phaser.Scene {
     );
     this.active = { task, state: createInteraction(task), view, pendingEventId: null };
     this.prompt?.setText(this.market ? '' : task.prompt);
-    view.render(this.active.state);
+    this.renderActive();
     this.publish();
   }
 

@@ -49,6 +49,47 @@ test.describe('T03 interaction templates', () => {
     await expect(basketCount(page, 1)).toHaveText('第 2 籃：1 個');
   });
 
+  test('a hit area is reported only once Phaser can hit-test it', async ({ page }) => {
+    // Phaser hit-tests a DOM press at once, but objects drawn in a step take input only from the
+    // next step. Pressing the instant a new apple is reported must select it, not fall through to
+    // the basket underneath (which would place a second apple there).
+    await openTemplate(page, '分配');
+    await tap(page, 'pool-token-3');
+    await tap(page, 'basket-0');
+    await expect(basketCount(page, 0)).toHaveText('第 1 籃：1 個');
+
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const probe = () => {
+            const dot = window.__LEARNQUEST_DIAG__
+              ?.hitAreas()
+              .find((h) => h.id === 'basket-0-dot-0');
+            const canvas = document.querySelector<HTMLCanvasElement>(
+              '[data-testid="game-stage"] canvas',
+            );
+            if (!dot || !canvas) {
+              requestAnimationFrame(probe);
+              return;
+            }
+            const box = canvas.getBoundingClientRect();
+            const at = {
+              bubbles: true,
+              clientX: box.x + (dot.x / 1280) * box.width,
+              clientY: box.y + (dot.y / 720) * box.height,
+            };
+            canvas.dispatchEvent(new MouseEvent('mousedown', at));
+            canvas.dispatchEvent(new MouseEvent('mouseup', at));
+            resolve();
+          };
+          probe();
+        }),
+    );
+    await tap(page, 'basket-2');
+    await expect(basketCount(page, 0)).toHaveText('第 1 籃：0 個');
+    await expect(basketCount(page, 2)).toHaveText('第 3 籃：1 個');
+  });
+
   test('distribute: submit is enabled only when every object is placed', async ({ page }) => {
     await openTemplate(page, '分配');
     const submit = page.getByTestId('submit-answer');

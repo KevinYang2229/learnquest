@@ -80,7 +80,9 @@ test.describe('T10 content review (admin app + DEV Supabase + Edge API)', () => 
   });
 
   test('editor drafts and submits; only another reviewer can publish', async ({ browser }) => {
-    test.setTimeout(60_000);
+    // Two pages, the deployed API and 24 answers in the canvas game: on CI's software renderer each
+    // answer redraws the scene (about 1–1.5 s), which left 60 s with no margin.
+    test.setTimeout(150_000);
     const editor = await pageAs(browser, author);
     await editor.goto(`${ADMIN_URL}/admin/levels`);
     await expect(editor.getByTestId('staff-roles')).toHaveText('你的角色：編輯');
