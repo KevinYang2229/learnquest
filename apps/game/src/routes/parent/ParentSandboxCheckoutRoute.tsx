@@ -1,5 +1,5 @@
-import { BILLING_PLANS } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import { BILLING_PLANS } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { ApiFailure } from '@/services/api/client';

@@ -1,4 +1,4 @@
 /* App entry CSS: imported exactly once from app/layout.tsx. */
 @import 'tailwindcss';
-@import '@learnopia/ui/styles.css';
+@import '@learnquest/ui/styles.css';
 @source '../../../../packages/ui/components';

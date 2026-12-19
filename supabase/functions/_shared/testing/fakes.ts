@@ -1,4 +1,4 @@
-import type { ChildInput } from '@learnopia/contracts';
+import type { ChildInput } from '@learnquest/contracts';
 import {
   REPORT_ATTEMPT_LIMIT,
   type AttemptRecord,

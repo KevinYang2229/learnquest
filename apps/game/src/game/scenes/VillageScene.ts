@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
-import type { VillageEvents, VillageStop } from '@learnopia/contracts';
-import type { EventBus } from '@learnopia/game-core';
+import type { VillageEvents, VillageStop } from '@learnquest/contracts';
+import type { EventBus } from '@learnquest/game-core';
 import {
   destinationAt,
   foreground,

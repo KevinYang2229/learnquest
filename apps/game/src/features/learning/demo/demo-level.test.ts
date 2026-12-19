@@ -1,4 +1,4 @@
-import { loadLevelWithScoring } from '@learnopia/contracts';
+import { loadLevelWithScoring } from '@learnquest/contracts';
 import { describe, expect, it } from 'vitest';
 import { DEMO_ANSWER_KEY, DEMO_LEVEL } from './demo-level';
 

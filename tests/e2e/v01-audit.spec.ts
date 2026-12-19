@@ -98,12 +98,12 @@ for (const [width, height] of [
     await button('再玩一次').tap();
     await expect(button('兔子村長')).toBeEnabled();
     await expect(page.locator('canvas')).toHaveCount(1);
-    await expect.poll(() => page.evaluate(() => window.__LEARNOPIA_DIAG__?.activeGames())).toBe(0);
+    await expect.poll(() => page.evaluate(() => window.__LEARNQUEST_DIAG__?.activeGames())).toBe(0);
     await expect
-      .poll(() => page.evaluate(() => window.__LEARNOPIA_DIAG__?.listenerCount()))
+      .poll(() => page.evaluate(() => window.__LEARNQUEST_DIAG__?.listenerCount()))
       .toBe(0);
     expect(
-      await page.evaluate(() => window.__LEARNOPIA_DIAG__?.sceneListenersAtTeardown()),
+      await page.evaluate(() => window.__LEARNQUEST_DIAG__?.sceneListenersAtTeardown()),
     ).toEqual([0]);
     expect(errors).toEqual([]);
     const report = JSON.stringify({ browser: browser.version(), width, height, initial, scenes });

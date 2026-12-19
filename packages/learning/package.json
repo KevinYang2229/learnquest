@@ -1,5 +1,5 @@
 {
-  "name": "@learnopia/learning",
+  "name": "@learnquest/learning",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@learnopia/contracts": "workspace:*"
+    "@learnquest/contracts": "workspace:*"
   },
   "devDependencies": {
     "vitest": "5.1.2"

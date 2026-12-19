@@ -1,4 +1,4 @@
-import { CONSENT_POLICY_VERSION } from '@learnopia/contracts';
+import { CONSENT_POLICY_VERSION } from '@learnquest/contracts';
 import { expect as baseExpect, test } from '@playwright/test';
 import { deleteLevels, grantStaff, publishVersion } from '../support/content-admin';
 import { GAME_E2E_URL } from './support/game';

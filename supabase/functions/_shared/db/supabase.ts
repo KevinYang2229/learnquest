@@ -4,7 +4,7 @@ import {
   subscriptionStatusSchema,
   type ChildInput,
   type FeedbackCode,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { Database, Json } from '../../../types/database';

@@ -7,7 +7,7 @@ import {
   childSessionResponseSchema,
   levelListResponseSchema,
   webhookResponseSchema,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import {
   createAdminStore,
   createApi,
@@ -19,7 +19,7 @@ import {
   SANDBOX_SIGNATURE_HEADER,
   type SandboxEvent,
   type SandboxGateway,
-} from '@learnopia/edge';
+} from '@learnquest/edge';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { admin, anonClient, cleanup, createParent, env, type TestParent } from '../rls/support';
 import { deleteLevels, grantStaff, publishVersion } from '../support/content-admin';

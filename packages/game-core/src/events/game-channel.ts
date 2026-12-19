@@ -1,4 +1,4 @@
-import type { GameEvents, HostToSceneEvents, SceneToHostEvents } from '@learnopia/contracts';
+import type { GameEvents, HostToSceneEvents, SceneToHostEvents } from '@learnquest/contracts';
 import { createEventBus, type EventBusOptions, type Handler, type Unsubscribe } from './event-bus';
 
 /** What a scene may do: emit scene events, listen to host events. */

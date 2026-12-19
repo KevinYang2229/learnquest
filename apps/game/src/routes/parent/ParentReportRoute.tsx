@@ -1,5 +1,5 @@
-import type { ChildReportResponse } from '@learnopia/contracts';
-import { Button, buttonClasses } from '@learnopia/ui';
+import type { ChildReportResponse } from '@learnquest/contracts';
+import { Button, buttonClasses } from '@learnquest/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { ChildReport } from '@/features/parent/components/ChildReport';

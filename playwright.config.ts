@@ -17,23 +17,23 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'pnpm --filter @learnopia/marketing start',
+      command: 'pnpm --filter @learnquest/marketing start',
       url: 'http://localhost:3100',
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: 'pnpm --filter @learnopia/game preview',
+      command: 'pnpm --filter @learnquest/game preview',
       url: 'http://localhost:4173',
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: 'pnpm --filter @learnopia/admin preview',
+      command: 'pnpm --filter @learnquest/admin preview',
       url: 'http://localhost:4174',
       reuseExistingServer: !process.env.CI,
     },
     {
       command:
-        'pnpm --filter @learnopia/game build:e2e && pnpm --filter @learnopia/game preview:e2e',
+        'pnpm --filter @learnquest/game build:e2e && pnpm --filter @learnquest/game preview:e2e',
       url: 'http://localhost:4175',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

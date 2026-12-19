@@ -1,4 +1,4 @@
-import type { DistributeTask } from '@learnopia/contracts';
+import type { DistributeTask } from '@learnquest/contracts';
 import { describe, expect, it } from 'vitest';
 import { countHints, nextHint, type HintEvent } from './hints';
 

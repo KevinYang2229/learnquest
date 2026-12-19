@@ -1,4 +1,4 @@
-import { levelListResponseSchema } from '@learnopia/contracts';
+import { levelListResponseSchema } from '@learnquest/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiFailure, apiBaseUrl, createApiClient } from './client';
 

@@ -1,5 +1,5 @@
-import type { ChildProfile } from '@learnopia/contracts';
-import { Button, buttonClasses } from '@learnopia/ui';
+import type { ChildProfile } from '@learnquest/contracts';
+import { Button, buttonClasses } from '@learnquest/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { childSessionStore } from '@/features/adventure/model/child-session';

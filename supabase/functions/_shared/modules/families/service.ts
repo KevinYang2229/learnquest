@@ -1,4 +1,4 @@
-import { childInputSchema, childSessionRequestSchema } from '@learnopia/contracts';
+import { childInputSchema, childSessionRequestSchema } from '@learnquest/contracts';
 import type { ChildTokens } from '../../auth/child-token';
 import type { ParentGateway } from '../../db/ports';
 import { HttpError } from '../../http/errors';

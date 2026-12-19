@@ -1,5 +1,5 @@
-import { REVIEW_CHECKS, type AdminVersion, type StaffRole } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import { REVIEW_CHECKS, type AdminVersion, type StaffRole } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 import { useId, useState } from 'react';
 import { ContentPreview } from './ContentPreview';
 import { StatusBadge } from './StatusBadge';

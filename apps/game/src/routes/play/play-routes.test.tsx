@@ -1,4 +1,4 @@
-import type { CreateSessionResponse, LevelListResponse } from '@learnopia/contracts';
+import type { CreateSessionResponse, LevelListResponse } from '@learnquest/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';

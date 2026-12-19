@@ -1,5 +1,5 @@
 {
-  "name": "@learnopia/marketing",
+  "name": "@learnquest/marketing",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@learnopia/contracts": "workspace:*",
-    "@learnopia/ui": "workspace:*",
+    "@learnquest/contracts": "workspace:*",
+    "@learnquest/ui": "workspace:*",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -1,4 +1,4 @@
-import { BILLING_PLANS, type BillingStatusResponse } from '@learnopia/contracts';
+import { BILLING_PLANS, type BillingStatusResponse } from '@learnquest/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';

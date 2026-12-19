@@ -1,4 +1,4 @@
-import type { HostToSceneEvents } from '@learnopia/contracts';
+import type { HostToSceneEvents } from '@learnquest/contracts';
 import type { Handler } from '../events/event-bus';
 import type { ScenePort } from '../events/game-channel';
 

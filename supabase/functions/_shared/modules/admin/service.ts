@@ -15,7 +15,7 @@ import {
   type SaveDraftResponse,
   type StaffRole,
   type VersionTransitionResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import type { AdminLevelRow, AdminStore, ParentGateway } from '../../db/ports';
 import { HttpError } from '../../http/errors';
 import { readJson } from '../../http/json';

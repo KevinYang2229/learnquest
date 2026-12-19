@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { ChildReportResponse, ChildSessionResponse } from '@learnopia/contracts';
+import type { ChildReportResponse, ChildSessionResponse } from '@learnquest/contracts';
 import { createParentAuth, type ParentAuth } from '@/features/auth/api/auth';
 import { createBillingApi, type BillingApi } from '@/features/billing/api/billing-api';
 import { issueChildSession } from '@/features/parent/api/child-session';

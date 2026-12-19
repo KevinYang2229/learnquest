@@ -1,4 +1,4 @@
-import { Button } from '@learnopia/ui';
+import { Button } from '@learnquest/ui';
 import { useEffect, useState } from 'react';
 import type { ParentAuth } from '@/features/auth/api/auth';
 

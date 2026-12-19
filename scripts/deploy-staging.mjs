@@ -53,7 +53,7 @@ if (run('git', ['status', '--porcelain', '--', 'apps/game', 'packages']).trim() 
   process.exit(1);
 }
 
-run('pnpm', ['--filter', '@learnopia/game', 'build:staging']);
+run('pnpm', ['--filter', '@learnquest/game', 'build:staging']);
 if (!existsSync('apps/game/dist-staging/index.html')) throw new Error('staging build missing');
 
 const output = run('pnpm', [

@@ -6,7 +6,7 @@ import {
   type BillingStatusResponse,
   type CheckoutResponse,
   type SandboxCompleteResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import type { ApiClient } from '@/services/api/client';
 
 /**

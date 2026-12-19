@@ -14,7 +14,7 @@ import {
   type SaveDraftRequest,
   type SaveDraftResponse,
   type VersionTransitionResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { ApiFailure, type ApiClient } from '@/services/api/client';
 
 /** The content admin API (T10) as the admin app uses it. */

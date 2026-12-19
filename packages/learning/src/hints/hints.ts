@@ -1,4 +1,4 @@
-import type { LevelTask } from '@learnopia/contracts';
+import type { LevelTask } from '@learnquest/contracts';
 
 /** A hint request as recorded by the server (POST /sessions/{id}/hints). */
 export interface HintEvent {

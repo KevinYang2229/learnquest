@@ -1,4 +1,4 @@
-import type { VersionStatus } from '@learnopia/contracts';
+import type { VersionStatus } from '@learnquest/contracts';
 
 const LABEL: Record<VersionStatus, string> = {
   draft: '草稿',

@@ -4,7 +4,7 @@ import {
   completeSessionResponseSchema,
   createSessionResponseSchema,
   levelListResponseSchema,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApi } from './app';
 import { createChildTokens, type ChildTokens } from './auth/child-token';

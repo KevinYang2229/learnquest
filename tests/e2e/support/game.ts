@@ -17,7 +17,7 @@ export interface HitArea {
 
 declare global {
   interface Window {
-    __LEARNOPIA_DIAG__?: {
+    __LEARNQUEST_DIAG__?: {
       activeGames(): number;
       listenerCount(): number;
       disposedChannels(): number;
@@ -34,7 +34,7 @@ declare global {
 }
 
 export async function hitAreas(page: Page): Promise<HitArea[]> {
-  return page.evaluate(() => window.__LEARNOPIA_DIAG__?.hitAreas() ?? []);
+  return page.evaluate(() => window.__LEARNQUEST_DIAG__?.hitAreas() ?? []);
 }
 
 /** Screen position of a logical hit area, via the canvas bounding box (FIT scaling). */

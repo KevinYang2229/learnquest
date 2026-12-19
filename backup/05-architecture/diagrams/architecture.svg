@@ -9,7 +9,7 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(32.4 614.4)">
 <title>G</title>
 <polygon fill="white" stroke="transparent" points="-32.4,32.4 -32.4,-614.4 977.9,-614.4 977.9,32.4 -32.4,32.4"/>
-<text text-anchor="middle" x="472.75" y="-555.6" font-family="Noto Sans CJK TC" font-size="28.00">Learnopia｜系統架構總覽</text>
+<text text-anchor="middle" x="472.75" y="-555.6" font-family="Noto Sans CJK TC" font-size="28.00">LearnQuest｜系統架構總覽</text>
 <g id="clust1" class="cluster">
 <title>cluster_ui</title>
 <path fill="#eff6ff" stroke="#dbeafe" d="M78,-430C78,-430 756,-430 756,-430 762,-430 768,-436 768,-442 768,-442 768,-523 768,-523 768,-529 762,-535 756,-535 756,-535 78,-535 78,-535 72,-535 66,-529 66,-523 66,-523 66,-442 66,-442 66,-436 72,-430 78,-430"/>

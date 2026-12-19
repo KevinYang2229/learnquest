@@ -11,7 +11,7 @@ import {
   type HintRequest,
   type HintResponse,
   type LevelListResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import type { ApiClient } from '@/services/api/client';
 
 /** Who is playing, and how to read the current child token (it is renewed while playing). */

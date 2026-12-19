@@ -1,5 +1,5 @@
-import { childInputSchema, type ChildInput, type ChildProfile } from '@learnopia/contracts';
-import { Button, buttonClasses } from '@learnopia/ui';
+import { childInputSchema, type ChildInput, type ChildProfile } from '@learnquest/contracts';
+import { Button, buttonClasses } from '@learnquest/ui';
 import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 

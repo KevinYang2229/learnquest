@@ -1,5 +1,5 @@
-import type { InteractionAction, InteractionSnapshot } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import type { InteractionAction, InteractionSnapshot } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 
 export interface TaskControlsProps {
   market?: boolean;

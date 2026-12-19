@@ -1,4 +1,4 @@
-import { Button } from '@learnopia/ui';
+import { Button } from '@learnquest/ui';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { AdminServices } from './admin-services';
@@ -17,7 +17,7 @@ export function AdminLayout({
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-parent text-ink/70">Learnopia 教材後台</p>
+          <p className="text-parent text-ink/70">LearnQuest 教材後台</p>
           <h1 className="text-2xl font-bold text-ink">{title}</h1>
         </div>
         {services ? (

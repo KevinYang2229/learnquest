@@ -1,4 +1,4 @@
-import type { LevelTask, TaskResponse } from '@learnopia/contracts';
+import type { LevelTask, TaskResponse } from '@learnquest/contracts';
 import type { GameStageProps } from '@/game/bridge/GameStage';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

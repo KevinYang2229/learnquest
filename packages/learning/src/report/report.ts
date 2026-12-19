@@ -1,4 +1,4 @@
-import type { FeedbackCode, SkillReport } from '@learnopia/contracts';
+import type { FeedbackCode, SkillReport } from '@learnquest/contracts';
 import { summarizeSkill, type MasteryAttempt } from '../mastery/mastery';
 
 /** A server-recorded attempt with the skill of its task (from the session's pinned version). */

@@ -3,7 +3,7 @@ import {
   MASTERY_SAMPLE_SIZE,
   type ChildReportResponse,
   type SkillReport,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 
 /** Parent-facing names (LDD skill codes). Unknown codes fall back to the code itself. */
 const SKILL_NAMES: Record<string, string> = {

@@ -1,4 +1,4 @@
-import type { ChildReportResponse } from '@learnopia/contracts';
+import type { ChildReportResponse } from '@learnquest/contracts';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';

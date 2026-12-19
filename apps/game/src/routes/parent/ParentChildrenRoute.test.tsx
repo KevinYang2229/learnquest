@@ -1,4 +1,4 @@
-import type { ChildInput, ChildProfile } from '@learnopia/contracts';
+import type { ChildInput, ChildProfile } from '@learnquest/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';

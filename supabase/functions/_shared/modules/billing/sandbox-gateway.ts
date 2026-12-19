@@ -1,4 +1,4 @@
-import type { PaymentProvider } from '@learnopia/contracts';
+import type { PaymentProvider } from '@learnquest/contracts';
 import { z } from 'zod';
 import type { BillingEvent } from '../../db/ports';
 
@@ -41,7 +41,7 @@ export interface SandboxGateway extends PaymentGateway {
   sign: (event: SandboxEvent, now: Date) => Promise<WebhookDelivery>;
 }
 
-export const SANDBOX_SIGNATURE_HEADER = 'Learnopia-Sandbox-Signature';
+export const SANDBOX_SIGNATURE_HEADER = 'LearnQuest-Sandbox-Signature';
 /** Signed deliveries older or newer than this are rejected (replay protection). */
 export const SIGNATURE_TOLERANCE_SECONDS = 300;
 /** A sandbox subscription period. */

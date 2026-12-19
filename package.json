@@ -1,5 +1,5 @@
 {
-  "name": "learnopia",
+  "name": "learnquest",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.33.0",
@@ -21,9 +21,9 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@learnopia/contracts": "workspace:*",
-    "@learnopia/edge": "workspace:*",
-    "@learnopia/learning": "workspace:*",
+    "@learnquest/contracts": "workspace:*",
+    "@learnquest/edge": "workspace:*",
+    "@learnquest/learning": "workspace:*",
     "@next/eslint-plugin-next": "16.5.3",
     "@playwright/test": "1.66.0",
     "@supabase/supabase-js": "2.120.1",

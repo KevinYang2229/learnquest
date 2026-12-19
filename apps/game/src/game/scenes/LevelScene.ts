@@ -1,4 +1,4 @@
-import type { InteractionAction, LevelTask } from '@learnopia/contracts';
+import type { InteractionAction, LevelTask } from '@learnquest/contracts';
 import {
   createInteraction,
   createSceneScope,
@@ -9,7 +9,7 @@ import {
   type InteractionState,
   type ScenePort,
   type SceneScope,
-} from '@learnopia/game-core';
+} from '@learnquest/game-core';
 import * as Phaser from 'phaser';
 import { GAME_WIDTH, SCENE_KEYS } from '@/game/config/constants';
 import { toCssHex, type PhaserTheme } from '@/game/config/phaser-theme';

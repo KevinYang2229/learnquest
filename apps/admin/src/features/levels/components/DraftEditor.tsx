@@ -1,5 +1,5 @@
-import { loadLevelWithScoring, type SaveDraftRequest } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import { loadLevelWithScoring, type SaveDraftRequest } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 import { useId, useState, type FormEvent } from 'react';
 
 export interface DraftEditorProps {

@@ -3,7 +3,7 @@ import type {
   AdminLevelSummary,
   AdminVersion,
   StaffRole,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { vi } from 'vitest';
 import type { AdminApi } from '@/features/levels/api/admin-api';
 import type { AdminServices } from '@/routes/admin-services';

@@ -51,7 +51,7 @@ create table public.children (
 create index children_family_id_idx on public.children (family_id);
 
 -- Consent policy version currently in force. Must equal CONSENT_POLICY_VERSION in
--- @learnopia/contracts (checked by tests/rls). Changing it requires a new migration.
+-- @learnquest/contracts (checked by tests/rls). Changing it requires a new migration.
 create function private.current_policy_version()
 returns text
 language sql

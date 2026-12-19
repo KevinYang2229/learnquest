@@ -3,7 +3,7 @@ import type {
   DistributeTask,
   InteractionAction,
   OrderTask,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   canSubmit,

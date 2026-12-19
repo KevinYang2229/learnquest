@@ -1,5 +1,5 @@
 import { PAPER, toCssHex } from '@/game/config/phaser-theme';
-import type { InteractionState } from '@learnopia/game-core';
+import type { InteractionState } from '@learnquest/game-core';
 import { fruitAt, trayAt } from './orchard';
 import { bindTapOrDrag, makeZone } from './gestures';
 import { dotGrid, rowLayout, type Rect } from './layout';

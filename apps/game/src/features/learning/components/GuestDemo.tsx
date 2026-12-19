@@ -1,6 +1,6 @@
-import type { FeedbackCode, LevelTask, SceneToHostEvents } from '@learnopia/contracts';
-import { createLevelFlow, reduceLevelFlow } from '@learnopia/game-core';
-import { Button } from '@learnopia/ui';
+import type { FeedbackCode, LevelTask, SceneToHostEvents } from '@learnquest/contracts';
+import { createLevelFlow, reduceLevelFlow } from '@learnquest/game-core';
+import { Button } from '@learnquest/ui';
 import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { VillageAudio } from '../demo/village-audio';
 import { gradeDemo } from '../demo/demo-grader';
@@ -143,7 +143,7 @@ export function GuestDemo() {
       >
         {!Village && (
           <h1 id="demo-title" className="text-3xl font-bold text-brand">
-            Learnopia 數學冒險
+            LearnQuest 數學冒險
           </h1>
         )}
         {Village && (

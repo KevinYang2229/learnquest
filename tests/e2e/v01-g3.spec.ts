@@ -149,7 +149,7 @@ async function visitRing(page: Page) {
   await expect(message).toHaveAttribute('data-walking', 'false', { timeout: 15000 });
 }
 
-const village = (page: Page) => page.evaluate(() => window.__LEARNOPIA_DIAG__?.village());
+const village = (page: Page) => page.evaluate(() => window.__LEARNQUEST_DIAG__?.village());
 
 test('leaving the village releases its game, tweens and listeners', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });

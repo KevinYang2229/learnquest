@@ -1,4 +1,4 @@
-import { completeSessionResponseSchema, type CompleteSessionResponse } from '@learnopia/contracts';
+import { completeSessionResponseSchema, type CompleteSessionResponse } from '@learnquest/contracts';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { RewardResult } from '@/features/rewards/components/RewardResult';

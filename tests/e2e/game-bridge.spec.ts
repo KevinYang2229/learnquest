@@ -10,7 +10,7 @@ interface Diagnostics {
 
 async function readDiagnostics(page: Page): Promise<Diagnostics> {
   return page.evaluate(() => {
-    const diag = window.__LEARNOPIA_DIAG__;
+    const diag = window.__LEARNQUEST_DIAG__;
     if (!diag) throw new Error('Diagnostics are missing: is this the --mode e2e build?');
     return {
       activeGames: diag.activeGames(),

@@ -2,12 +2,12 @@ import { z } from 'zod';
 
 /**
  * Short-lived child token (SECURITY-PRIVACY): HS256 JWT signed with CHILD_TOKEN_SIGNING_KEY,
- * audience "learnopia-child", scope "play", 15 minutes. It never contains or grants the parent's
+ * audience "learnquest-child", scope "play", 15 minutes. It never contains or grants the parent's
  * Supabase JWT, and parent endpoints never accept it.
  */
 export const CHILD_TOKEN_TTL_SECONDS = 15 * 60;
-const ISSUER = 'learnopia';
-const AUDIENCE = 'learnopia-child';
+const ISSUER = 'learnquest';
+const AUDIENCE = 'learnquest-child';
 
 export interface ChildClaims {
   childId: string;

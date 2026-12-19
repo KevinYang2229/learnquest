@@ -1,5 +1,5 @@
-import type { LevelTask, TaskResponse } from '@learnopia/contracts';
-import { grade } from '@learnopia/learning';
+import type { LevelTask, TaskResponse } from '@learnquest/contracts';
+import { grade } from '@learnquest/learning';
 import { describe, expect, it } from 'vitest';
 import { gradeDemo } from '../../apps/game/src/features/learning/demo/demo-grader';
 import { DEMO_ANSWER_KEY, DEMO_LEVEL } from '../../apps/game/src/features/learning/demo/demo-level';

@@ -43,7 +43,7 @@ apps/admin/src/styles/index.css
 共用 index.css 依序匯入 tokens、theme、typography、animations、utilities（不重複匯入 Tailwind）。各 app 的上述入口 CSS：
 ```css
 @import "tailwindcss";
-@import "@learnopia/ui/styles.css";            /* packages/ui 公開 export */
+@import "@learnquest/ui/styles.css";            /* packages/ui 公開 export */
 @source "../../../../packages/ui/components";  /* 相對於 apps/*/src/styles/ */
 ```
 路徑以本節目錄為準，移動入口時須調整。Vite game/admin 使用 @tailwindcss/vite；Next.js marketing 使用 @tailwindcss/postcss 與 postcss.config.mjs。三者安裝 tailwindcss v4 相容版本，T00 鎖定實際版本並提交 lockfile。每個 app 僅匯入一次入口 CSS。不得沿用 v3 的 @tailwind base/components/utilities 或預設要求 tailwind.config.js。

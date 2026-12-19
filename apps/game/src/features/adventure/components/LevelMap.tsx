@@ -1,5 +1,5 @@
-import type { LevelSummary } from '@learnopia/contracts';
-import { buttonClasses } from '@learnopia/ui';
+import type { LevelSummary } from '@learnquest/contracts';
+import { buttonClasses } from '@learnquest/ui';
 
 export interface LevelMapProps {
   levels: readonly LevelSummary[];

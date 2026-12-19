@@ -1,4 +1,4 @@
-import { Button } from '@learnopia/ui';
+import { Button } from '@learnquest/ui';
 import { useEffect, useRef, useState } from 'react';
 import { detectEffectsLevel } from '@/game/config/effects';
 import { downloaded, formatBytes, FrameStats, type FrameSummary } from './frame-stats';

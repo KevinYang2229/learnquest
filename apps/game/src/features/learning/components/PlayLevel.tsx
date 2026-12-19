@@ -3,9 +3,9 @@ import type {
   CreateSessionResponse,
   SceneToHostEvents,
   TaskResponse,
-} from '@learnopia/contracts';
-import { reduceLevelFlow, resumeLevelFlow, type LevelFlowState } from '@learnopia/game-core';
-import { Button } from '@learnopia/ui';
+} from '@learnquest/contracts';
+import { reduceLevelFlow, resumeLevelFlow, type LevelFlowState } from '@learnquest/game-core';
+import { Button } from '@learnquest/ui';
 import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import type { PlayApi } from '@/features/adventure/api/play-api';
 import { ApiFailure } from '@/services/api/client';

@@ -1,5 +1,5 @@
-import type { CreateSessionResponse } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import type { CreateSessionResponse } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { PlayLevel } from '@/features/learning/components/PlayLevel';

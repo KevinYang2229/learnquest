@@ -3,7 +3,7 @@ import {
   MASTERY_MIN_CORRECT,
   MASTERY_SAMPLE_SIZE,
   type SkillReport,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 
 /**
  * Skill mastery for the parent report (LEARNING-ENGINE, DEVELOPMENT-SPEC §3). Pure and

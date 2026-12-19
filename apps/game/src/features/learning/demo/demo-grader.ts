@@ -4,7 +4,7 @@ import type {
   LevelTask,
   ScoringRule,
   TaskResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 
 export interface DemoGrade {
   correct: boolean;

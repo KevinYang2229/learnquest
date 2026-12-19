@@ -1,5 +1,5 @@
-import type { CompleteSessionResponse } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import type { CompleteSessionResponse } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 
 export interface RewardResultProps {
   result: CompleteSessionResponse;

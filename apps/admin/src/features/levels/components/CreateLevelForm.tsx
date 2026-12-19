@@ -1,5 +1,5 @@
-import { createLevelRequestSchema, type CreateLevelRequest } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import { createLevelRequestSchema, type CreateLevelRequest } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 import { useId, useState, type FormEvent } from 'react';
 
 export function CreateLevelForm({

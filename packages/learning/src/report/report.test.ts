@@ -1,4 +1,4 @@
-import { skillReportSchema } from '@learnopia/contracts';
+import { skillReportSchema } from '@learnquest/contracts';
 import { describe, expect, it } from 'vitest';
 import { summarizeSkills, type ReportAttempt } from './report';
 

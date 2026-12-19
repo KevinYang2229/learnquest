@@ -13,14 +13,14 @@ import {
   createSessionResponseSchema,
   hintResponseSchema,
   levelListResponseSchema,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import {
   createAdminStore,
   createApi,
   createChildTokens,
   createParentGateway,
   createPlayStore,
-} from '@learnopia/edge';
+} from '@learnquest/edge';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Json } from '../../supabase/types/database';
 import { admin, cleanup, createParent, env, type TestParent } from '../rls/support';

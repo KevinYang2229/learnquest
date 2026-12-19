@@ -1,4 +1,4 @@
-import type { StaffRole } from '@learnopia/contracts';
+import type { StaffRole } from '@learnquest/contracts';
 import { useEffect, useState } from 'react';
 import { ApiFailure } from '@/services/api/client';
 import type { AdminServices } from './admin-services';

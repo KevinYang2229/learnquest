@@ -1,5 +1,5 @@
-import type { LevelListResponse } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import type { LevelListResponse } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { LevelMap } from '@/features/adventure/components/LevelMap';

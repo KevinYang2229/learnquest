@@ -1,4 +1,4 @@
-import type { VillageStop } from '@learnopia/contracts';
+import type { VillageStop } from '@learnquest/contracts';
 
 const notes = {
   rabbit: [523, 659],

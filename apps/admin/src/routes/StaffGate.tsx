@@ -1,4 +1,4 @@
-import type { StaffRole } from '@learnopia/contracts';
+import type { StaffRole } from '@learnquest/contracts';
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
 import type { AdminServices } from './admin-services';

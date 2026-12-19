@@ -3,7 +3,7 @@ import {
   childProfileSchema,
   type ChildInput,
   type ChildProfile,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import type { ParentDb } from '@/services/supabase';
 
 export type FamilyState = { familyId: null } | { familyId: string; consented: boolean };

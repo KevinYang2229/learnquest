@@ -1,4 +1,4 @@
-import { CONSENT_POLICY_VERSION, childSessionResponseSchema } from '@learnopia/contracts';
+import { CONSENT_POLICY_VERSION, childSessionResponseSchema } from '@learnquest/contracts';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { deleteLevels, grantStaff, publishVersion } from '../support/content-admin';
 import { GAME_E2E_URL } from './support/game';

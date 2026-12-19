@@ -46,7 +46,7 @@ pnpm exec playwright test v01-audit --workers=1
 | `pnpm lint` | 通過，含依賴方向與格式 |
 | `pnpm typecheck` | 通過 |
 | `pnpm test` | 458 項通過，含公開教材契約與判分一致性 |
-| `pnpm --filter @learnopia/game build` | 通過，Vite 提示有壓縮後超過 500 kB 的程式區塊 |
+| `pnpm --filter @learnquest/game build` | 通過，Vite 提示有壓縮後超過 500 kB 的程式區塊 |
 | `pnpm exec playwright test v01-audit --workers=1` | 最終設定 2 項通過 |
 | `pnpm exec playwright test village guest-demo templates game-bridge ui-smoke bundle-secrets --workers=2 --timeout=75000` | 51 項通過，含橫直版、拖曳替代、鍵盤、減少動態效果、靜音與離場 |
 

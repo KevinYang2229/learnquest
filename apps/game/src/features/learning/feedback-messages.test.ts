@@ -1,4 +1,4 @@
-import type { LevelTask } from '@learnopia/contracts';
+import type { LevelTask } from '@learnquest/contracts';
 import { describe, expect, it } from 'vitest';
 import { DEMO_LEVEL } from './demo/demo-level';
 import { feedbackMessage } from './feedback-messages';

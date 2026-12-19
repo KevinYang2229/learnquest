@@ -1,4 +1,4 @@
-import type { LevelListResponse } from '@learnopia/contracts';
+import type { LevelListResponse } from '@learnquest/contracts';
 import type { ChildClaims } from '../../auth/child-token';
 import type { PlayStore } from '../../db/ports';
 import { HttpError } from '../../http/errors';

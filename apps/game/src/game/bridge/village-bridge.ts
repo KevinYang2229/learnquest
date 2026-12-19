@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
-import type { VillageEvents } from '@learnopia/contracts';
-import type { EventBus } from '@learnopia/game-core';
+import type { VillageEvents } from '@learnquest/contracts';
+import type { EventBus } from '@learnquest/game-core';
 import { VillageScene, type VillageOptions } from '../scenes/VillageScene';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config/constants';
 import { readPhaserTheme } from '../config/phaser-theme';

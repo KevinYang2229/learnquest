@@ -7,12 +7,12 @@ import tseslint from 'typescript-eslint';
 // Deep imports into workspace packages are forbidden: use public exports only.
 const deepImportPatterns = [
   {
-    group: ['@learnopia/*/*', '!@learnopia/ui/styles.css'],
+    group: ['@learnquest/*/*', '!@learnquest/ui/styles.css'],
     message: 'Import workspace packages through their public exports only (MODULE-DEPENDENCIES).',
   },
   {
     group: ['**/apps/*/**', '**/packages/*/**'],
-    message: 'No relative paths across apps/packages; use @learnopia/* public exports.',
+    message: 'No relative paths across apps/packages; use @learnquest/* public exports.',
   },
 ];
 
@@ -87,37 +87,37 @@ export default tseslint.config(
   },
   boundary(
     ['packages/contracts/**'],
-    [...react, ...phaser, ...supabase, '@learnopia/*'],
+    [...react, ...phaser, ...supabase, '@learnquest/*'],
     'contracts may only depend on contract primitives (e.g. Zod).',
   ),
   boundary(
     ['packages/learning/**'],
-    [...react, ...phaser, ...supabase, '@learnopia/ui', '@learnopia/game-core'],
+    [...react, ...phaser, ...supabase, '@learnquest/ui', '@learnquest/game-core'],
     'learning is pure functions: contracts only.',
   ),
   boundary(
     ['packages/game-core/**'],
-    [...react, ...supabase, '@learnopia/ui', '@learnopia/learning'],
+    [...react, ...supabase, '@learnquest/ui', '@learnquest/learning'],
     'game-core may depend on contracts and Phaser only.',
   ),
   boundary(
     ['packages/ui/**'],
-    [...phaser, ...supabase, '@learnopia/game-core', '@learnopia/learning'],
+    [...phaser, ...supabase, '@learnquest/game-core', '@learnquest/learning'],
     'ui may depend on React, CSS and public contracts only.',
   ),
   boundary(
     ['apps/marketing/**', 'apps/admin/**'],
-    [...phaser, '@learnopia/game-core', '@learnopia/learning'],
+    [...phaser, '@learnquest/game-core', '@learnquest/learning'],
     'marketing/admin may depend on ui and contracts only.',
   ),
   boundary(
     ['supabase/functions/**'],
-    [...react, ...phaser, '@learnopia/ui', '@learnopia/game-core'],
+    [...react, ...phaser, '@learnquest/ui', '@learnquest/game-core'],
     'Edge functions may depend on contracts, learning and server SDKs only.',
   ),
   boundary(
     ['apps/game/**'],
-    ['@learnopia/learning'],
+    ['@learnquest/learning'],
     'game must not bundle learning/private scoring; official scoring runs on Edge only.',
   ),
   {

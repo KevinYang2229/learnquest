@@ -1,5 +1,5 @@
-import type { BillingStatusResponse } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import type { BillingStatusResponse } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 import { useId, useState } from 'react';
 
 const dateFormat = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'long' });

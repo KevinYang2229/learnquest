@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Learnopia API draft",
+    "title": "LearnQuest API draft",
     "version": "0.2.0"
   },
   "servers": [
@@ -2702,7 +2702,7 @@
     },
     "/billing/webhook": {
       "post": {
-        "description": "Provider callback; no bearer token. The sandbox provider signs `t=<unix>,v1=<hex HMAC-SHA256 of \"t.body\">` in the Learnopia-Sandbox-Signature header (±300 s). Events are deduped by (provider, event id); older events than the last applied one are stale; an event for an unknown subscription is not recorded and answers 409 so the provider retries.",
+        "description": "Provider callback; no bearer token. The sandbox provider signs `t=<unix>,v1=<hex HMAC-SHA256 of \"t.body\">` in the LearnQuest-Sandbox-Signature header (±300 s). Events are deduped by (provider, event id); older events than the last applied one are stale; an event for an unknown subscription is not recorded and answers 409 so the provider retries.",
         "security": [],
         "responses": {
           "200": {

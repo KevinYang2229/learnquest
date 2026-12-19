@@ -4,7 +4,7 @@ import type {
   InteractionStatus,
   LevelTask,
   TaskResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 
 /**
  * Pure interaction models for the three task templates. They hold only what the player did;

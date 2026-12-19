@@ -1,5 +1,5 @@
-import type { AdminLevelDetailResponse, AdminVersion, StaffRole } from '@learnopia/contracts';
-import { Button, buttonClasses } from '@learnopia/ui';
+import type { AdminLevelDetailResponse, AdminVersion, StaffRole } from '@learnquest/contracts';
+import { Button, buttonClasses } from '@learnquest/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { DraftEditor } from '@/features/levels/components/DraftEditor';

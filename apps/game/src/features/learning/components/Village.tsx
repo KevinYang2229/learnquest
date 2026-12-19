@@ -1,9 +1,9 @@
 import { useVillageMusic } from '../demo/village-music';
 import type { ReactNode } from 'react';
 import type { VillageAudio } from '../demo/village-audio';
-import type { VillageEvents, VillageStop } from '@learnopia/contracts';
-import { createEventBus, type EventBus } from '@learnopia/game-core';
-import { Button } from '@learnopia/ui';
+import type { VillageEvents, VillageStop } from '@learnquest/contracts';
+import { createEventBus, type EventBus } from '@learnquest/game-core';
+import { Button } from '@learnquest/ui';
 import { useEffect, useRef, useState } from 'react';
 import starling from '../demo/art/v01-starling-v1.webp';
 import village from '../demo/art/v01-village-v1.webp';
@@ -188,7 +188,7 @@ function WalkableVillage({
     <>
       <div className="village-hud">
         <h1 id="demo-title" className="text-3xl font-bold text-brand">
-          <span className="sr-only">Learnopia 數學冒險 · </span>兔子村
+          <span className="sr-only">LearnQuest 數學冒險 · </span>兔子村
         </h1>
         <div className="village-quest text-child font-bold" data-testid="village-quest">
           <span aria-hidden="true">★</span> 任務 {taskIndex + 1} / {hosts.length}

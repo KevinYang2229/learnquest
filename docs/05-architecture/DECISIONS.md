@@ -4,7 +4,7 @@
 
 | ADR | 決策 | 理由／狀態 |
 |---|---|---|
-| 001 | Learnopia 暫名 | 商標未查核 |
+| 001 | LearnQuest 專案名稱 | 商標未查核 |
 | 002 | pnpm workspace、TypeScript | 共用契約；待 PoC 鎖版本 |
 | 003 | Web/Phaser 2D、App 延後 | 降低驗證成本 |
 | 004 | Supabase 模組化單體 | 避免過早微服務 |
@@ -37,7 +37,7 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
    - 不採 TypeScript 7.x：typescript-eslint 8.76 peer 限 <6.1。
    - 不採 jsdom 30/31：需 Node ≥24.15，與鎖定的 Node 24.14 不符。
 2. 依賴檢查：ESLint no-restricted-imports 檢查 MODULE-DEPENDENCIES 邊界與 deep import；dependency-cruiser（pnpm deps:check，含於 pnpm lint）檢查循環依賴、跨 app、未宣告／無法解析的 import、browser 端引用 content/。已以刻意違規驗證會失敗。
-3. 樣式入口依 v0.4：apps/marketing/src/styles/index.css、apps/game|admin/src/styles/index.css；共用樣式以 `@import '@learnopia/ui/styles.css'` 匯入，`@source` 以相對路徑掃描 packages/ui/components。
+3. 樣式入口依 v0.4：apps/marketing/src/styles/index.css、apps/game|admin/src/styles/index.css；共用樣式以 `@import '@learnquest/ui/styles.css'` 匯入，`@source` 以相對路徑掃描 packages/ui/components。
 4. 內部 packages 以 TypeScript 原始碼作為 exports（無獨立 build）；Next 以 transpilePackages 編譯。
 5. 開發埠：marketing 3200、game 5273、admin 5274；E2E 預覽埠 3100/4173/4174，game e2e build 4175。
 6. apps/marketing/AGENTS.md 由 `next dev` 自動產生，保留不手改。
@@ -57,11 +57,11 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 狀態：採用（T02 實作，待人工審核）。日期：2026-12-17。（原編號 ADR-013）
 背景：GAME-ENGINE 與 FRONTEND-ARCHITECTURE 的事件名稱不一致，後者註明由 T02 定稿。
 決策：
-1. 事件名稱採 GAME-ENGINE，依方向分組（@learnopia/contracts）：場景→React `level:ready`、`task:submit`、`scene:dispose`；React→場景 `task:feedback`、`level:complete`。`FeedbackCode` = `correct` 或 LDD 錯因標籤。
+1. 事件名稱採 GAME-ENGINE，依方向分組（@learnquest/contracts）：場景→React `level:ready`、`task:submit`、`scene:dispose`；React→場景 `task:feedback`、`level:complete`。`FeedbackCode` = `correct` 或 LDD 錯因標籤。
 2. game-core：`createEventBus`、`createGameChannel`（兩方向各一條 bus，編譯期與執行期限制方向）、`createSceneScope`（SHUTDOWN/DESTROY 時 LIFO 釋放 listener、timer，再發 scene:dispose）。
 3. apps/game：Phaser 4.3.0、1280×720、Scale.FIT；`mountGame` bridge 與 React `GameStage`，每次 mount 一個 game；Phaser instance 不進 React state 或 Zustand；Phaser 以 React.lazy 分割。
 4. Phaser 色彩於執行期讀 tokens.css 的 CSS 變數，tokens.css 維持唯一色彩來源。
-5. 洩漏驗證：`vite build --mode e2e` 產生獨立 dist-e2e，暴露唯讀 `window.__LEARNOPIA_DIAG__`（正式 build 不含）；E2E 在場景停止後、bus dispose 前記錄 React→場景 listener 數須為 0，刻意洩漏時測試失敗。Vite 8 同專案僅允許一個 preview，e2e preview 使用 `--bypass-lock`。
+5. 洩漏驗證：`vite build --mode e2e` 產生獨立 dist-e2e，暴露唯讀 `window.__LEARNQUEST_DIAG__`（正式 build 不含）；E2E 在場景停止後、bus dispose 前記錄 React→場景 listener 數須為 0，刻意洩漏時測試失敗。Vite 8 同專案僅允許一個 preview，e2e preview 使用 `--bypass-lock`。
 未完成：提示事件、實機 FPS 與觸控。
 
 ## ADR-017｜T03 分配、比較、排序互動模板
@@ -81,7 +81,7 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 狀態：採用（T04 實作，待人工審核）。日期：2026-12-17。
 決策：
 1. 作答格式：contracts 新增 Zod `taskResponseSchema`，openapi 作答 API 的 `response` 由籠統 object 細化為 `components.schemas.TaskResponse`（oneOf distribute/compare/order）；以 Ajv 對同組樣本比對 Zod 與 openapi，並以編譯期檢查確保 Zod 型別等同事件契約的 `TaskResponse`。
-2. `grade(task, response, privateRule)`（@learnopia/learning，純函式，僅伺服器使用）：先以 Zod 驗證，再檢查 kind 與題型一致、長度／索引／排列符合題目。格式或範圍不合法 → `invalid_response`（不算一次作答，API 應回 400）；私有規則與題目不符 → `rule_mismatch`（教材錯誤，不歸咎孩子）。前端送來的 correct 等額外欄位一律拒絕。
+2. `grade(task, response, privateRule)`（@learnquest/learning，純函式，僅伺服器使用）：先以 Zod 驗證，再檢查 kind 與題型一致、長度／索引／排列符合題目。格式或範圍不合法 → `invalid_response`（不算一次作答，API 應回 400）；私有規則與題目不符 → `rule_mismatch`（教材錯誤，不歸咎孩子）。前端送來的 correct 等額外欄位一律拒絕。
 3. 錯因標籤（LDD 觀察假設，非診斷）：distribute 總數不等於 objects → `quantity`，總數正確但分配錯 → `relation`；compare／order 答錯 → `relation`；`operation` 保留給未來算式題；`unknown` 目前不產生。
 4. 提示：`nextHint(task, priorEvents, request)` 依序給出 task.hints（作者依「具體物件→關係→算式」撰寫）；同一 clientEventId 重送回傳原本那則且不前進；用完回 `no_more_hints`。`countHints` 以伺服器記錄的事件去重計數，不信任前端 hintCount。提示不扣獎勵。
 5. 範圍：熟練度 `summarize` 與推薦 `recommend`（LEARNING-ENGINE）不在 T04，於 T08/T09 依需求實作；新增 learning/src/hints 目錄（LEARNING-ENGINE 已將提示列為學習引擎職責）。
@@ -129,10 +129,10 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 狀態：採用（T07 實作，待人工審核）。日期：2026-12-17。
 背景：T07 驗收為「重送去重、版本固定」。T06 已把 `POST /children` 與兒童短效 token 延到本任務。BACKEND-ARCHITECTURE 要求 Edge 使用 workspace 共用的純函式，不得複製判分。
 決策：
-1. 架構：`supabase/functions` 成為 workspace 套件 `@learnopia/edge`，只有 `.` 一個公開 export。`createApi(deps)` 是與平台無關的 `Request → Response`，依賴兩個 port：`ParentGateway`（用家長 JWT 呼叫 Supabase，受 RLS 約束）和 `PlayStore`（service role，只在伺服器端使用）。`api/index.ts` 是 Deno 入口，用 Zod 驗證環境變數；缺漏時回 500，log 只列出缺少的變數名稱，不印值。
+1. 架構：`supabase/functions` 成為 workspace 套件 `@learnquest/edge`，只有 `.` 一個公開 export。`createApi(deps)` 是與平台無關的 `Request → Response`，依賴兩個 port：`ParentGateway`（用家長 JWT 呼叫 Supabase，受 RLS 約束）和 `PlayStore`（service role，只在伺服器端使用）。`api/index.ts` 是 Deno 入口，用 Zod 驗證環境變數；缺漏時回 500，log 只列出缺少的變數名稱，不印值。
 2. 打包：esbuild 0.28.2 把入口與 workspace 套件（contracts、learning）打成單一 ESM（`dist/api/index.js`，約 24KB，不提交）。Deno 執行的自家程式與 Vitest 測的是同一份。zod 與 supabase-js 改由 Deno 以 `npm:套件@版本` 匯入，版本取自 package.json 的鎖定版本（非精確版本時打包失敗）；全部打包時有 690KB，其中 zod 佔 443KB，無法透過 MCP 部署。pnpm 10 預設不執行 esbuild 的 postinstall；它的二進位檔由 optional dependency 提供，所以在 `pnpm-workspace.yaml` 用 `ignoredBuiltDependencies` 明確記錄這件事。
 3. 路由（/v1）：`POST /children`、`POST /child-sessions`、`GET /levels`、`POST /sessions`、`POST /sessions/:id/attempts`、`POST /sessions/:id/hints`。CORS 只允許 `ALLOWED_ORIGINS` 列出的來源。每個回應都帶 `X-Request-Id`，錯誤格式為 `ApiError {code,message,requestId}`。所有請求與回應都經 contracts 的 Zod schema 驗證，OpenAPI 對應的 components 由 Ajv 測試確認一致。
-4. 兒童 token：家長呼叫 `/child-sessions` 時，伺服器先確認兒童屬於家長的家庭（不屬於或不存在都回 403，不透露存在與否），再簽發 HS256 JWT（WebCrypto）：iss learnopia、aud learnopia-child、scope play、sub 為兒童 id、fam 為家庭 id，15 分鐘到期。簽章金鑰至少 32 bytes，只存在 function secret。
+4. 兒童 token：家長呼叫 `/child-sessions` 時，伺服器先確認兒童屬於家長的家庭（不屬於或不存在都回 403，不透露存在與否），再簽發 HS256 JWT（WebCrypto）：iss learnquest、aud learnquest-child、scope play、sub 為兒童 id、fam 為家庭 id，15 分鐘到期。簽章金鑰至少 32 bytes，只存在 function secret。
 5. 重送去重：attempts 以 unique(session_id, client_event_id) 去重。同一 clientEventId 且內容相同（以 canonical JSON 比較）時，回傳已存的結果；內容不同時回 409 `event_conflict`。去重檢查先於 `session_closed` 檢查，所以結束後重送仍拿得到原結果。`is_first` 由 partial unique index `attempts_first_per_task` 保證每題只有一筆，併發衝突時重試。hint_events 以 event_id 為主鍵去重，提示次數由伺服器記錄，以 learning 的 nextHint／countHints 計算。
 6. 版本固定：session 建立時寫入 `version_id`，之後的判分一律讀這個版本的 private_scoring（以 version id 快取解析後的關卡）。已發布版本由 trigger `guard_published_version` 禁止原地修改（SQLSTATE 55000）；改內容必須發布新版本並移動 `levels.current_version_id`。
 7. 資料庫：新增 levels、level_versions、sessions、attempts、hint_events。五張表都啟用 RLS，且對 anon、authenticated revoke all，只有 Edge 的 service role 能讀寫。advisor 對此提出 INFO「RLS enabled, no policy」，屬刻意設計：兒童沒有 Supabase 帳號，前端不得直接寫入判分資料（AGENTS.md）。家長報告的讀取路徑在 T09 決定。
@@ -175,7 +175,7 @@ Vercel/Cloudflare/Supabase/GitHub Actions 為建議基準，待 PoC、成本及�
 狀態：採用（T09 實作，待人工審核）。日期：2026-12-17。
 背景：T09 驗收為「不足資料與提示排除」。LEARNING-ENGINE：最近 5 筆未提示首次作答、至少 4 筆正確且至少兩種情境才為初步掌握；不足 5 筆為 insufficient，其餘 practicing；只採伺服器確認的首次作答，提示以伺服器事件為準。PRD F05：報告區分練習、首次作答與提示，資料不足標示不足。LDD：錯因標籤僅為觀察假設，報告不宣稱臨床診斷。
 決策：
-1. 純函式：@learnopia/learning 新增 `summarizeSkill`（單一技能的熟練度）與 `summarizeSkills`（依技能彙整報告）。證據只取 `is_first` 且 `hints = 0` 的作答，依伺服器時間取最近 5 筆。「情境」採 T07 已記錄的 `context_key`（題型：分配、比較、排序）。門檻常數 `MASTERY_SAMPLE_SIZE`、`MASTERY_MIN_CORRECT`、`MASTERY_MIN_CONTEXTS` 放在 contracts，learning、Edge 與 UI 共用。
+1. 純函式：@learnquest/learning 新增 `summarizeSkill`（單一技能的熟練度）與 `summarizeSkills`（依技能彙整報告）。證據只取 `is_first` 且 `hints = 0` 的作答，依伺服器時間取最近 5 筆。「情境」採 T07 已記錄的 `context_key`（題型：分配、比較、排序）。門檻常數 `MASTERY_SAMPLE_SIZE`、`MASTERY_MIN_CORRECT`、`MASTERY_MIN_CONTEXTS` 放在 contracts，learning、Edge 與 UI 共用。
 2. 期間：`GET /children/{id}/report?from&to`（ISO 8601，皆可省略），預設最近 30 天，最長 366 天。熟練度使用 `to` 以前的全部證據（期間只影響計數），避免短期間的報告把已累積的證據顯示成「資料不足」。計數只算期間內：首次作答（總數、答對、用了提示）、再試次數、錯因標籤次數；練習摘要另計開始關卡、完成關卡、作答與提示次數。
 3. 權限：家長 JWT 先經 RLS 的 `findOwnChild` 確認是自己家庭的孩子，再以 service role 讀取該孩子的資料。別的家庭的孩子、不存在的 id 或格式錯誤的 id 一律回 403 `forbidden`，不能藉此探測。兒童 token 不能讀報告（401）。回應不含暱稱或作答內容。讀取以 `REPORT_ATTEMPT_LIMIT = 2000` 筆為上限：每個技能只需要最近 5 筆證據。
 4. 不建 skill_progress 表、不新增 migration：報告於讀取時從 attempts、hint_events、sessions 計算。資料量變大時，再於 T14 評估彙總表或索引。
@@ -221,7 +221,7 @@ Tiled collision 物件層使用投影到畫面後呈順時針的凸多邊形，�
 狀態：採用（T12 實作，待人工審核）。日期：2026-12-17。
 背景：T12 驗收為「驗簽、取消、重送」。CROSS-PLATFORM-BILLING 規定 P0 只做 Web sandbox，且供應商待選；伺服器驗證交易與 webhook、去重，處理退款、取消、到期，統一家庭權益，不信任前端；家長重新驗證後才可購買。PRD F07：家長確認價格、可取消，取消後保留免費關卡與紀錄。AGENTS：不得啟用真實收費。
 決策（使用者選擇：供應商中立；近期登入才可購買）：
-1. 供應商中立：以 PaymentGateway 介面隔離供應商，P0 只實作內建模擬供應商（BILLING_PROVIDER=sandbox）。它代替供應商的付款頁與 webhook，用 PAYMENT_WEBHOOK_SECRET 簽章（`Learnopia-Sandbox-Signature: t=<unix>,v1=<HMAC-SHA256("t.body")>`，時間誤差容許 300 秒），再走與 `POST /billing/webhook` 相同的驗簽、去重、套用流程。沒有卡號，也不連外部帳號，不會扣款。選定真實供應商後只需新增 adapter，正式環境不得設定 sandbox。
+1. 供應商中立：以 PaymentGateway 介面隔離供應商，P0 只實作內建模擬供應商（BILLING_PROVIDER=sandbox）。它代替供應商的付款頁與 webhook，用 PAYMENT_WEBHOOK_SECRET 簽章（`LearnQuest-Sandbox-Signature: t=<unix>,v1=<HMAC-SHA256("t.body")>`，時間誤差容許 300 秒），再走與 `POST /billing/webhook` 相同的驗簽、去重、套用流程。沒有卡號，也不連外部帳號，不會扣款。選定真實供應商後只需新增 adapter，正式環境不得設定 sandbox。
 2. 資料：新增 migration（billing_checkouts、subscriptions、payment_events），皆開啟 RLS 並對 anon／authenticated revoke all，只有 Edge API（service role）能存取。`billing_apply_event` 在同一交易內處理：先寫入 payment_events，以 (provider, event_id) 主鍵去重；再依 last_event_at 判斷亂序，較舊的事件標為 stale；收到不認識的訂閱時不記錄，回 409，讓供應商之後重送。每個家庭同時最多一筆 active 訂閱。權益不另存欄位，依「status=active 且 current_period_end > 現在」計算。
 3. 狀態：checkout.completed 建立訂閱；subscription.canceled 只設 cancel_at_period_end，到期前仍可玩付費關卡；expired、refunded 立即失去權益；renewed 延長期間。取消後免費關卡與學習紀錄全部保留。
 4. 重新驗證：購買與取消要求這次登入在 10 分鐘內（RECENT_AUTH_MAX_AGE_SECONDS）。依據是 Supabase access token 的 `amr` 登入時間，先經 auth.getUser 驗證；token 刷新不會延長這個時間。超過時回 403 `reauth_required`，前端寄登入連結回 /parent/billing。同一機制之後可給隱私匯出、刪除（T14）使用。
@@ -272,14 +272,14 @@ GitHub 實跑：Environment `dev` 已建立並填值（值直接由 .env.local �
 
 ## ADR-029｜V01 staging 試玩建置與部署
 狀態：採用。日期：2026-12-18。
-背景：V01 手機試玩原本放在 Cloudflare Pages `learnopia-staging`，其暫存建置腳本未納入版本控制，無法由 repo 重現。使用者改用 `learnquest-staging`，並要求由本工作接手部署。ADR-020 規定 V01 插圖在授權審查前不進 production。
+背景：V01 手機試玩原本放在 舊版 Cloudflare Pages 專案，其暫存建置腳本未納入版本控制，無法由 repo 重現。使用者改用 `learnquest-staging`，並要求由本工作接手部署。ADR-020 規定 V01 插圖在授權審查前不進 production。
 決策：
-1. 新增 Vite `staging` 模式（`pnpm --filter @learnopia/game build:staging`，輸出 dist-staging）：GuestDemo 與 V01 素材同 dev／E2E 模式載入；apps/game/.env.staging 以空值覆蓋 .env.local，家長區與兒童模式維持「未設定」，建置不含任何 Supabase 專案網址或金鑰。
+1. 新增 Vite `staging` 模式（`pnpm --filter @learnquest/game build:staging`，輸出 dist-staging）：GuestDemo 與 V01 素材同 dev／E2E 模式載入；apps/game/.env.staging 以空值覆蓋 .env.local，家長區與兒童模式維持「未設定」，建置不含任何 Supabase 專案網址或金鑰。
 2. 只部署到 Cloudflare Pages 預覽分支（預設 `learnquest-staging` 的 `mobile`），且必須在 Cloudflare Access 之後。Access 應用程式涵蓋 `mobile.learnquest-staging.pages.dev` 與 `*.learnquest-staging.pages.dev`（個別部署網址）。
 3. `node scripts/deploy-staging.mjs` 部署前以未登入請求確認分支網址與萬用網域都導向 Access，否則拒絕；apps/game 或 packages 有未提交變更也拒絕，讓每次部署對應一個 commit。部署後再檢查分支與新部署網址，任一未受保護即刪除該部署。wrangler 以 `pnpm dlx wrangler@4.175.0` 固定版本執行，不加入依賴。
 4. 範圍：這是授權審查前的內部試玩，不是 production；正式部署仍依 CI-CD-PIPELINE 另立任務並經人工核准。
 驗證：staging 建置不含 dev project ref 或 publishable／secret key；Access 設定後，分支網址、個別部署網址與靜態檔皆 302 導向 Access 登入。
-部署：`c4354696`（commit 06585e9）部署至 `learnquest-staging` 的 `mobile` 分支，分支、部署網址與 /demo 未登入皆導向 Access；舊佔位部署 `5366f0ff` 與舊專案 `learnopia-staging` 已依使用者指示刪除。2026-12-18 再部署 `49449f11`（commit 8a92b85，含 ADR-030），分支與部署網址未登入皆導向 Access，staging 建置不含 E2E 診斷與私有答案。
+部署：`c4354696`（commit 06585e9）部署至 `learnquest-staging` 的 `mobile` 分支，分支、部署網址與 /demo 未登入皆導向 Access；舊佔位部署 `5366f0ff` 與舊專案 已依使用者指示刪除。2026-12-18 再部署 `49449f11`（commit 8a92b85，含 ADR-030），分支與部署網址未登入皆導向 Access，staging 建置不含 E2E 診斷與私有答案。
 未完成：實機完成三題與小星仔孵化仍待人工驗收。
 
 ## ADR-030｜V01 G3 工程驗收：特效預算、村莊清理診斷與私有答案檢查
@@ -382,3 +382,9 @@ PlayLevel 還是 T03 的佔位版面，改成一頁式版面屬於 V01 通過後
 未完成：
 - 無頭 Chromium 使用軟體 WebGL 時，sticky 列蓋過畫布後，截圖中的畫布有一塊沒有重繪；拿掉 sticky 就不會出現。改用 GPU（ANGLE Metal）的 Chromium 重測則畫面完整，判斷是無頭環境的繪圖問題。
 - 正式兒童關卡目前不在 staging 上，實機確認待兒童模式可以在測試環境使用時補做。
+
+## ADR-034｜統一 LearnQuest 名稱
+
+介面使用 LearnQuest，工作區與套件使用 `learnquest` 和 `@learnquest/*`，瀏覽器診斷使用 `__LEARNQUEST_DIAG__`。備份壓縮檔只改檔名，保留原始封存內容。
+
+兒童憑證的簽發者與受眾改為 `learnquest` 和 `learnquest-child`。更新 API 時須同步更新簽發與驗證端，舊憑證需重新簽發。沙盒付款測試使用 `LearnQuest-Sandbox-Signature`。此變更不遷移資料庫或修改權限。

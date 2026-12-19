@@ -3,7 +3,7 @@ import type {
   CreateSessionResponse,
   LevelTask,
   TaskResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

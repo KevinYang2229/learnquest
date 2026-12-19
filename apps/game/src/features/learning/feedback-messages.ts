@@ -1,4 +1,4 @@
-import type { FeedbackCode, LevelTask } from '@learnopia/contracts';
+import type { FeedbackCode, LevelTask } from '@learnquest/contracts';
 
 /**
  * Encouraging, non-shaming feedback text (LDD, GAME-UX). Never states the answer; text always

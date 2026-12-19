@@ -6,7 +6,7 @@ import {
   RECENT_AUTH_MAX_AGE_SECONDS,
   sandboxCompleteResponseSchema,
   webhookResponseSchema,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApi } from '../../app';
 import { createChildTokens, type ChildTokens } from '../../auth/child-token';

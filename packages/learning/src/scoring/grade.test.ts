@@ -4,7 +4,7 @@ import type {
   LevelTask,
   OrderTask,
   ScoringRule,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { describe, expect, it } from 'vitest';
 import { grade } from './grade';
 

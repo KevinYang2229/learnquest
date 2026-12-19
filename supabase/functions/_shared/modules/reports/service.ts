@@ -4,9 +4,9 @@ import {
   REPORT_DEFAULT_DAYS,
   REPORT_MAX_DAYS,
   type ChildReportResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { z } from 'zod';
-import { summarizeSkills, type ReportAttempt } from '@learnopia/learning';
+import { summarizeSkills, type ReportAttempt } from '@learnquest/learning';
 import type { ParentGateway, PlayStore } from '../../db/ports';
 import { HttpError } from '../../http/errors';
 

@@ -1,4 +1,4 @@
-import { loadLevelWithScoring, parseLevel } from '@learnopia/contracts';
+import { loadLevelWithScoring, parseLevel } from '@learnquest/contracts';
 import { describe, expect, it } from 'vitest';
 import { readFixture } from '../support/content-fixtures';
 

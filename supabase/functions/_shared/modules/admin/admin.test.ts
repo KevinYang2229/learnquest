@@ -7,7 +7,7 @@ import {
   publishVersionResponseSchema,
   saveDraftResponseSchema,
   versionTransitionResponseSchema,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApi } from '../../app';
 import { createChildTokens } from '../../auth/child-token';

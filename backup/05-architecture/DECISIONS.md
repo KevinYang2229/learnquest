@@ -4,7 +4,7 @@
 
 | ADR | 決策 | 理由／狀態 |
 |---|---|---|
-| 001 | Learnopia 暫名 | 商標未查核 |
+| 001 | LearnQuest 專案名稱 | 商標未查核 |
 | 002 | pnpm workspace、TypeScript | 共用契約；待 PoC 鎖版本 |
 | 003 | Web/Phaser 2D、App 延後 | 降低驗證成本 |
 | 004 | Supabase 模組化單體 | 避免過早微服務 |

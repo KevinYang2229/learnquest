@@ -1,5 +1,5 @@
 import { paintOrchard } from './orchard';
-import type { LevelTask } from '@learnopia/contracts';
+import type { LevelTask } from '@learnquest/contracts';
 import { createCompareView } from './compare-view';
 import { createDistributeView } from './distribute-view';
 import { createOrderView } from './order-view';

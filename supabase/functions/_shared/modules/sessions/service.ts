@@ -3,7 +3,7 @@ import {
   FIRST_COMPLETION_STARS,
   type CompleteSessionResponse,
   type CreateSessionResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import type { ChildClaims } from '../../auth/child-token';
 import type { PlayStore, SessionRecord } from '../../db/ports';
 import { HttpError } from '../../http/errors';

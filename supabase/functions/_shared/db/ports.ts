@@ -4,7 +4,7 @@ import type {
   FeedbackCode,
   PaymentProvider,
   SubscriptionStatus,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 
 /**
  * Data access used by the API. Parent operations run with the parent's JWT (RLS enforces

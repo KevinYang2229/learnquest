@@ -1,4 +1,4 @@
-import { villageStop as stop } from '@learnopia/contracts';
+import { villageStop as stop } from '@learnquest/contracts';
 import { GAME_WIDTH } from '../config/constants';
 import { z } from 'zod';
 import source from '@/features/learning/demo/art/v01-map-v1.json';

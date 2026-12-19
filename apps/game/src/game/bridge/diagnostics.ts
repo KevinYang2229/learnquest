@@ -1,4 +1,4 @@
-import type { GameChannel } from '@learnopia/game-core';
+import type { GameChannel } from '@learnquest/game-core';
 import type { EffectsLevel } from '@/game/config/effects';
 import type { HitArea } from '@/game/scenes/templates';
 
@@ -35,7 +35,7 @@ export interface DiagnosticsSource {
 
 declare global {
   interface Window {
-    __LEARNOPIA_DIAG__?: GameDiagnostics;
+    __LEARNQUEST_DIAG__?: GameDiagnostics;
   }
 }
 
@@ -64,7 +64,7 @@ const villages = new Set<VillageProbe>();
 const villageTeardowns: VillageTeardown[] = [];
 
 function install(): void {
-  window.__LEARNOPIA_DIAG__ ??= {
+  window.__LEARNQUEST_DIAG__ ??= {
     activeGames: () => channels.size,
     listenerCount: () => [...channels].reduce((sum, c) => sum + c.listenerCount(), 0),
     disposedChannels: () => disposed,

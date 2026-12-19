@@ -1,4 +1,4 @@
-import type { AdminLevelSummary } from '@learnopia/contracts';
+import type { AdminLevelSummary } from '@learnquest/contracts';
 import { Link } from 'react-router';
 
 const GRADE = { 2: '小二', 3: '小三' } as const;

@@ -11,13 +11,13 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
-      '@learnopia/contracts':
+      '@learnquest/contracts':
         specifier: workspace:*
         version: link:packages/contracts
-      '@learnopia/edge':
+      '@learnquest/edge':
         specifier: workspace:*
         version: link:supabase/functions
-      '@learnopia/learning':
+      '@learnquest/learning':
         specifier: workspace:*
         version: link:packages/learning
       '@next/eslint-plugin-next':
@@ -65,10 +65,10 @@ importers:
 
   apps/admin:
     dependencies:
-      '@learnopia/contracts':
+      '@learnquest/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@learnopia/ui':
+      '@learnquest/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@supabase/supabase-js':
@@ -123,13 +123,13 @@ importers:
 
   apps/game:
     dependencies:
-      '@learnopia/contracts':
+      '@learnquest/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@learnopia/game-core':
+      '@learnquest/game-core':
         specifier: workspace:*
         version: link:../../packages/game-core
-      '@learnopia/ui':
+      '@learnquest/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@supabase/supabase-js':
@@ -187,10 +187,10 @@ importers:
 
   apps/marketing:
     dependencies:
-      '@learnopia/contracts':
+      '@learnquest/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@learnopia/ui':
+      '@learnquest/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       next:
@@ -237,7 +237,7 @@ importers:
 
   packages/game-core:
     dependencies:
-      '@learnopia/contracts':
+      '@learnquest/contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
@@ -247,7 +247,7 @@ importers:
 
   packages/learning:
     dependencies:
-      '@learnopia/contracts':
+      '@learnquest/contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
@@ -284,10 +284,10 @@ importers:
 
   supabase/functions:
     dependencies:
-      '@learnopia/contracts':
+      '@learnquest/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@learnopia/learning':
+      '@learnquest/learning':
         specifier: workspace:*
         version: link:../../packages/learning
       '@supabase/supabase-js':

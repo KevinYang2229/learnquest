@@ -1,4 +1,4 @@
-import { loadLevelWithScoring, type Level, type ScoringRules } from '@learnopia/contracts';
+import { loadLevelWithScoring, type Level, type ScoringRules } from '@learnquest/contracts';
 import { HttpError } from '../../http/errors';
 
 export interface PinnedLevel {

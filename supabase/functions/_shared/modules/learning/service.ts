@@ -2,8 +2,8 @@ import {
   attemptRequestSchema,
   hintRequestSchema,
   type AttemptResponse,
-} from '@learnopia/contracts';
-import { countHints, grade, nextHint } from '@learnopia/learning';
+} from '@learnquest/contracts';
+import { countHints, grade, nextHint } from '@learnquest/learning';
 import type { ChildClaims } from '../../auth/child-token';
 import type { AttemptRecord, HintRecord, PlayStore, SessionRecord } from '../../db/ports';
 import { HttpError } from '../../http/errors';

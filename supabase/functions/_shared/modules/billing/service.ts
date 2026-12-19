@@ -8,7 +8,7 @@ import {
   type CheckoutResponse,
   type SandboxCompleteResponse,
   type WebhookResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 import type {
   ApplyEventOutcome,
   BillingStore,

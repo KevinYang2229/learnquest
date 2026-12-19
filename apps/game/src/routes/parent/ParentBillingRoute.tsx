@@ -1,5 +1,5 @@
-import type { BillingStatusResponse } from '@learnopia/contracts';
-import { Button, buttonClasses } from '@learnopia/ui';
+import type { BillingStatusResponse } from '@learnquest/contracts';
+import { Button, buttonClasses } from '@learnquest/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { BillingPanel } from '@/features/billing/components/BillingPanel';

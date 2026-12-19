@@ -1,4 +1,4 @@
-import type { Level, ScoringRules } from '@learnopia/contracts';
+import type { Level, ScoringRules } from '@learnquest/contracts';
 
 /**
  * Public guest demo (F01). Explicitly whitelisted public data (PROJECT-STRUCTURE): it is NOT

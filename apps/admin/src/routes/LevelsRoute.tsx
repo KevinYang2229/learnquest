@@ -1,4 +1,4 @@
-import type { AdminLevelSummary, StaffRole } from '@learnopia/contracts';
+import type { AdminLevelSummary, StaffRole } from '@learnquest/contracts';
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { CreateLevelForm } from '@/features/levels/components/CreateLevelForm';

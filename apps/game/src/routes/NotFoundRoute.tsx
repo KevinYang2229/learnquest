@@ -1,4 +1,4 @@
-import { buttonClasses } from '@learnopia/ui';
+import { buttonClasses } from '@learnquest/ui';
 import { Link } from 'react-router';
 
 export function NotFoundRoute() {

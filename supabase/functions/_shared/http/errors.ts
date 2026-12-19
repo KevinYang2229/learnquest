@@ -1,4 +1,4 @@
-import type { ApiErrorCode } from '@learnopia/contracts';
+import type { ApiErrorCode } from '@learnquest/contracts';
 
 const STATUS: Record<ApiErrorCode, number> = {
   invalid_request: 400,

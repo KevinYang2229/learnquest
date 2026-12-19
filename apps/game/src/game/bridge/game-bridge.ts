@@ -1,4 +1,4 @@
-import { createGameChannel, type HostPort } from '@learnopia/game-core';
+import { createGameChannel, type HostPort } from '@learnquest/game-core';
 import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '@/game/config/constants';
 import { readPhaserTheme } from '@/game/config/phaser-theme';

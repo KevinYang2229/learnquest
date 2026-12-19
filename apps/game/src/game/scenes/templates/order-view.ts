@@ -1,4 +1,4 @@
-import type { OrderDirection } from '@learnopia/contracts';
+import type { OrderDirection } from '@learnquest/contracts';
 
 import { PAPER, toCssHex } from '@/game/config/phaser-theme';
 import { fruitAt, trayAt } from './orchard';

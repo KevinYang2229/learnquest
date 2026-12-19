@@ -4,7 +4,7 @@ import {
   type LevelTask,
   type ScoringRule,
   type TaskResponse,
-} from '@learnopia/contracts';
+} from '@learnquest/contracts';
 
 /**
  * - invalid_response: malformed, wrong kind for the task, or out of range for this task.

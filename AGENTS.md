@@ -1,4 +1,4 @@
-# Learnopia — AI coding agent instructions
+# LearnQuest — AI coding agent instructions
 先讀 README、MVP-SCOPE、PRD、DECISIONS，再讀任務對應規格。既有建議書為背景；本套 v0.6 契約優先，遇到衝突停止並記錄 ADR，不自行擴大範圍。
 - 每次只做一個 backlog ID；先列變更檔案、驗收與測試，完成後回報實際執行結果及未完成事項。
 - TypeScript strict；pnpm workspace；不得使用 any 逃避型別；Zod 驗證外部輸入；不得將秘密或真實兒童資料寫入 repo。

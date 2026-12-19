@@ -1,5 +1,5 @@
 {
-  "name": "@learnopia/game",
+  "name": "@learnquest/game",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,9 +13,9 @@
     "build:staging": "vite build --mode staging --outDir dist-staging"
   },
   "dependencies": {
-    "@learnopia/contracts": "workspace:*",
-    "@learnopia/game-core": "workspace:*",
-    "@learnopia/ui": "workspace:*",
+    "@learnquest/contracts": "workspace:*",
+    "@learnquest/game-core": "workspace:*",
+    "@learnquest/ui": "workspace:*",
     "@supabase/supabase-js": "2.120.1",
     "phaser": "4.3.0",
     "react": "19.3.1",

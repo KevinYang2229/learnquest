@@ -1,4 +1,4 @@
-import { apiErrorSchema, type ApiErrorCode } from '@learnopia/contracts';
+import { apiErrorSchema, type ApiErrorCode } from '@learnquest/contracts';
 import { z } from 'zod';
 
 /** A failed API call: the server's error code, or network / bad_response on the client side. */

@@ -1,4 +1,4 @@
-import { Button } from '@learnopia/ui';
+import { Button } from '@learnquest/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Navigate, Outlet, useNavigate } from 'react-router';
 import { createPlayApi, type ChildCredentials } from '@/features/adventure/api/play-api';

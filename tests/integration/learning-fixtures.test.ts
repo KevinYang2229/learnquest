@@ -1,5 +1,5 @@
-import { loadLevelWithScoring } from '@learnopia/contracts';
-import { grade } from '@learnopia/learning';
+import { loadLevelWithScoring } from '@learnquest/contracts';
+import { grade } from '@learnquest/learning';
 import { describe, expect, it } from 'vitest';
 import { readFixture } from '../support/content-fixtures';
 

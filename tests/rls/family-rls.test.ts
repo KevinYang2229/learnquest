@@ -1,4 +1,4 @@
-import { CONSENT_POLICY_VERSION } from '@learnopia/contracts';
+import { CONSENT_POLICY_VERSION } from '@learnquest/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { admin, anonClient, cleanup, createParent, env, type TestParent } from './support';
 

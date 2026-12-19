@@ -1,5 +1,5 @@
-import { CONSENT_POLICY_VERSION } from '@learnopia/contracts';
-import { Button, buttonClasses } from '@learnopia/ui';
+import { CONSENT_POLICY_VERSION } from '@learnquest/contracts';
+import { Button, buttonClasses } from '@learnquest/ui';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 

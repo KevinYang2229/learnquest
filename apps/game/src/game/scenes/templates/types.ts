@@ -1,5 +1,5 @@
-import type { InteractionAction } from '@learnopia/contracts';
-import type { InteractionState } from '@learnopia/game-core';
+import type { InteractionAction } from '@learnquest/contracts';
+import type { InteractionState } from '@learnquest/game-core';
 import type * as Phaser from 'phaser';
 import type { PhaserTheme } from '@/game/config/phaser-theme';
 import type { Rect } from './layout';

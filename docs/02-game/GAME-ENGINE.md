@@ -6,4 +6,4 @@ Phaser scenes：Boot（載入）、Map（選關）、Level（通用模板）、R
 
 React HUD、對話框及無障礙替代操作使用共用 Tailwind CSS v4 元件；場景 sprite、粒子、文字及碰撞由 Phaser 控制。不得依賴 DOM CSS 決定遊戲座標或判分。
 
-事件契約定稿（T02 ADR-016、T03 ADR-017）：場景→React level:ready、interaction:state、task:submit、scene:dispose；React→場景 task:start、interaction:action、task:feedback、level:complete。型別在 @learnopia/contracts，bus、scene 清理與互動模型在 @learnopia/game-core。
+事件契約定稿（T02 ADR-016、T03 ADR-017）：場景→React level:ready、interaction:state、task:submit、scene:dispose；React→場景 task:start、interaction:action、task:feedback、level:complete。型別在 @learnquest/contracts，bus、scene 清理與互動模型在 @learnquest/game-core。

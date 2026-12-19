@@ -1,5 +1,5 @@
 /**
- * Public entry of @learnopia/game-core — reusable game logic.
+ * Public entry of @learnquest/game-core — reusable game logic.
  * Must not depend on React, learning private scoring, DB, Auth or billing.
  */
 export {

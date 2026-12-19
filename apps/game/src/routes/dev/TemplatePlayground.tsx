@@ -1,5 +1,5 @@
-import type { SceneToHostEvents } from '@learnopia/contracts';
-import { Button } from '@learnopia/ui';
+import type { SceneToHostEvents } from '@learnquest/contracts';
+import { Button } from '@learnquest/ui';
 import { lazy, Suspense, useState } from 'react';
 import { DEMO_LEVEL } from '@/features/learning/demo/demo-level';
 

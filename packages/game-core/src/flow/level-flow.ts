@@ -1,4 +1,4 @@
-import type { FeedbackCode } from '@learnopia/contracts';
+import type { FeedbackCode } from '@learnquest/contracts';
 
 /**
  * Level flow (GAME-ENGINE): INTRO → INTERACT → CHECK → FEEDBACK → COMPLETE.

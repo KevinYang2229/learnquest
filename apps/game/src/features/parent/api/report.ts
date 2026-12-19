@@ -1,4 +1,4 @@
-import { childReportResponseSchema, type ChildReportResponse } from '@learnopia/contracts';
+import { childReportResponseSchema, type ChildReportResponse } from '@learnquest/contracts';
 import type { ApiClient } from '@/services/api/client';
 
 /** GET /children/{id}/report with the parent's JWT (default range: the last 30 days). */

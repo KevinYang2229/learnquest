@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import '@/styles/index.css';
 
 export const metadata: Metadata = {
-  title: 'Learnopia｜兒童數學冒險',
+  title: 'LearnQuest｜兒童數學冒險',
   description: '小二、小三數學文字題互動冒險。',
 };
 

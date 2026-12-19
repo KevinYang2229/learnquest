@@ -1,4 +1,4 @@
-import type { Level } from '@learnopia/contracts';
+import type { Level } from '@learnquest/contracts';
 
 const TYPE = { distribute: '平均分配', compare: '比較', order: '排序' } as const;
 

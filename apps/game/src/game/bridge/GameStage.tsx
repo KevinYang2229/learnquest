@@ -1,5 +1,5 @@
-import type { InteractionSnapshot, LevelTask, SceneToHostEvents } from '@learnopia/contracts';
-import type { TaskFeedback } from '@learnopia/game-core';
+import type { InteractionSnapshot, LevelTask, SceneToHostEvents } from '@learnquest/contracts';
+import type { TaskFeedback } from '@learnquest/game-core';
 import { useEffect, useRef, useState } from 'react';
 import { TaskControls } from '@/features/learning/components/TaskControls';
 import { mountGame, type GameHandle, type MountGameOptions } from './game-bridge';
