@@ -82,6 +82,8 @@ export function fakeServices(
   } satisfies AdminApi;
   const services: AdminServices = {
     auth: {
+      signIn: vi.fn(() => Promise.resolve({ ok: true as const })),
+      setPassword: vi.fn(() => Promise.resolve(true)),
       sendLink: vi.fn(() => Promise.resolve({ ok: true as const })),
       signOut: vi.fn(() => Promise.resolve()),
       accessToken: () => Promise.resolve('staff-jwt'),

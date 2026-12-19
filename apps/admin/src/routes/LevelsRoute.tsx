@@ -5,6 +5,7 @@ import { CreateLevelForm } from '@/features/levels/components/CreateLevelForm';
 import { LevelTable } from '@/features/levels/components/LevelTable';
 import { AdminLayout } from './AdminLayout';
 import { useAdminServices, type AdminServices } from './admin-services';
+import { PasswordSettings } from '@/features/auth/components/PasswordSettings';
 import { StaffGate } from './StaffGate';
 
 function Levels({ services, roles }: { services: AdminServices; roles: StaffRole[] }) {
@@ -29,6 +30,7 @@ function Levels({ services, roles }: { services: AdminServices; roles: StaffRole
       <p className="text-parent" data-testid="staff-roles">
         你的角色：{roles.map((r) => (r === 'editor' ? '編輯' : '審核者')).join('、')}
       </p>
+      <PasswordSettings auth={services.auth} />
       {failed ? (
         <p role="alert" className="text-parent">
           目前無法載入關卡。
