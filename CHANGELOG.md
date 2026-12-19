@@ -1,3 +1,6 @@
+# CI 的 E2E 改為單一 worker｜2026-12-19
+- 修正 CI 間歇失敗：CI 機器沒有 GPU，兩個 worker 同時跑遊戲頁面會搶 CPU，使 templates.spec、play.spec 逾時。CI 改為 1 個 worker，本機不變。
+
 # T11 實作計畫草案｜2026-12-19
 - 新增 docs/07-management/T11-PLAN.md：10 關試用與市場驗證的目標、門檻、現有缺口、工作分解（T11-A～H）、待決策事項（D1～D7）、建議順序與粗估工時。
 - 只是計畫，T11 仍等待 V01 通過，未開始實作。

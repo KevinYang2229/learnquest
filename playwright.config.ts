@@ -9,6 +9,9 @@ export default defineConfig({
   testDir: './tests/e2e',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // CI has no GPU: WebGL runs in SwiftShader and two parallel game pages starve the 4-vCPU runner
+  // (clicks took ~2s and canvas specs timed out). One worker keeps CI deterministic.
+  ...(process.env.CI ? { workers: 1 } : {}),
   reporter: process.env.CI ? 'github' : 'list',
   use: { trace: 'on-first-retry' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
