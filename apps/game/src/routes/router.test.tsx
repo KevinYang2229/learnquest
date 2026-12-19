@@ -18,6 +18,14 @@ describe('game routes', () => {
     expect(router.state.location.pathname).toBe('/demo');
   });
 
+  it('the demo intro links to the parent area', async () => {
+    renderAt('/demo');
+    expect(await screen.findByRole('link', { name: '家長區' })).toHaveAttribute(
+      'href',
+      '/parent/children',
+    );
+  });
+
   it('shows a friendly not-found page with a way back', async () => {
     renderAt('/nope');
     expect(await screen.findByRole('heading', { name: '找不到這一頁' })).toBeInTheDocument();

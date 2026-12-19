@@ -40,6 +40,16 @@ afterEach(() => {
 });
 
 describe('GuestDemo', () => {
+  it('shows the parent entry in the village toolbar only before a task starts', async () => {
+    const user = userEvent.setup();
+    render(<GuestDemo introFooter={<a href="/parent/children">家長區</a>} />);
+    const entry = await screen.findByRole('link', { name: '家長區' });
+    expect(entry.closest('.village-hud')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: '開始冒險' }));
+    expect(await screen.findByTestId('game-stage')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '家長區' })).not.toBeInTheDocument();
+  });
+
   it('plays the whole level without login: wrong → feedback → hint → right → next → complete', async () => {
     const user = userEvent.setup();
     const setItem = vi.spyOn(Storage.prototype, 'setItem');

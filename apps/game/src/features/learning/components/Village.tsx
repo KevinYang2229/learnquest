@@ -45,6 +45,8 @@ interface VillageProps {
   audio?: VillageAudio | null;
   settings?: ReactNode;
   effectsToggle?: ReactNode;
+  /** Extra toolbar control before the sound toggles (the demo's parent entry). */
+  hudExtra?: ReactNode;
   backdrop?: boolean;
   taskIndex?: number;
   accept?: () => void;
@@ -54,6 +56,7 @@ export default function Village({
   companion = false,
   audio = null,
   effectsToggle,
+  hudExtra,
   settings,
   backdrop = false,
   taskIndex = 0,
@@ -76,6 +79,7 @@ export default function Village({
     <WalkableVillage
       companion={companion}
       effectsToggle={effectsToggle}
+      hudExtra={hudExtra}
       audio={audio}
       settings={settings}
       taskIndex={taskIndex}
@@ -88,6 +92,7 @@ function WalkableVillage({
   companion,
   audio,
   effectsToggle,
+  hudExtra,
   settings,
   taskIndex,
   accept,
@@ -96,6 +101,7 @@ function WalkableVillage({
   audio: VillageAudio | null;
   settings: ReactNode;
   effectsToggle: ReactNode;
+  hudExtra: ReactNode;
   taskIndex: number;
   accept: () => void;
 }) {
@@ -194,6 +200,7 @@ function WalkableVillage({
           <span aria-hidden="true">★</span> 任務 {taskIndex + 1} / {hosts.length}
           <span className="village-objective">找{labels[active]}</span>
         </div>
+        {hudExtra}
         {effectsToggle}
         {musicToggle}
         <Button

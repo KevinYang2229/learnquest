@@ -129,7 +129,7 @@
   outline: 3px solid var(--lp-success);
   outline-offset: 1px;
 }
-.village-hud button:focus-visible,
+.village-hud :is(button, a):focus-visible,
 .village-map button:focus-visible,
 .forest-panel:has(.village-map) > button:focus-visible {
   outline: 3px solid white;
@@ -209,7 +209,7 @@
   .village-message .village-icon {
     width: 42px;
   }
-  .village-hud button {
+  .village-hud :is(button, a) {
     flex: 1 0 auto;
     padding-inline: 6px;
   }
@@ -231,7 +231,7 @@
   .village-quest {
     margin-right: auto;
   }
-  .village-hud button {
+  .village-hud :is(button, a) {
     flex: none;
     padding-inline: 8px;
   }
@@ -309,5 +309,32 @@
 @media (max-height: 540px) {
   .village-message .starling-art {
     width: 38px;
+  }
+}
+
+/*
+ * The demo's parent entry joins the toolbar on the intro (DemoRoute). Where the toolbar
+ * has no room for a fourth pill (tablets, and short desktops where the village keeps its
+ * 740px minimum), it tightens instead of wrapping: the one-screen layout keeps its height.
+ * Scoped to the entry, so the toolbar during play is unchanged.
+ */
+@media (min-width: 761px) and (max-width: 960px), (min-width: 961px) and (max-height: 805px) {
+  .village-hud:has([data-demo-pill]) {
+    gap: 8px;
+  }
+  .forest-demo .village-hud:has([data-demo-pill]) :is(button, a) {
+    padding-inline: 0.75rem;
+  }
+}
+@media (min-width: 761px) and (max-width: 960px), (min-width: 961px) and (max-height: 705px) {
+  .village-hud:has([data-demo-pill]) .village-quest {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .village-hud:has([data-demo-pill]) .village-objective {
+    padding-left: 6px;
+  }
+  .village-hud:has([data-demo-pill]) .village-quest > span:first-child {
+    display: none;
   }
 }

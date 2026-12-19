@@ -27,6 +27,12 @@
   font-size: 1.25rem;
   padding-inline: clamp(0.6rem, 2vw, 1.5rem);
 }
+/* A link styled as a toolbar pill (the parent entry): parent-size text, so it stays compact. */
+.forest-demo :where([data-demo-pill]) {
+  border-radius: 2rem;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--lp-brand) 30%, transparent);
+  padding-inline: 1rem;
+}
 .forest-demo [data-testid='primary-button'] {
   padding-inline: 3rem;
 }

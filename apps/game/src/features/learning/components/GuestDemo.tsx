@@ -1,7 +1,16 @@
 import type { FeedbackCode, LevelTask, SceneToHostEvents } from '@learnquest/contracts';
 import { createLevelFlow, reduceLevelFlow } from '@learnquest/game-core';
 import { Button } from '@learnquest/ui';
-import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { VillageAudio } from '../demo/village-audio';
 import { gradeDemo } from '../demo/demo-grader';
 import { DEMO_ANSWER_KEY, DEMO_LEVEL } from '../demo/demo-level';
@@ -38,7 +47,12 @@ function marketFeedback(task: LevelTask, code: FeedbackCode): string {
  * Guest demo (F01, T05): play one public level without logging in.
  * Nothing is stored (no localStorage/sessionStorage/cookies) and no rewards are granted.
  */
-export function GuestDemo() {
+export interface GuestDemoProps {
+  /** The parent-area entry: in the village toolbar, or under the intro without the village. */
+  introFooter?: ReactNode;
+}
+
+export function GuestDemo({ introFooter }: GuestDemoProps = {}) {
   const [audio] = useState(() => (preview ? new VillageAudio() : null));
   const [sound, setSound] = useState<'off' | 'on' | 'unavailable'>('off');
   const [volume, setVolume] = useState(0.35);
@@ -135,6 +149,8 @@ export function GuestDemo() {
     if (flow.feedback) audio?.play(flow.feedback.correct ? 'correct' : 'retry');
   }, [audio, flow.feedback]);
 
+  // Before the first task only: never while a child plays or walks back between tasks.
+  const showIntroFooter = flow.phase === 'intro' && !visiting;
   if (flow.phase === 'intro' || visiting || !task) {
     return (
       <section
@@ -151,6 +167,7 @@ export function GuestDemo() {
             <Village
               companion={companion}
               effectsToggle={toggle}
+              hudExtra={showIntroFooter ? introFooter : undefined}
               audio={audio}
               settings={settings}
               taskIndex={flow.taskIndex}
@@ -176,6 +193,7 @@ export function GuestDemo() {
           {visiting ? '直接開始下一題' : '開始冒險'}
         </Button>
         <p className="text-parent">試玩不需要登入，也不會保存任何紀錄。</p>
+        {!Village && showIntroFooter && introFooter}
       </section>
     );
   }
