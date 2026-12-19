@@ -65,3 +65,23 @@ export async function deleteTestUsers(): Promise<void> {
   const admin = adminClient();
   for (const id of createdUsers.splice(0)) await admin.auth.admin.deleteUser(id);
 }
+
+/** The family PIN the E2E helpers set and type (ADR-035). */
+export const TEST_PARENT_PIN = '2468';
+
+/** Gives the family a PIN through the service role, as if the parent had set it before. */
+export async function presetParentPin(familyId: string, pin = TEST_PARENT_PIN): Promise<void> {
+  const { error } = await adminClient().rpc('set_family_pin', {
+    p_family_id: familyId,
+    p_pin: pin,
+    p_replace: true,
+  });
+  if (error) throw error;
+}
+
+/** After child mode the parent area asks for the family PIN: type it and unlock. */
+export async function unlockParentArea(page: Page, pin = TEST_PARENT_PIN): Promise<void> {
+  await page.getByLabel('家長 PIN').fill(pin);
+  await page.getByRole('button', { name: '解鎖' }).click();
+  await page.getByTestId('pin-unlock').waitFor({ state: 'detached' });
+}

@@ -5,6 +5,7 @@ export {
   createAdminStore,
   createBillingStore,
   createParentGateway,
+  createPinStore,
   createPlayStore,
 } from './db/supabase';
 export {
@@ -14,4 +15,4 @@ export {
   type SandboxGateway,
 } from './modules/billing/sandbox-gateway';
 export type { BillingDeps } from './modules/billing/service';
-export type { AdminStore, BillingStore, ParentGateway, PlayStore } from './db/ports';
+export type { AdminStore, BillingStore, ParentGateway, PinStore, PlayStore } from './db/ports';

@@ -18,6 +18,8 @@ import {
   type AdminStore,
   type AdminVersionRow,
   type ParentGateway,
+  type PinCheckOutcome,
+  type PinStore,
   type PlayStore,
   type PublishedLevelSummary,
 } from './ports';
@@ -768,6 +770,62 @@ export function createBillingStore(url: string, serviceRoleKey: string): Billing
       const outcome = rows[0]?.outcome;
       if (!isOutcome(outcome)) throw new Error('applyEvent returned an unknown outcome');
       return outcome;
+    },
+  };
+}
+
+/** Parent PIN (ADR-035): only the database functions touch family_pins (bcrypt, counting). */
+export function createPinStore(url: string, serviceRoleKey: string): PinStore {
+  const db = createClient<Database>(url, serviceRoleKey, stateless);
+  const iso = (value: string) => new Date(value).toISOString();
+  const verifyRow = z.object({
+    outcome: z.enum(['ok', 'incorrect', 'locked', 'not_set']),
+    remaining_attempts: z.number().int().nullable(),
+    locked_until: z.string().nullable(),
+  });
+
+  return {
+    async status(familyId, now) {
+      const rows = must(
+        'pinStatus',
+        await db.rpc('family_pin_status', { p_family_id: familyId, p_now: now.toISOString() }),
+      );
+      const row = rows[0];
+      if (!row) throw new Error('pinStatus returned no row');
+      return { isSet: row.is_set, lockedUntil: row.locked_until ? iso(row.locked_until) : null };
+    },
+    async set(familyId, pin, replace) {
+      const result = must(
+        'setPin',
+        await db.rpc('set_family_pin', { p_family_id: familyId, p_pin: pin, p_replace: replace }),
+      );
+      if (result !== 'set' && result !== 'exists')
+        throw new Error('setPin returned an unknown result');
+      return result;
+    },
+    async verify(familyId, pin, now, { maxAttempts, lockSeconds }): Promise<PinCheckOutcome> {
+      const rows = must(
+        'verifyPin',
+        await db.rpc('verify_family_pin', {
+          p_family_id: familyId,
+          p_pin: pin,
+          p_now: now.toISOString(),
+          p_max_attempts: maxAttempts,
+          p_lock_seconds: lockSeconds,
+        }),
+      );
+      const row = verifyRow.parse(rows[0]);
+      switch (row.outcome) {
+        case 'ok':
+        case 'not_set':
+          return { outcome: row.outcome };
+        case 'incorrect':
+          if (row.remaining_attempts === null) throw new Error('verifyPin: missing remaining');
+          return { outcome: 'incorrect', remainingAttempts: row.remaining_attempts };
+        case 'locked':
+          if (row.locked_until === null) throw new Error('verifyPin: missing lock time');
+          return { outcome: 'locked', lockedUntil: iso(row.locked_until) };
+      }
     },
   };
 }

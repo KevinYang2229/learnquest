@@ -3,6 +3,7 @@ import { Button } from '@learnquest/ui';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { ApiFailure } from '@/services/api/client';
+import { ParentGate } from './ParentGate';
 import { NotConfigured, ParentLayout } from './ParentLayout';
 import { useParentServices, type ParentServices } from './parent-services';
 
@@ -89,7 +90,9 @@ export function ParentSandboxCheckoutRoute() {
   return (
     <ParentLayout title="付款">
       {services ? (
-        <SandboxCheckout services={services} checkoutId={checkoutId} />
+        <ParentGate services={services}>
+          <SandboxCheckout services={services} checkoutId={checkoutId} />
+        </ParentGate>
       ) : (
         <NotConfigured />
       )}

@@ -6,6 +6,7 @@ import {
   adminClient,
   BACKEND_EXPECT_TIMEOUT,
   deleteTestUsers,
+  presetParentPin,
   signedInParent,
   supabaseConfigured,
   useSession,
@@ -104,6 +105,7 @@ test.describe('T08 child mode: map, progress and rewards (DEV Supabase + Edge AP
     if (consent.error) throw consent.error;
     const family = await parent.db.from('families').select('id').single();
     if (family.error) throw family.error;
+    await presetParentPin(family.data.id); // ADR-035: child mode needs a family PIN
     const child = await parent.db
       .from('children')
       .insert({ family_id: family.data.id, nickname: '小兔', grade: 3 })
@@ -178,11 +180,14 @@ test.describe('T08 child mode: map, progress and rewards (DEV Supabase + Edge AP
       .eq('child_id', child.data.id);
     expect(sessions.data?.map((s) => s.status)).toEqual(['completed', 'completed']);
 
-    // Leaving child mode drops the token: /play needs the parent area again.
+    // Leaving child mode drops the token: /play needs the parent area again, which is locked
+    // behind the family PIN (ADR-035).
     await page.getByRole('button', { name: '離開兒童模式' }).click();
     await expect(page).toHaveURL(`${GAME_E2E_URL}parent/children`);
+    await expect(page.getByTestId('pin-unlock')).toBeVisible();
     await page.goto(`${GAME_E2E_URL}play/map`);
     await expect(page).toHaveURL(`${GAME_E2E_URL}parent/children`);
+    await expect(page.getByTestId('pin-unlock')).toBeVisible();
   });
 
   test('the child token is renewed in the background and used for the next request (ADR-028)', async ({
@@ -196,6 +201,7 @@ test.describe('T08 child mode: map, progress and rewards (DEV Supabase + Edge AP
     if (consent.error) throw consent.error;
     const family = await parent.db.from('families').select('id').single();
     if (family.error) throw family.error;
+    await presetParentPin(family.data.id); // ADR-035: child mode needs a family PIN
     const child = await parent.db
       .from('children')
       .insert({ family_id: family.data.id, nickname: '小熊', grade: 3 })

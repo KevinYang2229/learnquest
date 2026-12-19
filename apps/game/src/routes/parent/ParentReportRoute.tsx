@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { ChildReport } from '@/features/parent/components/ChildReport';
 import { ApiFailure } from '@/services/api/client';
+import { ParentGate } from './ParentGate';
 import { NotConfigured, ParentLayout } from './ParentLayout';
 import { useParentServices, type ParentServices } from './parent-services';
 
@@ -90,7 +91,13 @@ export function ParentReportRoute() {
   const nickname = nicknameFrom(useLocation().state as unknown);
   return (
     <ParentLayout title={nickname ? `${nickname} 的學習報告` : '學習報告'}>
-      {services ? <Report services={services} childId={childId} /> : <NotConfigured />}
+      {services ? (
+        <ParentGate services={services}>
+          <Report services={services} childId={childId} />
+        </ParentGate>
+      ) : (
+        <NotConfigured />
+      )}
       <Link to="/parent/children" className={backLinkClass}>
         回家長中心
       </Link>

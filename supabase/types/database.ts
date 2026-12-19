@@ -250,6 +250,39 @@ export type Database = {
           },
         ];
       };
+      family_pins: {
+        Row: {
+          failed_attempts: number;
+          family_id: string;
+          locked_until: string | null;
+          pin_hash: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          failed_attempts?: number;
+          family_id: string;
+          locked_until?: string | null;
+          pin_hash: string;
+          updated_at?: string;
+        };
+        Update: {
+          failed_attempts?: number;
+          family_id?: string;
+          locked_until?: string | null;
+          pin_hash?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'family_pins_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: true;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       hint_events: {
         Row: {
           created_at: string;
@@ -628,6 +661,28 @@ export type Database = {
           outcome: string;
           stars_awarded: number;
           total_stars: number;
+        }[];
+      };
+      family_pin_status: {
+        Args: { p_family_id: string; p_now: string };
+        Returns: { is_set: boolean; locked_until: string }[];
+      };
+      set_family_pin: {
+        Args: { p_family_id: string; p_pin: string; p_replace: boolean };
+        Returns: string;
+      };
+      verify_family_pin: {
+        Args: {
+          p_family_id: string;
+          p_lock_seconds: number;
+          p_max_attempts: number;
+          p_now: string;
+          p_pin: string;
+        };
+        Returns: {
+          locked_until: string;
+          outcome: string;
+          remaining_attempts: number;
         }[];
       };
     };

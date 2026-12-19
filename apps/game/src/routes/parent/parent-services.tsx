@@ -4,6 +4,7 @@ import { createParentAuth, type ParentAuth } from '@/features/auth/api/auth';
 import { createBillingApi, type BillingApi } from '@/features/billing/api/billing-api';
 import { issueChildSession } from '@/features/parent/api/child-session';
 import { createFamilyApi, type FamilyApi } from '@/features/parent/api/family';
+import { createPinApi, type PinApi } from '@/features/parent/api/parent-pin';
 import { fetchChildReport } from '@/features/parent/api/report';
 import { ApiFailure, apiBaseUrl, createApiClient } from '@/services/api/client';
 import { getSupabase } from '@/services/supabase';
@@ -17,6 +18,8 @@ export interface ParentServices {
   loadReport: (childId: string) => Promise<ChildReportResponse>;
   /** Subscription status, checkout and cancellation (T12). */
   billing: BillingApi;
+  /** Family PIN that unlocks the parent area after child mode (ADR-035). */
+  pins: PinApi;
 }
 
 let defaults: ParentServices | null | undefined;
@@ -40,6 +43,7 @@ function defaultServices(): ParentServices | null {
           issueChildSession(client, await parentToken(), childId),
         loadReport: async (childId) => fetchChildReport(client, await parentToken(), childId),
         billing: createBillingApi(client, parentToken),
+        pins: createPinApi(client, parentToken),
       };
     } else {
       defaults = null;

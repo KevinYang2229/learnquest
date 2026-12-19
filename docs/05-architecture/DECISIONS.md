@@ -388,3 +388,41 @@ PlayLevel 還是 T03 的佔位版面，改成一頁式版面屬於 V01 通過後
 介面使用 LearnQuest，工作區與套件使用 `learnquest` 和 `@learnquest/*`，瀏覽器診斷使用 `__LEARNQUEST_DIAG__`。備份壓縮檔只改檔名，保留原始封存內容。
 
 兒童憑證的簽發者與受眾改為 `learnquest` 和 `learnquest-child`。更新 API 時須同步更新簽發與驗證端，舊憑證需重新簽發。沙盒付款測試使用 `LearnQuest-Sandbox-Signature`。此變更不遷移資料庫或修改權限。
+
+## ADR-035｜家長 PIN：兒童模式後鎖住家長區
+狀態：採用。日期：2026-12-19。
+背景：PRD F03 要求「家長區重新驗證」，USER-FLOW 寫明「家長入口 → 重新驗證 → 報告／訂閱／隱私」。原本孩子按「離開兒童模式」就直接回到家長區，可以看報告、管理兒童檔案。家長只用信箱連結登入，沒有密碼；付款已經在伺服器端要求 10 分鐘內登入過（ADR-026）。T11 讓真實家庭試用前必須補上（T11-PLAN D7）。使用者在三個做法中選了家長 PIN，另外兩個是：
+- 大人題目閘門：小二、小三擋不住。
+- 每次寄信箱連結：太麻煩。
+決策：
+1. **家庭 PIN：** 每個家庭一組 4–6 位數字的 PIN。
+   - 第一次讓孩子開始遊玩前要先設定，輸入兩次。
+   - 設定第一組 PIN 不需要重新登入；之後要更改（包括忘記 PIN），需要 10 分鐘內登入過，和付款共用 `RECENT_AUTH_MAX_AGE_SECONDS`。更改後清除錯誤次數和鎖定。
+2. **伺服器端：** migration `20261219043211_parent_pin`。
+   - `family_pins` 表只存 bcrypt 雜湊（pgcrypto，cost 8），開 RLS，並撤銷 anon／authenticated 的所有權限。
+   - 三個函式 `family_pin_status`、`set_family_pin`、`verify_family_pin` 只授權 service_role。
+   - `verify_family_pin` 鎖住該列後比對：連續錯 5 次（`PARENT_PIN_MAX_ATTEMPTS`）就鎖 15 分鐘（`PARENT_PIN_LOCK_SECONDS`）。鎖定期間連正確的 PIN 也不比對。
+   - 端點：`GET /family/pin`、`POST /family/pin`、`POST /family/pin/verify`。家庭一律由家長 JWT 決定，因此無法讀取、驗證或設定別的家庭的 PIN。
+   - 驗證結果以 200 回傳 `ok`／`incorrect`（附剩餘次數）／`locked`（附解鎖時間）／`not_set`，不新增錯誤碼。設定 PIN 用 POST，不用 PUT，因為 CORS 只允許 GET、POST。
+3. **前端：**
+   - 進兒童模式時，把這台裝置的家長區鎖給該家長，鎖定狀態存在 localStorage 的 `learnquest.parent-lock`。
+   - `ParentGate` 包住 /parent/children、/parent/report、/parent/billing 和模擬付款頁。鎖住時只顯示 PIN 畫面，頁面內容不會載入。
+   - 因此離開兒童模式、兒童 token 到期、重新整理、直接輸入網址，都會回到 PIN 畫面。
+   - 「忘記 PIN」會寄登入連結到 `/parent/children?pin=reset`，點回來後設定新的 PIN。在 PIN 畫面上登出會清除鎖定，之後要用信箱連結重新登入。
+4. **安全邊界：**
+   - 伺服器負責 PIN 的保密和猜測次數限制。
+   - 「家長區鎖住」是畫面上的關卡，用來擋孩子，不是安全邊界：清除瀏覽器資料就能繞過。
+   - 付款仍由伺服器要求重新登入；T14 的匯出、刪除沿用同一套機制。
+5. billing 服務原本的 `parentFamily`、`requireRecentSignIn` 移到 `modules/families/parent-auth.ts`，與 PIN 共用，行為不變。
+驗證：
+- contracts：Zod 與 OpenAPI 的 PIN schema 一致。
+- Edge 單元測試：第一次設定、格式錯誤不計次、更改要剛登入過、鎖定與到期、正確 PIN 重設錯誤次數、跨家庭隔離。
+- 遊戲單元測試：ParentGate 解鎖與倒數、鎖定、忘記 PIN 連結、重設需要重新登入、登出、沒有 PIN 時先設定；開始遊玩前設定 PIN、取消、PIN 已存但開始失敗；鎖住時報告頁不會載入資料。
+- API 測試（dev 資料庫）：只存 bcrypt 雜湊、計次與鎖定、更改要剛登入過、跨家庭隔離；家長和匿名使用者都不能讀寫 `family_pins`，也不能呼叫三個函式。
+- E2E（真後端）：
+  - parent-pin.spec：第一次設定 → 離開 → 錯誤 PIN → 重新整理、輸入報告頁或訂閱頁網址都還是鎖住 → 正確 PIN；手機 390×844、觸控、減少動態效果下，連錯 5 次會鎖住，PIN 畫面不超出寬度，按鈕高度 ≥ 44 px。
+  - billing.spec、play.spec 改為預先設定 PIN，回家長區時先解鎖。
+未完成：
+- 家長區內沒有「更改 PIN」入口，目前只能透過「忘記 PIN」重設。
+- 「忘記 PIN」的寄信流程只有元件測試，因為 E2E 無法收信。
+- 同意書與隱私說明需要補充 PIN 的說明（T11-RECRUITMENT 的專業審查一併處理）。

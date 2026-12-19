@@ -6,8 +6,10 @@ import {
   adminClient,
   BACKEND_EXPECT_TIMEOUT,
   deleteTestUsers,
+  presetParentPin,
   signedInParent,
   supabaseConfigured,
+  unlockParentArea,
   useSession,
   type SignedInParent,
 } from './support/supabase';
@@ -48,6 +50,8 @@ async function parentWithChild(label: string): Promise<SignedInParent> {
   const family = await parent.db.from('families').select('id').single();
   if (family.error) throw family.error;
   families.push(family.data.id);
+  // Child mode locks the parent area until the family PIN is entered (ADR-035).
+  await presetParentPin(family.data.id);
   const child = await parent.db
     .from('children')
     .insert({ family_id: family.data.id, nickname: '小鹿', grade: 3 })
@@ -102,6 +106,7 @@ test.describe('T12 billing sandbox (DEV Supabase + Edge API)', () => {
     await expect(page.getByText(/NT\$/)).toHaveCount(0);
 
     await page.goto(`${GAME_E2E_URL}parent/children`);
+    await unlockParentArea(page);
     await page.getByTestId('billing-link').click();
     await expect(page.getByTestId('billing-price')).toContainText('月費 NT$299');
     await expect(page.getByTestId('sandbox-notice')).toContainText('不會實際扣款');
@@ -121,6 +126,7 @@ test.describe('T12 billing sandbox (DEV Supabase + Edge API)', () => {
 
     // Cancelling takes two steps and keeps premium until the period ends.
     await page.goto(`${GAME_E2E_URL}parent/billing`);
+    await unlockParentArea(page);
     await page.getByRole('button', { name: '取消訂閱' }).click();
     await page.getByRole('button', { name: '確定取消訂閱' }).click();
     await expect(page.getByTestId('billing-status')).toHaveText('已取消續訂');
@@ -137,6 +143,7 @@ test.describe('T12 billing sandbox (DEV Supabase + Edge API)', () => {
     await expect(page.getByTestId(`map-level-${SLUG}`)).toBeDisabled();
     // A made-up checkout id is answered like someone else's: "not found", nothing changes.
     await page.goto(`${GAME_E2E_URL}parent/billing/sandbox/${crypto.randomUUID()}`);
+    await unlockParentArea(page);
     await page.getByRole('button', { name: '模擬付款成功' }).click();
     await expect(page.getByTestId('sandbox-error')).toHaveText('找不到這筆付款。');
     await page.goto(`${GAME_E2E_URL}parent/billing`);

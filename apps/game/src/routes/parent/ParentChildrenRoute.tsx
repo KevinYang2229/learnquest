@@ -5,6 +5,9 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { childSessionStore } from '@/features/adventure/model/child-session';
 import { ChildrenPanel } from '@/features/parent/components/ChildrenPanel';
 import { ConsentPanel } from '@/features/parent/components/ConsentPanel';
+import { ParentPinSetup } from '@/features/parent/components/ParentPinSetup';
+import { parentLockStore } from '@/features/parent/model/parent-lock';
+import { PIN_RESET_PATH, ParentGate } from './ParentGate';
 import { NotConfigured, ParentLayout } from './ParentLayout';
 import { useParentServices, type ParentServices } from './parent-services';
 
@@ -23,6 +26,9 @@ function ParentChildren({ services }: { services: ParentServices }) {
   const linkFailed = /(^|[?&#])error=/.test(`${search}${hash}`);
   const playExpired = new URLSearchParams(search).get('play') === 'expired';
   const [view, setView] = useState<View>({ status: 'loading' });
+  // Child mode waits for the first family PIN (ADR-035).
+  const [pinFor, setPinFor] = useState<ChildProfile | null>(null);
+  const [startFailed, setStartFailed] = useState(false);
 
   const fetchView = useCallback(async (): Promise<View> => {
     try {
@@ -38,6 +44,24 @@ function ParentChildren({ services }: { services: ParentServices }) {
   }, [auth, family]);
 
   const reload = useCallback(() => fetchView().then(setView), [fetchView]);
+
+  /** Child mode: issue the child token, lock the parent area on this device, go to the map. */
+  const enterChildMode = useCallback(
+    async (child: ChildProfile) => {
+      const userId = await auth.currentUserId();
+      if (!userId) return setView({ status: 'signed-out' });
+      const issued = await services.startChildSession(child.id);
+      childSessionStore.set({
+        childId: child.id,
+        nickname: child.nickname,
+        token: issued.scopedToken,
+        expiresAt: Date.parse(issued.expiresAt),
+      });
+      parentLockStore.lock(userId);
+      await navigate('/play/map');
+    },
+    [auth, services, navigate],
+  );
 
   useEffect(() => {
     let active = true;
@@ -87,7 +111,32 @@ function ParentChildren({ services }: { services: ParentServices }) {
           }}
         />
       ) : null}
-      {view.status === 'ready' ? (
+      {view.status === 'ready' && pinFor ? (
+        <ParentPinSetup
+          pins={services.pins}
+          auth={auth}
+          returnTo={new URL(PIN_RESET_PATH, window.location.origin).toString()}
+          heading="先設定家長 PIN"
+          intro={`孩子離開兒童模式後，要輸入這組 PIN 才能回到家長中心。設定好就會讓 ${pinFor.nickname} 開始遊玩。`}
+          submitLabel="儲存並開始遊玩"
+          onDone={async () => {
+            // The PIN is saved either way: a failed start is retried from the list.
+            setPinFor(null);
+            try {
+              await enterChildMode(pinFor);
+            } catch {
+              setStartFailed(true);
+            }
+          }}
+          onCancel={() => setPinFor(null)}
+        />
+      ) : null}
+      {startFailed ? (
+        <p className="text-parent font-bold" role="alert" data-testid="pin-start-failed">
+          家長 PIN 已儲存。目前無法開始遊玩，請再按一次「開始遊玩」。
+        </p>
+      ) : null}
+      {view.status === 'ready' && !pinFor ? (
         <ChildrenPanel
           profiles={view.profiles}
           showReports
@@ -96,14 +145,10 @@ function ParentChildren({ services }: { services: ParentServices }) {
             setView({ ...view, profiles: [...view.profiles, created] });
           }}
           onPlay={async (child) => {
-            const issued = await services.startChildSession(child.id);
-            childSessionStore.set({
-              childId: child.id,
-              nickname: child.nickname,
-              token: issued.scopedToken,
-              expiresAt: Date.parse(issued.expiresAt),
-            });
-            await navigate('/play/map');
+            setStartFailed(false);
+            const pin = await services.pins.status();
+            if (!pin.isSet) return setPinFor(child);
+            await enterChildMode(child);
           }}
         />
       ) : null}
@@ -133,7 +178,13 @@ export function ParentChildrenRoute() {
   const services = useParentServices();
   return (
     <ParentLayout title="家長中心">
-      {services ? <ParentChildren services={services} /> : <NotConfigured />}
+      {services ? (
+        <ParentGate services={services}>
+          <ParentChildren services={services} />
+        </ParentGate>
+      ) : (
+        <NotConfigured />
+      )}
     </ParentLayout>
   );
 }

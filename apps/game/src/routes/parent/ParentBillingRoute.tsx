@@ -5,6 +5,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { BillingPanel } from '@/features/billing/components/BillingPanel';
 import { ReauthPrompt } from '@/features/billing/components/ReauthPrompt';
 import { ApiFailure } from '@/services/api/client';
+import { ParentGate } from './ParentGate';
 import { NotConfigured, ParentLayout } from './ParentLayout';
 import { useParentServices, type ParentServices } from './parent-services';
 
@@ -153,7 +154,13 @@ export function ParentBillingRoute() {
   const services = useParentServices();
   return (
     <ParentLayout title="訂閱方案">
-      {services ? <Billing services={services} /> : <NotConfigured />}
+      {services ? (
+        <ParentGate services={services}>
+          <Billing services={services} />
+        </ParentGate>
+      ) : (
+        <NotConfigured />
+      )}
       <Link to="/parent/children" className={backLinkClass}>
         回家長中心
       </Link>

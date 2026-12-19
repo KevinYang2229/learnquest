@@ -59,3 +59,5 @@ Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件
 註（ADR-031）：game 的 /demo 支援 `?measure=1` 量測模式。程式在 features/learning/measure（frame-stats.ts 是純函式的統計模組，MeasurePanel.tsx 是面板），由 DemoRoute 依建置模式 lazy 載入：只在 dev、E2E、staging 建置中存在，production 建置中是常數 null。
 
 註（ADR-032、ADR-033）：提示一律用模態對話框，不接在版面下方。V01 市集與正式關卡（PlayLevel）的「提示」都在頂部列；第一次按會取得提示，之後只重新打開對話框。PlayLevel 的頂部列是 sticky。jsdom 的 dialog 替身在 apps/game/src/vitest.setup.ts。
+
+註（ADR-035）：家長 PIN。進兒童模式時以 features/parent/model/parent-lock.ts 把家長區鎖給該家長（localStorage `learnquest.parent-lock`）；routes/parent/ParentGate.tsx 包住 /parent/children、/parent/report、/parent/billing 與模擬付款頁，鎖住時只顯示 PIN 畫面。PIN API 在 features/parent/api/parent-pin.ts，經 ParentServices.pins 注入。

@@ -7,6 +7,7 @@ import type { ParentAuth } from '@/features/auth/api/auth';
 import type { BillingApi } from '@/features/billing/api/billing-api';
 import type { FamilyApi } from '@/features/parent/api/family';
 import { ApiFailure } from '@/services/api/client';
+import { FakePinApi } from '@/testing/fake-pin-api';
 import { ParentBillingRoute } from './ParentBillingRoute';
 import { ParentSandboxCheckoutRoute } from './ParentSandboxCheckoutRoute';
 import { ParentServicesContext, type ParentServices } from './parent-services';
@@ -53,6 +54,7 @@ function services(billing: Partial<BillingApi>, signedIn = true) {
     startChildSession: vi.fn(),
     loadReport: vi.fn(),
     billing: api,
+    pins: new FakePinApi('2468'),
   };
   return { value, auth, api };
 }

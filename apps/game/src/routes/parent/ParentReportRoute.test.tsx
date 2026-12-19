@@ -7,6 +7,8 @@ import type { BillingApi } from '@/features/billing/api/billing-api';
 import type { ParentAuth } from '@/features/auth/api/auth';
 import type { FamilyApi } from '@/features/parent/api/family';
 import { ApiFailure } from '@/services/api/client';
+import { parentLockStore } from '@/features/parent/model/parent-lock';
+import { FakePinApi } from '@/testing/fake-pin-api';
 import { ParentReportRoute } from './ParentReportRoute';
 import { ParentServicesContext, type ParentServices } from './parent-services';
 
@@ -47,7 +49,14 @@ function services(loadReport: ParentServices['loadReport'], signedIn = true): Pa
     onChange: () => () => undefined,
   };
   const family = {} as FamilyApi;
-  return { auth, family, startChildSession: vi.fn(), loadReport, billing: {} as BillingApi };
+  return {
+    auth,
+    family,
+    startChildSession: vi.fn(),
+    loadReport,
+    billing: {} as BillingApi,
+    pins: new FakePinApi('2468'),
+  };
 }
 
 function renderRoute(value: ParentServices, state?: unknown) {
@@ -67,13 +76,24 @@ function renderRoute(value: ParentServices, state?: unknown) {
 }
 
 describe('ParentReportRoute', () => {
+  it('stays behind the parent PIN after child mode and loads nothing (ADR-035)', async () => {
+    parentLockStore.lock('parent-1');
+    const loadReport = vi.fn(() => Promise.resolve(REPORT));
+    renderRoute(services(loadReport), { nickname: '小兔' });
+    expect(await screen.findByRole('heading', { name: '請家長輸入 PIN' })).toBeInTheDocument();
+    expect(screen.queryByTestId('practice')).not.toBeInTheDocument();
+    expect(loadReport).not.toHaveBeenCalled();
+    parentLockStore.unlock();
+  });
+
   it('shows practice apart from skill observations, with insufficient data labelled', async () => {
     const loadReport = vi.fn(() => Promise.resolve(REPORT));
     renderRoute(services(loadReport), { nickname: '小兔' });
 
     expect(await screen.findByRole('heading', { name: '小兔 的學習報告' })).toBeInTheDocument();
+    // The parent gate (ADR-035) checks the lock before the report loads.
+    expect(within(await screen.findByTestId('practice')).getByText('8 次')).toBeInTheDocument();
     expect(loadReport).toHaveBeenCalledWith(CHILD);
-    expect(within(screen.getByTestId('practice')).getByText('8 次')).toBeInTheDocument();
 
     const [division, compare] = screen.getAllByTestId('skill-card');
     if (!division || !compare) throw new Error('two skill cards expected');

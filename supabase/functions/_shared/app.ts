@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { bearerToken } from './auth/bearer';
 import type { ChildClaims, ChildTokens } from './auth/child-token';
-import type { AdminStore, ParentGateway, PlayStore } from './db/ports';
+import type { AdminStore, ParentGateway, PinStore, PlayStore } from './db/ports';
 import { HttpError } from './http/errors';
 import {
   adminLevelDetail,
@@ -22,6 +22,7 @@ import {
   type BillingDeps,
 } from './modules/billing/service';
 import { listLevels } from './modules/content/service';
+import { pinStatus, setPin, verifyPin } from './modules/families/parent-pin';
 import { createChild, issueChildSession } from './modules/families/service';
 import { requestHint, submitAttempt } from './modules/learning/service';
 import { childReport } from './modules/reports/service';
@@ -34,6 +35,8 @@ export interface ApiDeps {
   admin: AdminStore;
   /** Billing (T12); absent when PAYMENT_WEBHOOK_SECRET / BILLING_PROVIDER are not configured. */
   billing?: BillingDeps;
+  /** Parent PIN (ADR-035); absent only in tests that do not use /family/pin. */
+  pins?: PinStore;
   tokens: ChildTokens;
   /** CORS allowlist (ALLOWED_ORIGINS). */
   allowedOrigins: readonly string[];
@@ -45,6 +48,7 @@ export interface ApiDeps {
 
 type Route =
   | { name: 'children' | 'child-sessions' | 'levels' | 'sessions' }
+  | { name: 'pin-status' | 'pin-set' | 'pin-verify' }
   | { name: 'attempts' | 'hints' | 'complete'; sessionId: string }
   | { name: 'report'; childId: string }
   | { name: 'admin-me' | 'admin-levels' | 'admin-create-level' }
@@ -62,6 +66,9 @@ function matchRoute(method: string, pathname: string): Route | null {
   if (method === 'POST' && path === '/children') return { name: 'children' };
   if (method === 'POST' && path === '/child-sessions') return { name: 'child-sessions' };
   if (method === 'GET' && path === '/levels') return { name: 'levels' };
+  if (method === 'GET' && path === '/family/pin') return { name: 'pin-status' };
+  if (method === 'POST' && path === '/family/pin') return { name: 'pin-set' };
+  if (method === 'POST' && path === '/family/pin/verify') return { name: 'pin-verify' };
   if (method === 'POST' && path === '/sessions') return { name: 'sessions' };
   const admin = matchAdminRoute(method, path);
   if (admin !== undefined) return admin;
@@ -151,6 +158,11 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
     return requireStaff(deps.parents, deps.admin, bearerToken(request), role);
   }
 
+  function pins(): PinStore {
+    if (!deps.pins) throw new HttpError('internal', 'Parent PIN is not configured');
+    return deps.pins;
+  }
+
   function billing(): BillingDeps {
     if (!deps.billing) throw new HttpError('internal', 'Billing is not configured');
     return deps.billing;
@@ -208,6 +220,12 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
           route.name === 'admin-reject' ? 'reject' : 'archive',
           request,
         );
+      case 'pin-status':
+        return pinStatus(deps.parents, pins(), bearerToken(request), now());
+      case 'pin-set':
+        return setPin(deps.parents, pins(), bearerToken(request), request, now());
+      case 'pin-verify':
+        return verifyPin(deps.parents, pins(), bearerToken(request), request, now());
       case 'billing-status':
         return billingStatus(deps.parents, billing(), bearerToken(request), now());
       case 'billing-checkout':

@@ -51,5 +51,6 @@ T00 新增驗收：建立 workspace exports、alias、環境範例與依賴檢�
 - T12：已實作，待人工審核（ADR-026）；供應商中立，只有內建 sandbox，不會真實收費；dev 已套用 migration `20261217131344_t12_billing` 並部署 `api` 第 9 版（Dashboard 設定 PAYMENT_WEBHOOK_SECRET、BILLING_PROVIDER=sandbox），API 測試 30/30、billing E2E 2/2 通過，test:api 與真後端 E2E 已接入 CI；真實金流供應商另立項。T11 仍等待 V01 通過與實際招募／教師審核，未開始。
 - T11：實作計畫草案見 T11-PLAN.md（2026-12-19），待使用者決定 D1～D7；V01 通過前只做文件項目（T11-A、T11-H）。T11-H 招募與同意材料草稿見 T11-RECRUITMENT.md，同意書須專業審查後才能使用。
 - V01：送審包已完成（docs/09-visual/v01，ADR-020），使用者已核准五張 r1 概念稿；試玩視覺實作中；G3 工程項目已完成（ADR-030），正式素材與授權核准待人工；受 Access 保護的 staging 試玩見 ADR-029；G1 其餘項目、G2、G4、G5 待驗收。
+- 家長區重新驗證（PRD F03，T08／T09 遺留，T11-PLAN D7）：家長 PIN 已實作（ADR-035），待人工審核。
 - 非 backlog 工作（無對應 ID）：CI 真後端測試（ADR-027）、兒童 token 背景續期（ADR-028）、V01 staging 建置與部署（ADR-029）。
 - 其餘任務：TODO。

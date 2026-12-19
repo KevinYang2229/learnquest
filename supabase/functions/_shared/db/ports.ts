@@ -281,3 +281,23 @@ export interface BillingStore {
   /** Dedupes by (provider, eventId) and applies the event in one transaction. */
   applyEvent: (event: BillingEvent) => Promise<ApplyEventOutcome>;
 }
+
+/** Result of one PIN entry (verify_family_pin); the database counts failures and locks. */
+export type PinCheckOutcome =
+  | { outcome: 'ok' }
+  | { outcome: 'incorrect'; remainingAttempts: number }
+  | { outcome: 'locked'; lockedUntil: string }
+  | { outcome: 'not_set' };
+
+/** Parent PIN (ADR-035), service role; the API resolves the family from the parent JWT first. */
+export interface PinStore {
+  status: (familyId: string, now: Date) => Promise<{ isSet: boolean; lockedUntil: string | null }>;
+  /** Without `replace` an existing PIN is kept and 'exists' is returned. */
+  set: (familyId: string, pin: string, replace: boolean) => Promise<'set' | 'exists'>;
+  verify: (
+    familyId: string,
+    pin: string,
+    now: Date,
+    limits: { maxAttempts: number; lockSeconds: number },
+  ) => Promise<PinCheckOutcome>;
+}

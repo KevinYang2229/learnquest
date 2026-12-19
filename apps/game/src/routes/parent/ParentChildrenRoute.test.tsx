@@ -8,6 +8,8 @@ import { ApiFailure } from '@/services/api/client';
 import type { BillingApi } from '@/features/billing/api/billing-api';
 import type { ParentAuth } from '@/features/auth/api/auth';
 import { FamilyApiError, type FamilyApi } from '@/features/parent/api/family';
+import { parentLockStore } from '@/features/parent/model/parent-lock';
+import { FakePinApi } from '@/testing/fake-pin-api';
 import { ParentChildrenRoute } from './ParentChildrenRoute';
 import { ParentServicesContext, type ParentServices } from './parent-services';
 
@@ -16,6 +18,8 @@ interface FakeOptions {
   consented?: boolean;
   failCreate?: boolean;
   failPlay?: boolean;
+  /** The family PIN; null: no PIN yet. */
+  pin?: string | null;
 }
 
 function fakeServices({
@@ -23,6 +27,7 @@ function fakeServices({
   consented = false,
   failCreate = false,
   failPlay = false,
+  pin = '2468',
 }: FakeOptions) {
   let familyId: string | null = consented ? 'fam-1' : null;
   let hasConsent = consented;
@@ -62,8 +67,9 @@ function fakeServices({
   const loadReport = vi.fn(() => Promise.reject(new ApiFailure('internal', 500)));
   // Billing is exercised in ParentBillingRoute.test.tsx.
   const billing = {} as BillingApi;
-  const services: ParentServices = { auth, family, startChildSession, loadReport, billing };
-  return services;
+  const pins = new FakePinApi(pin);
+  const services: ParentServices = { auth, family, startChildSession, loadReport, billing, pins };
+  return { ...services, pins };
 }
 
 function renderRoute(services: ParentServices, entry = '/parent/children') {
@@ -100,7 +106,10 @@ function LoginProbe() {
   return <p>login page{search}</p>;
 }
 
-afterEach(() => childSessionStore.clear());
+afterEach(() => {
+  childSessionStore.clear();
+  parentLockStore.unlock();
+});
 
 describe('ParentChildrenRoute', () => {
   it('redirects a signed-out visitor to /login', async () => {
@@ -189,6 +198,68 @@ describe('ParentChildrenRoute', () => {
     expect(session).toMatchObject({ nickname: '小兔' });
     expect(services.startChildSession).toHaveBeenCalledWith(session?.childId);
     expect(session?.token).toBe(`child-token-${session?.childId ?? ''}`);
+    // ADR-035: the parent area of this device is now locked for this parent.
+    expect(parentLockStore.get()).toBe('parent-1');
+  });
+
+  it('asks for a first family PIN before child mode, then starts it (ADR-035)', async () => {
+    const user = userEvent.setup();
+    const services = fakeServices({ consented: true, pin: null });
+    renderRoute(services);
+    await user.type(await screen.findByLabelText('暱稱'), '小兔');
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    await user.click(await screen.findByRole('button', { name: '讓 小兔 開始遊玩' }));
+
+    expect(await screen.findByRole('heading', { name: '先設定家長 PIN' })).toBeInTheDocument();
+    expect(services.startChildSession).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('家長 PIN'), '12');
+    await user.type(screen.getByLabelText('再輸入一次'), '12');
+    await user.click(screen.getByRole('button', { name: '儲存並開始遊玩' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('4 到 6 位數字');
+
+    await user.clear(screen.getByLabelText('家長 PIN'));
+    await user.clear(screen.getByLabelText('再輸入一次'));
+    await user.type(screen.getByLabelText('家長 PIN'), '2468');
+    await user.type(screen.getByLabelText('再輸入一次'), '2469');
+    await user.click(screen.getByRole('button', { name: '儲存並開始遊玩' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('兩次輸入的 PIN 不一樣');
+    expect(services.pins.pin).toBeNull();
+
+    await user.clear(screen.getByLabelText('再輸入一次'));
+    await user.type(screen.getByLabelText('再輸入一次'), '2468');
+    await user.click(screen.getByRole('button', { name: '儲存並開始遊玩' }));
+    expect(await screen.findByText('map page')).toBeInTheDocument();
+    expect(services.pins.pin).toBe('2468');
+    expect(parentLockStore.get()).toBe('parent-1');
+  });
+
+  it('cancelling the first PIN keeps the parent area open and does not start child mode', async () => {
+    const user = userEvent.setup();
+    const services = fakeServices({ consented: true, pin: null });
+    renderRoute(services);
+    await user.type(await screen.findByLabelText('暱稱'), '小兔');
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    await user.click(await screen.findByRole('button', { name: '讓 小兔 開始遊玩' }));
+    await user.click(await screen.findByRole('button', { name: '取消' }));
+    expect(await screen.findByRole('button', { name: '讓 小兔 開始遊玩' })).toBeEnabled();
+    expect(services.startChildSession).not.toHaveBeenCalled();
+    expect(parentLockStore.get()).toBeNull();
+  });
+
+  it('keeps the saved PIN when child mode then fails to start', async () => {
+    const user = userEvent.setup();
+    const services = fakeServices({ consented: true, pin: null, failPlay: true });
+    renderRoute(services);
+    await user.type(await screen.findByLabelText('暱稱'), '小熊');
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    await user.click(await screen.findByRole('button', { name: '讓 小熊 開始遊玩' }));
+    await user.type(await screen.findByLabelText('家長 PIN'), '2468');
+    await user.type(screen.getByLabelText('再輸入一次'), '2468');
+    await user.click(screen.getByRole('button', { name: '儲存並開始遊玩' }));
+    expect(await screen.findByTestId('pin-start-failed')).toHaveTextContent('PIN 已儲存');
+    expect(services.pins.pin).toBe('2468');
+    expect(parentLockStore.get()).toBeNull();
+    expect(screen.getByRole('button', { name: '讓 小熊 開始遊玩' })).toBeInTheDocument();
   });
 
   it('links each child to their learning report (T09)', async () => {

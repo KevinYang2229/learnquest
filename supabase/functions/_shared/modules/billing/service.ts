@@ -1,7 +1,6 @@
 import {
   BILLING_PLANS,
   CHECKOUT_TTL_SECONDS,
-  RECENT_AUTH_MAX_AGE_SECONDS,
   checkoutRequestSchema,
   sandboxCompleteRequestSchema,
   type BillingStatusResponse,
@@ -17,6 +16,7 @@ import type {
 } from '../../db/ports';
 import { HttpError } from '../../http/errors';
 import { readJson } from '../../http/json';
+import { parentFamily, requireRecentSignIn } from '../families/parent-auth';
 import type { SandboxGateway, WebhookDelivery } from './sandbox-gateway';
 
 export interface BillingDeps {
@@ -31,26 +31,6 @@ export function isPremium(row: SubscriptionRow | null, now: Date): boolean {
   return (
     row !== null && row.status === 'active' && Date.parse(row.currentPeriodEnd) > now.getTime()
   );
-}
-
-async function parentFamily(
-  parents: ParentGateway,
-  jwt: string,
-): Promise<{ userId: string; familyId: string }> {
-  const userId = await parents.userId(jwt);
-  if (!userId) throw new HttpError('unauthenticated', 'Parent sign-in required');
-  const familyId = await parents.familyOf(jwt);
-  if (!familyId) throw new HttpError('forbidden', 'Parent consent is required first');
-  return { userId, familyId };
-}
-
-/** 家長重新驗證: buying or cancelling needs a sign-in within RECENT_AUTH_MAX_AGE_SECONDS. */
-async function requireRecentSignIn(parents: ParentGateway, jwt: string, now: Date): Promise<void> {
-  const signedInAt = await parents.authenticatedAt(jwt);
-  if (!signedInAt) throw new HttpError('unauthenticated', 'Parent sign-in required');
-  if (now.getTime() - signedInAt.getTime() > RECENT_AUTH_MAX_AGE_SECONDS * 1000) {
-    throw new HttpError('reauth_required', 'Sign in again to confirm it is you');
-  }
 }
 
 function status(

@@ -15,3 +15,5 @@
 註（T10，ADR-025）：新增 staff_roles（user_id, role：editor／reviewer）與 audit_logs（actor_id, action, target_id, detail）；level_versions 加 author_id、submitted_at、reviewed_at、review_note，並有部分唯一索引（每關一個 published）。trigger 限制版本狀態變化：只能以 draft 建立、發布須由非作者的 reviewer、審核中內容鎖定；levels.current_version_id 只能指向 published。admin_* 函式只授權 service_role。
 
 註（T12，ADR-026）：新增 billing_checkouts（family_id, plan_id, status, expires_at）、subscriptions（family_id, provider, external_id unique, status, current_period_end, cancel_at_period_end, last_event_at；每家庭最多一筆 active）、payment_events（PK provider+event_id，只存結果，不存 payload）。三表僅 service role 可存取；billing_apply_event 在單一交易中完成去重、亂序判斷與套用。
+
+註（ADR-035）：新增 family_pins（family_id PK／FK 至 families，pin_hash 為 bcrypt，failed_attempts、locked_until、updated_at），開 RLS 並撤銷 anon／authenticated 所有權限；family_pin_status、set_family_pin、verify_family_pin 只授權 service_role，verify 以列鎖計次，連錯 5 次鎖 15 分鐘。

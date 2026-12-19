@@ -5,6 +5,7 @@ import {
   createBillingStore,
   createChildTokens,
   createParentGateway,
+  createPinStore,
   createPlayStore,
   createSandboxGateway,
   type BillingDeps,
@@ -70,6 +71,7 @@ async function handler(): Promise<(request: Request) => Promise<Response>> {
     store: createPlayStore(data.SUPABASE_URL, data.SUPABASE_SERVICE_ROLE_KEY),
     admin: createAdminStore(data.SUPABASE_URL, data.SUPABASE_SERVICE_ROLE_KEY),
     ...(billing ? { billing } : {}),
+    pins: createPinStore(data.SUPABASE_URL, data.SUPABASE_SERVICE_ROLE_KEY),
     tokens: await createChildTokens(data.CHILD_TOKEN_SIGNING_KEY),
     allowedOrigins: data.ALLOWED_ORIGINS.split(',')
       .map((o) => o.trim())
