@@ -10,6 +10,7 @@ import {
   signedInParent,
   supabaseConfigured,
   useSession,
+  unlockParentArea,
   type SignedInParent,
 } from './support/supabase';
 
@@ -59,6 +60,16 @@ async function pageAs(browser: Browser, who: SignedInParent): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await useSession(page, who.session);
   return page;
+}
+
+// Child credentials live in memory only, so a reload drops them: go back the way a family does
+// (parent area, PIN unlock, start child mode) to see the map as the server now serves it.
+async function reopenMap(play: Page): Promise<void> {
+  await play.goto(`${GAME_E2E_URL}parent/children`);
+  await unlockParentArea(play);
+  await play.getByRole('button', { name: '讓 小星 開始遊玩' }).click();
+  await expect(play).toHaveURL(`${GAME_E2E_URL}play/map`);
+  await expect(play.getByTestId('player-name')).toBeVisible();
 }
 
 async function levelId(): Promise<string | null> {
@@ -149,7 +160,7 @@ test.describe('content pipeline: admin → review → DEV database → child pla
     await settings.getByLabel('方案').selectOption('premium');
     await settings.getByRole('button', { name: '儲存設定' }).click();
     await expect(edit.getByTestId('level-summary')).toContainText('訂閱');
-    await play.goto(`${GAME_E2E_URL}play/map`);
+    await reopenMap(play);
     await expect(play.getByTestId(`map-level-${SLUG}`)).toBeDisabled();
     await expect(play.getByTestId(`map-level-${SLUG}`)).toContainText('需要家長開通');
 
@@ -162,8 +173,7 @@ test.describe('content pipeline: admin → review → DEV database → child pla
     await expect(review.getByTestId('version-1').getByTestId('version-status')).toHaveText(
       '已封存',
     );
-    await play.goto(`${GAME_E2E_URL}play/map`);
-    await expect(play.getByTestId('player-name')).toBeVisible();
+    await reopenMap(play);
     await expect(play.getByTestId(`map-level-${SLUG}`)).toHaveCount(0);
   });
 });
