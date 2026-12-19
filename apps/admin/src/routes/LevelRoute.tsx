@@ -72,6 +72,7 @@ function Level({
 
   const after = (action: Promise<unknown>) => action.then(load).then(() => undefined);
   const actions: VersionActions = {
+    preview: (input) => services.api.preview(levelId, input),
     edit: (v: AdminVersion) =>
       setEditing({
         title: `編輯第 ${v.version} 版草稿`,

@@ -10,3 +10,4 @@ export * from './report';
 export * from './admin';
 export * from './billing';
 export * from './parent-pin';
+export * from './review-play';

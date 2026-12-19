@@ -112,6 +112,37 @@ test.describe('T10 content review (admin app + DEV Supabase + Edge API)', () => 
     await expect(reviewCard.getByTestId('content-preview')).toContainText(
       '把12顆蘋果平均放進3個籃子',
     );
+    await expect(card.getByRole('button', { name: '遊戲試玩' })).toHaveCount(0);
+    const childRequests: string[] = [];
+    review.on('request', (request) => {
+      const path = new URL(request.url()).pathname;
+      if (/\/v1\/(child-sessions|sessions|levels)(\/|$)/.test(path)) childRequests.push(path);
+    });
+    await reviewCard.getByRole('button', { name: '遊戲試玩' }).click();
+    const game = review.frameLocator('iframe[title="關卡試玩"]');
+    await game.getByRole('button', { name: '開始冒險' }).click();
+    await expect(game.getByTestId('game-stage').locator('canvas')).toBeVisible();
+    await game.getByRole('button', { name: '提示', exact: true }).click();
+    await expect(game.getByRole('dialog')).toContainText('每個籃子要一樣多');
+    await game.getByRole('button', { name: '知道了' }).click();
+    const answer = async (counts: number[]) => {
+      for (const [i, count] of counts.entries()) {
+        for (let n = 0; n < count; n++)
+          await game.getByRole('button', { name: `放一個到第 ${i + 1} 籃` }).press('Enter');
+      }
+      await game.getByTestId('submit-answer').click();
+    };
+    await answer([3, 4, 5]);
+    await expect(game.getByTestId('feedback')).toContainText('↻');
+    await game.getByRole('button', { name: '重新開始' }).click();
+    await answer([4, 4, 4]);
+    await expect(game.getByTestId('feedback')).toContainText('答對了');
+    await game.getByTestId('next-task').click();
+    await expect(game.getByText('試玩完成', { exact: true })).toBeVisible();
+    await game.getByRole('button', { name: '返回審核' }).click();
+    await expect(review.getByRole('dialog')).toHaveCount(0);
+    expect(childRequests).toEqual([]);
+    expect((await levelRow())?.current_version_id).toBeNull();
     const publish = reviewCard.getByRole('button', { name: '核准並發布' });
     await expect(publish).toBeDisabled();
     await reviewCard.getByLabel(/教師已確認/).check();

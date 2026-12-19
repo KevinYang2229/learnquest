@@ -69,6 +69,7 @@ export function fakeServices(
           : Promise.resolve({ roles }),
     ),
     listLevels: vi.fn(() => Promise.resolve({ levels: [summary] })),
+    preview: vi.fn(() => Promise.resolve({ correct: true, feedbackCode: 'correct' as const })),
     getLevel: vi.fn(() => Promise.resolve(detail)),
     createLevel: vi.fn(() => Promise.resolve({ levelId: LEVEL_ID })),
     saveDraft: vi.fn(() => Promise.resolve({ versionId: VERSION_ID, version: 2 })),

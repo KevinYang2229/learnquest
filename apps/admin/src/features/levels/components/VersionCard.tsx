@@ -1,7 +1,14 @@
-import { REVIEW_CHECKS, type AdminVersion, type StaffRole } from '@learnquest/contracts';
+import {
+  REVIEW_CHECKS,
+  type ReviewAttempt,
+  type ReviewResult,
+  type AdminVersion,
+  type StaffRole,
+} from '@learnquest/contracts';
 import { Button } from '@learnquest/ui';
 import { useId, useState } from 'react';
 import { ContentPreview } from './ContentPreview';
+import { ReviewGame } from './ReviewGame';
 import { StatusBadge } from './StatusBadge';
 
 const CHECK_LABEL: Record<(typeof REVIEW_CHECKS)[number], string> = {
@@ -17,6 +24,7 @@ const dateFormat = new Intl.DateTimeFormat('zh-TW', {
 });
 
 export interface VersionActions {
+  preview: (input: ReviewAttempt) => Promise<ReviewResult>;
   edit: (version: AdminVersion) => void;
   copy: (version: AdminVersion) => void;
   submit: (version: AdminVersion) => Promise<void>;
@@ -78,6 +86,9 @@ export function VersionCard({
         </p>
       ) : null}
       <ContentPreview level={version.publicPayload} />
+      {isReviewer && version.status === 'in_review' && (
+        <ReviewGame version={version} preview={actions.preview} />
+      )}
 
       <div className="flex flex-wrap gap-3">
         {isEditor && version.status === 'draft' && version.authoredByMe ? (

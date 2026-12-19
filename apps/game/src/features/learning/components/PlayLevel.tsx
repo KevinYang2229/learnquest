@@ -1,4 +1,7 @@
 import type {
+  AttemptRequest,
+  HintRequest,
+  ReviewResult,
   CompleteSessionResponse,
   CreateSessionResponse,
   SceneToHostEvents,
@@ -26,7 +29,7 @@ export interface PlayLevelProps {
   onExit: () => void;
 }
 
-function initFlow(session: CreateSessionResponse): LevelFlowState {
+function initFlow(session: Pick<CreateSessionResponse, 'level' | 'progress'>): LevelFlowState {
   return resumeLevelFlow(
     session.level.tasks.map((t) => t.id),
     session.progress.solvedTaskIds,
@@ -40,7 +43,39 @@ function initFlow(session: CreateSessionResponse): LevelFlowState {
  * after a network error never counts twice.
  */
 export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: PlayLevelProps) {
-  const { level, sessionId } = session;
+  return (
+    <LevelPlayer
+      session={session}
+      onExit={onExit}
+      onExpired={onExpired}
+      submitAttempt={(input) => api.submitAttempt(session.sessionId, input)}
+      requestHint={(input) => api.requestHint(session.sessionId, input)}
+      complete={() => api.complete(session.sessionId).then(onCompleted)}
+    />
+  );
+}
+
+interface PlayerProps {
+  session: Pick<CreateSessionResponse, 'level' | 'progress'>;
+  onExit: () => void;
+  onExpired: () => void;
+  submitAttempt: (attempt: AttemptRequest) => Promise<ReviewResult>;
+  requestHint: (hint: HintRequest) => Promise<unknown>;
+  complete: () => Promise<void>;
+  preview?: boolean;
+}
+
+export function LevelPlayer({
+  session,
+  onExit,
+  onExpired,
+  submitAttempt,
+  requestHint: recordHint,
+  complete,
+  preview = false,
+}: PlayerProps) {
+  const { level } = session;
+  const exitText = preview ? '返回審核' : '回地圖';
   const [flow, dispatch] = useReducer(reduceLevelFlow, session, initFlow);
   const flowRef = useRef(flow);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -74,7 +109,7 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
     const pending = pendingAttempt.current;
     if (!pending) return;
     setFailure(null);
-    api.submitAttempt(sessionId, pending).then(
+    submitAttempt(pending).then(
       (result) => {
         pendingAttempt.current = null;
         dispatch({
@@ -89,7 +124,7 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
       },
       (error: unknown) => fail('attempt', error),
     );
-  }, [api, sessionId, fail]);
+  }, [submitAttempt, fail]);
 
   const handleSubmit = useCallback(
     ({ taskId, clientEventId, response }: SceneToHostEvents['task:submit']) => {
@@ -108,7 +143,7 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
     if (!pending) return;
     setFailure(null);
     setBusyHint(true);
-    api.requestHint(sessionId, pending).then(
+    recordHint(pending).then(
       () => {
         pendingHint.current = null;
         setBusyHint(false);
@@ -124,12 +159,12 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
         fail('hint', error);
       },
     );
-  }, [api, sessionId, fail]);
+  }, [recordHint, fail]);
 
   const sendComplete = useCallback(() => {
     setFailure(null);
-    api.complete(sessionId).then(onCompleted, (error: unknown) => fail('complete', error));
-  }, [api, sessionId, onCompleted, fail]);
+    complete().catch((error: unknown) => fail('complete', error));
+  }, [complete, fail]);
 
   // Every task solved: the server completes the session and decides the reward (idempotent).
   useEffect(() => {
@@ -154,7 +189,7 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
           {resumed ? '繼續冒險' : '開始冒險'}
         </Button>
         <Button variant="secondary" size="parent" onClick={onExit}>
-          回地圖
+          {exitText}
         </Button>
       </section>
     );
@@ -198,7 +233,7 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
             提示
           </Button>
           <Button variant="secondary" size="parent" onClick={onExit}>
-            回地圖
+            {exitText}
           </Button>
         </div>
       </div>
@@ -260,12 +295,14 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
           <div className="flex flex-wrap items-center gap-3" role="alert" data-testid="play-error">
             <p className="text-child">
               {failure === 'fatal'
-                ? '這一關暫時無法繼續，請回地圖再試一次。'
+                ? preview
+                  ? '試玩中斷，請返回審核並重新整理版本。'
+                  : '這一關暫時無法繼續，請回地圖再試一次。'
                 : '連線不太穩定，剛剛的動作還沒送出。'}
             </p>
             {failure === 'fatal' ? (
               <Button size="parent" onClick={onExit}>
-                回地圖
+                {exitText}
               </Button>
             ) : (
               <Button
@@ -283,7 +320,7 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
         ) : null}
         {completed ? (
           <p role="status" className="text-child">
-            正在保存成果…
+            {preview ? '試玩完成' : '正在保存成果…'}
           </p>
         ) : (
           <>

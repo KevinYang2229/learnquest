@@ -1,5 +1,7 @@
 import {
   createLevelRequestSchema,
+  reviewAttemptSchema,
+  type ReviewResult,
   loadLevelWithScoring,
   parseLevel,
   parseScoringRules,
@@ -16,6 +18,7 @@ import {
   type StaffRole,
   type VersionTransitionResponse,
 } from '@learnquest/contracts';
+import { grade } from '@learnquest/learning';
 import type { AdminLevelRow, AdminStore, ParentGateway } from '../../db/ports';
 import { HttpError } from '../../http/errors';
 import { readJson } from '../../http/json';
@@ -210,4 +213,31 @@ export async function publishVersion(
     case 'not_found':
       throw new HttpError('not_found', 'Version not found');
   }
+}
+
+// Re-read on every attempt. A reviewer can return a version for editing during a preview.
+export async function previewAttempt(
+  admin: AdminStore,
+  levelId: string,
+  request: Request,
+): Promise<ReviewResult> {
+  const input = await readJson(request, reviewAttemptSchema);
+  const level = await findLevel(admin, levelId);
+  const version = level.versions.find((v) => v.versionId === input.versionId);
+  if (!version) throw new HttpError('not_found', 'Version not found');
+  if (version.status !== 'in_review')
+    throw new HttpError('invalid_transition', 'Version is not in review');
+  const loaded = loadLevelWithScoring(version.publicPayload, version.privateScoring);
+  if (!loaded.ok) throw new HttpError('content_error', 'Invalid content');
+  const task = loaded.value.level.tasks.find((t) => t.id === input.taskId);
+  if (!task) throw new HttpError('invalid_request', 'Unknown task');
+  const rule = loaded.value.scoring.rules[task.id];
+  if (!rule) throw new HttpError('content_error', 'Missing scoring rule');
+  const result = grade(task, input.response, rule);
+  if (!result.ok)
+    throw new HttpError(
+      result.error === 'invalid_response' ? 'invalid_request' : 'content_error',
+      'Invalid review attempt',
+    );
+  return { correct: result.correct, feedbackCode: result.feedbackCode };
 }

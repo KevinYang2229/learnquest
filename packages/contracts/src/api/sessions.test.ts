@@ -1,3 +1,4 @@
+import { reviewAttemptSchema, reviewResultSchema } from './review-play';
 import { readFileSync } from 'node:fs';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -110,6 +111,34 @@ const cases: Case[] = [
     zod: createSessionRequestSchema,
     valid: [{ childId: ID, levelId: 'equal-groups-01' }],
     invalid: [{ childId: ID }, { childId: ID, levelId: '../etc' }],
+  },
+  {
+    name: 'ReviewAttempt',
+    zod: reviewAttemptSchema,
+    valid: [
+      {
+        versionId: ID,
+        taskId: 't1',
+        clientEventId: ID,
+        response: { kind: 'distribute', counts: [4, 4, 4] },
+      },
+    ],
+    invalid: [
+      { taskId: 't1', clientEventId: ID, response: { kind: 'compare', selectedIndex: 0 } },
+      {
+        versionId: ID,
+        taskId: 't1',
+        clientEventId: ID,
+        response: { kind: 'compare', selectedIndex: 1 },
+        correct: true,
+      },
+    ],
+  },
+  {
+    name: 'ReviewResult',
+    zod: reviewResultSchema,
+    valid: [{ correct: true, feedbackCode: 'correct' }],
+    invalid: [{ correct: true, feedbackCode: 'correct', expectedCounts: [4, 4, 4] }],
   },
   {
     name: 'AttemptRequest',

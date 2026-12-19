@@ -6,6 +6,7 @@ import { HttpError } from './http/errors';
 import {
   adminLevelDetail,
   adminMe,
+  previewAttempt,
   createLevel,
   listAdminLevels,
   publishVersion,
@@ -52,7 +53,10 @@ type Route =
   | { name: 'attempts' | 'hints' | 'complete'; sessionId: string }
   | { name: 'report'; childId: string }
   | { name: 'admin-me' | 'admin-levels' | 'admin-create-level' }
-  | { name: 'admin-level' | 'admin-drafts' | 'admin-publish'; levelId: string }
+  | {
+      name: 'admin-level' | 'admin-drafts' | 'admin-publish' | 'admin-preview';
+      levelId: string;
+    }
   | { name: 'admin-submit' | 'admin-reject' | 'admin-archive'; versionId: string }
   | { name: 'billing-status' | 'billing-checkout' | 'billing-cancel' | 'billing-webhook' }
   | { name: 'billing-sandbox-complete'; checkoutId: string };
@@ -100,12 +104,13 @@ function matchAdminRoute(method: string, path: string): Route | null | undefined
     if (method === 'POST') return { name: 'admin-create-level' };
     return null;
   }
-  const level = /^\/admin\/levels\/([^/]+)(?:\/(drafts|publish))?$/.exec(path);
+  const level = /^\/admin\/levels\/([^/]+)(?:\/(drafts|publish|preview))?$/.exec(path);
   if (level?.[1] && idSchema.safeParse(level[1]).success) {
     const levelId = level[1];
     if (method === 'GET' && !level[2]) return { name: 'admin-level', levelId };
     if (method === 'POST' && level[2] === 'drafts') return { name: 'admin-drafts', levelId };
     if (method === 'POST' && level[2] === 'publish') return { name: 'admin-publish', levelId };
+    if (method === 'POST' && level[2] === 'preview') return { name: 'admin-preview', levelId };
     return null;
   }
   const version = /^\/admin\/versions\/([^/]+)\/(submit|reject|archive)$/.exec(path);
@@ -201,6 +206,9 @@ export function createApi(deps: ApiDeps): (request: Request) => Promise<Response
         return createLevel(deps.admin, await staff(request, 'editor'), request);
       case 'admin-drafts':
         return saveDraft(deps.admin, await staff(request, 'editor'), route.levelId, request);
+      case 'admin-preview':
+        await staff(request, 'reviewer');
+        return previewAttempt(deps.admin, route.levelId, request);
       case 'admin-publish':
         return publishVersion(deps.admin, await staff(request, 'reviewer'), route.levelId, request);
       case 'admin-submit':

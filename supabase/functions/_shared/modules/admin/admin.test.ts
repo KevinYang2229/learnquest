@@ -338,3 +338,35 @@ describe('review and publishing (T10: 未審核不可發布)', () => {
     );
   });
 });
+
+it('grades only a reviewer’s pending version without publishing, recording progress or exposing answers', async () => {
+  const id = await newLevel();
+  const { versionId } = await draft(id);
+  const path = '/admin/levels/' + id + '/preview';
+  const input = {
+    versionId,
+    clientEventId: crypto.randomUUID(),
+    taskId: 't1',
+    response: { kind: 'distribute', counts: [4, 4, 4] },
+  };
+  const attempt = (body: object = input) => call('POST', path, 'jwt-reviewer', body);
+  await expectError(await attempt(), 409, 'invalid_transition');
+  await submit(versionId);
+  await expectError(await call('POST', path, undefined, input), 401, 'unauthenticated');
+  for (const jwt of ['jwt-parent', 'jwt-editor'])
+    await expectError(await call('POST', path, jwt, input), 403, 'forbidden');
+  await expectError(await attempt({ ...input, versionId: crypto.randomUUID() }), 404, 'not_found');
+  await expectError(await attempt({ ...input, taskId: 'absent' }), 400, 'invalid_request');
+  await expectError(await attempt({ ...input, correct: true }), 400, 'invalid_request');
+  const before = await ok(
+    await call('GET', '/admin/levels/' + id, 'jwt-reviewer'),
+    adminLevelDetailResponseSchema,
+  );
+  expect(
+    await (await attempt({ ...input, response: { kind: 'distribute', counts: [3, 4, 5] } })).json(),
+  ).toMatchObject({ correct: false });
+  expect(await (await attempt()).json()).toEqual({ correct: true, feedbackCode: 'correct' });
+  expect(await (await call('GET', '/admin/levels/' + id, 'jwt-reviewer')).json()).toEqual(before);
+  await publish(id, versionId);
+  await expectError(await attempt(), 409, 'invalid_transition');
+});
