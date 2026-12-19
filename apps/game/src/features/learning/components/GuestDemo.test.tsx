@@ -2,7 +2,7 @@ import type { LevelTask, TaskResponse } from '@learnopia/contracts';
 import type { GameStageProps } from '@/game/bridge/GameStage';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GuestDemo } from './GuestDemo';
 
 const RIGHT: Record<LevelTask['type'], TaskResponse> = {
@@ -34,26 +34,6 @@ vi.mock('@/game/bridge/GameStage', () => ({
     );
   },
 }));
-
-// jsdom has no modal dialogs; the pause and hint dialogs only need open/close here.
-beforeAll(() => {
-  const proto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>;
-  if (typeof proto.showModal !== 'function') {
-    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-      value(this: HTMLDialogElement) {
-        this.open = true;
-      },
-    });
-  }
-  if (typeof proto.close !== 'function') {
-    Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-      value(this: HTMLDialogElement) {
-        this.open = false;
-        this.dispatchEvent(new Event('close'));
-      },
-    });
-  }
-});
 
 afterEach(() => {
   vi.restoreAllMocks();

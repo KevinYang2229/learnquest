@@ -4,7 +4,7 @@ import type {
   LevelTask,
   TaskResponse,
 } from '@learnopia/contracts';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { GameStageProps } from '@/game/bridge/GameStage';
@@ -75,7 +75,7 @@ function fakeApi() {
         duplicate: false,
       });
     }),
-    requestHint: vi.fn(() =>
+    requestHint: vi.fn<PlayLevelProps['api']['requestHint']>(() =>
       Promise.resolve({ hint: 'h', index: 0, remaining: 1, duplicate: false }),
     ),
     complete: vi.fn(() => Promise.resolve(RESULT)),
@@ -110,12 +110,24 @@ describe('PlayLevel (server graded)', () => {
 
     await user.click(await screen.findByRole('button', { name: 'stub-wrong' }));
     expect(await screen.findByTestId('feedback')).toHaveTextContent('↻');
+    // The hint button sits in the top row and opens a dialog (ADR-033).
     await user.click(screen.getByRole('button', { name: '提示' }));
+    expect(screen.getByRole('dialog', { name: '提示' })).toBeInTheDocument();
     expect(await screen.findByTestId('hints')).toBeInTheDocument();
     expect(api.requestHint).toHaveBeenCalledWith(SESSION_ID, {
       taskId: DEMO_LEVEL.tasks[0]?.id,
       clientEventId: expect.any(String) as string,
     });
+    await user.click(screen.getByRole('button', { name: '再一個提示' }));
+    await vi.waitFor(() => expect(screen.getByTestId('hints').children).toHaveLength(2));
+    expect(api.requestHint).toHaveBeenCalledTimes(2);
+    await user.click(screen.getByRole('button', { name: '知道了' }));
+    expect(screen.queryByRole('dialog', { name: '提示' })).not.toBeInTheDocument();
+    // Reopening only shows the hints again: no new request to the server.
+    await user.click(screen.getByRole('button', { name: '看提示' }));
+    expect(screen.getByTestId('hints').children).toHaveLength(2);
+    expect(api.requestHint).toHaveBeenCalledTimes(2);
+    await user.click(screen.getByRole('button', { name: '知道了' }));
 
     await solveCurrent(user);
     await solveCurrent(user);
@@ -141,6 +153,20 @@ describe('PlayLevel (server graded)', () => {
     expect(second?.[1]).toEqual(first?.[1]);
   });
 
+  it('a hint that fails to load can be retried inside the dialog with the same event id', async () => {
+    const user = userEvent.setup();
+    const props = renderLevel();
+    props.api.requestHint.mockRejectedValueOnce(new ApiFailure('network', 0));
+    await user.click(screen.getByRole('button', { name: '開始冒險' }));
+    await user.click(await screen.findByRole('button', { name: '提示' }));
+    const dialog = screen.getByRole('dialog', { name: '提示' });
+    expect(await within(dialog).findByTestId('hint-error')).toHaveTextContent('提示還沒拿到');
+    await user.click(within(dialog).getByRole('button', { name: '再試一次' }));
+    expect(await within(dialog).findByTestId('hints')).toBeInTheDocument();
+    const [first, second] = props.api.requestHint.mock.calls;
+    expect(second?.[1]).toEqual(first?.[1]);
+  });
+
   it('resumes at the first unsolved task with its hints shown', async () => {
     const user = userEvent.setup();
     const [t1, t2] = DEMO_LEVEL.tasks;
@@ -150,6 +176,7 @@ describe('PlayLevel (server graded)', () => {
     expect(screen.getByRole('heading', { name: '歡迎回來！' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '繼續冒險' }));
     expect(await screen.findByTestId('play-progress')).toHaveTextContent('第 2 / 3 題');
+    await user.click(screen.getByRole('button', { name: '看提示' }));
     expect(screen.getByTestId('hints').children).toHaveLength(1);
   });
 

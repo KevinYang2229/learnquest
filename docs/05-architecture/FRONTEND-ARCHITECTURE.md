@@ -57,3 +57,5 @@ Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件
 註（ADR-028）：兒童模式開啟期間，PlayLayout 以 features/adventure/model/child-session-renewal.ts 在 token 到期前 2 分鐘用家長登入換新 token；PlayApi 每次請求讀取最新 token，續期不重新載入關卡。家長已登出（401／403）即停止續期，到期後依原流程回家長區。
 
 註（ADR-031）：game 的 /demo 支援 `?measure=1` 量測模式。程式在 features/learning/measure（frame-stats.ts 是純函式的統計模組，MeasurePanel.tsx 是面板），由 DemoRoute 依建置模式 lazy 載入：只在 dev、E2E、staging 建置中存在，production 建置中是常數 null。
+
+註（ADR-032、ADR-033）：提示一律用模態對話框，不接在版面下方。V01 市集與正式關卡（PlayLevel）的「提示」都在頂部列；第一次按會取得提示，之後只重新打開對話框。PlayLevel 的頂部列是 sticky。jsdom 的 dialog 替身在 apps/game/src/vitest.setup.ts。

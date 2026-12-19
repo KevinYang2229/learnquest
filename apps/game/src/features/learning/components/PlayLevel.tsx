@@ -50,6 +50,7 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
   );
   const pendingHint = useRef<{ taskId: string; clientEventId: string } | null>(null);
   const completing = useRef(false);
+  const hintDialog = useRef<HTMLDialogElement>(null);
   const taskCount = level.tasks.length;
   const task = level.tasks[flow.taskIndex];
 
@@ -166,17 +167,83 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
     flow.phase === 'interact' && flow.hintsShown < task.hints.length && !busyHint && !failure;
   const isLast = flow.taskIndex === taskCount - 1;
   const feedback = flow.feedback?.taskId === task.id ? flow.feedback : null;
+  const requestHint = () => {
+    pendingHint.current = { taskId: task.id, clientEventId: crypto.randomUUID() };
+    sendHint();
+  };
 
   return (
     <section className="flex w-full flex-col items-center gap-4" aria-label="關卡">
-      <div className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3">
+      {/* Sticky: the child scrolls down to the answer buttons, the hint stays reachable. */}
+      <div className="sticky top-0 z-10 flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 bg-surface py-2">
         <p className="text-child font-bold" data-testid="play-progress">
           {completed ? '關卡完成' : `第 ${flow.taskIndex + 1} / ${taskCount} 題`}
         </p>
-        <Button variant="secondary" size="parent" onClick={onExit}>
-          回地圖
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          {/* Top row so it is visible without scrolling (ADR-033); later presses only reopen. */}
+          <Button
+            variant="secondary"
+            size="parent"
+            aria-label={hints.length === 0 ? '提示' : '看提示'}
+            disabled={
+              flow.phase !== 'interact' ||
+              task.hints.length === 0 ||
+              (hints.length === 0 && !canHint)
+            }
+            onClick={() => {
+              if (hints.length === 0) requestHint();
+              hintDialog.current?.showModal();
+            }}
+          >
+            提示
+          </Button>
+          <Button variant="secondary" size="parent" onClick={onExit}>
+            回地圖
+          </Button>
+        </div>
       </div>
+      <dialog
+        className="m-auto w-[min(34rem,92vw)] rounded-3xl bg-surface p-6 text-left text-ink backdrop:bg-ink/60"
+        aria-labelledby="hint-title"
+        ref={hintDialog}
+      >
+        <h2 id="hint-title" className="text-child mb-3 font-bold text-brand">
+          提示
+        </h2>
+        {hints.length > 0 ? (
+          <ol aria-label="提示內容" className="text-child list-decimal pl-6" data-testid="hints">
+            {hints.map((hint) => (
+              <li key={hint}>{hint}</li>
+            ))}
+          </ol>
+        ) : null}
+        {busyHint ? (
+          <p role="status" className="text-child">
+            正在拿提示…
+          </p>
+        ) : null}
+        {failure === 'hint' ? (
+          <div className="flex flex-wrap items-center gap-3" role="alert" data-testid="hint-error">
+            <p className="text-child">連線不太穩定，提示還沒拿到。</p>
+            <Button size="parent" onClick={sendHint}>
+              再試一次
+            </Button>
+          </div>
+        ) : null}
+        {failure === 'fatal' ? (
+          <p role="alert" className="text-child">
+            這一關暫時無法繼續，請關閉後回地圖再試一次。
+          </p>
+        ) : null}
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          {canHint && hints.length > 0 ? (
+            <Button variant="secondary" size="parent" onClick={requestHint}>
+              再一個提示
+            </Button>
+          ) : null}
+          <Button onClick={() => hintDialog.current?.close()}>知道了</Button>
+        </div>
+      </dialog>
 
       <Suspense fallback={<p className="text-child">載入中…</p>}>
         <GameStage
@@ -231,31 +298,12 @@ export function PlayLevel({ session, api, onCompleted, onExpired, onExit }: Play
                   ? '檢查中…'
                   : ''}
             </p>
-            <div className="flex flex-wrap gap-3">
-              {flow.phase === 'feedback' ? (
+            {flow.phase === 'feedback' ? (
+              <div className="flex flex-wrap gap-3">
                 <Button data-testid="next-task" onClick={() => dispatch({ type: 'next' })}>
                   {isLast ? '看看成果' : '下一題'}
                 </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  size="parent"
-                  disabled={!canHint}
-                  onClick={() => {
-                    pendingHint.current = { taskId: task.id, clientEventId: crypto.randomUUID() };
-                    sendHint();
-                  }}
-                >
-                  {flow.hintsShown === 0 ? '提示' : '再一個提示'}
-                </Button>
-              )}
-            </div>
-            {hints.length > 0 ? (
-              <ol aria-label="提示" className="text-child list-decimal pl-6" data-testid="hints">
-                {hints.map((hint) => (
-                  <li key={hint}>{hint}</li>
-                ))}
-              </ol>
+              </div>
             ) : null}
           </>
         )}

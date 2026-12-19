@@ -126,8 +126,13 @@ test.describe('T08 child mode: map, progress and rewards (DEV Supabase + Edge AP
     await page.getByRole('button', { name: '開始冒險' }).click();
     await distribute(page, [5, 4, 3]);
     await expect(page.getByTestId('feedback')).toContainText('↻');
-    await page.getByRole('button', { name: '提示' }).click();
+    // ADR-033: the hint button is in the top row (no scrolling) and hints open in a dialog.
+    const hint = page.getByRole('button', { name: '提示', exact: true });
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await hint.click();
+    await expect(page.getByRole('dialog', { name: '提示' })).toBeInViewport({ ratio: 1 });
     await expect(page.getByTestId('hints')).toContainText('每個籃子要一樣多');
+    await page.getByRole('button', { name: '知道了' }).click();
     await page.getByRole('button', { name: '從第 1 籃拿出一個' }).click();
     await page.getByRole('button', { name: '放一個到第 3 籃' }).click();
     await page.getByTestId('submit-answer').click();
