@@ -37,8 +37,18 @@ for (const app of apps) {
 
       // Tailwind preflight's universal reset must be present exactly once (no duplicate imports).
       const css = await stylesheetText(page);
-      const preflight =
-        css.match(/::?after,\s*::?before,\s*::backdrop\s*\{\s*box-sizing:\s*border-box/g) ?? [];
+      // Webpack and Turbopack may order the same selector list differently.
+      const preflight = Array.from(css.matchAll(/([^{}]+)\{\s*box-sizing:\s*border-box/g)).filter(
+        ([, list]) => {
+          const selectors = list
+            ?.replaceAll('::', ':')
+            .split(',')
+            .map((item) => item.trim());
+          return ['*', ':before', ':after', ':backdrop'].every((selector) =>
+            selectors?.includes(selector),
+          );
+        },
+      );
       expect(preflight, 'Tailwind preflight must be included exactly once').toHaveLength(1);
     });
 
