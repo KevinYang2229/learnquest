@@ -3,6 +3,7 @@ import { Button, buttonClasses } from '@learnquest/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { DraftEditor } from '@/features/levels/components/DraftEditor';
+import { LevelSettingsForm } from '@/features/levels/components/LevelSettingsForm';
 import { VersionCard, type VersionActions } from '@/features/levels/components/VersionCard';
 import { AdminLayout } from './AdminLayout';
 import { useAdminServices, type AdminServices } from './admin-services';
@@ -100,6 +101,16 @@ function Level({
         {level.accessTier === 'free' ? '免費' : '訂閱'}｜
         {level.publishedVersion === null ? '未發布' : `上線中：第 ${level.publishedVersion} 版`}
       </p>
+      {roles.includes('editor') ? (
+        <LevelSettingsForm
+          key={`${level.grade}-${level.accessTier}-${level.inReview}-${level.publishedVersion ?? 0}`}
+          level={level}
+          onSave={async (input) => {
+            await services.api.updateSettings(levelId, input);
+            await load();
+          }}
+        />
+      ) : null}
       {roles.includes('editor') && !editing ? (
         <div>
           <Button

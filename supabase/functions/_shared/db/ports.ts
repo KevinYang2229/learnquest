@@ -179,6 +179,8 @@ export interface AdminLevelRow {
 /** Outcomes of the admin_* database functions; every function re-checks the role itself. */
 export type CreateLevelOutcome =
   { outcome: 'ok'; levelId: string } | { outcome: 'forbidden' | 'slug_taken' };
+export type UpdateLevelOutcome =
+  { outcome: 'ok' } | { outcome: 'forbidden' | 'not_found' | 'grade_locked' };
 export type SaveDraftOutcome =
   | { outcome: 'ok'; versionId: string; version: number }
   | { outcome: 'forbidden' | 'not_found' | 'invalid_state' | 'not_author' };
@@ -198,6 +200,12 @@ export interface AdminStore {
     actorId: string,
     input: { slug: string; grade: 2 | 3; accessTier: 'free' | 'premium' },
   ) => Promise<CreateLevelOutcome>;
+  /** Grade (only before review/publish; drafts follow) and access tier (ADR-036). */
+  updateLevel: (
+    actorId: string,
+    levelId: string,
+    input: { grade: 2 | 3; accessTier: 'free' | 'premium' },
+  ) => Promise<UpdateLevelOutcome>;
   saveDraft: (
     actorId: string,
     input: {

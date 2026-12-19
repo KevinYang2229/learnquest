@@ -6,6 +6,7 @@ import type {
   PublishOutcome,
   SaveDraftOutcome,
   TransitionOutcome,
+  UpdateLevelOutcome,
 } from '../db/ports';
 import type { FakeStore } from './fakes';
 
@@ -86,6 +87,38 @@ export class FakeAdminStore implements AdminStore {
     this.levels.set(levelId, { levelId, ...input });
     this.audit.push({ actorId, action: 'level_created', targetId: levelId });
     return Promise.resolve({ outcome: 'ok', levelId });
+  };
+
+  updateLevel = (
+    actorId: string,
+    levelId: string,
+    input: { grade: 2 | 3; accessTier: 'free' | 'premium' },
+  ): Promise<UpdateLevelOutcome> => {
+    if (!this.has(actorId, 'editor')) return Promise.resolve({ outcome: 'forbidden' });
+    const level = this.levels.get(levelId);
+    if (!level) return Promise.resolve({ outcome: 'not_found' });
+    const versions = [...this.versions.values()].filter((v) => v.levelId === levelId);
+    if (
+      input.grade !== level.grade &&
+      versions.some((v) => v.status === 'in_review' || v.status === 'published')
+    ) {
+      return Promise.resolve({ outcome: 'grade_locked' });
+    }
+    if (input.grade === level.grade && input.accessTier === level.accessTier) {
+      return Promise.resolve({ outcome: 'ok' });
+    }
+    if (input.grade !== level.grade) {
+      for (const v of versions) {
+        if (v.status === 'draft' && typeof v.publicPayload === 'object' && v.publicPayload) {
+          v.publicPayload = { ...v.publicPayload, grade: input.grade };
+        }
+      }
+    }
+    Object.assign(level, input);
+    const live = this.play?.levels.get(level.slug);
+    if (live) Object.assign(live, input);
+    this.audit.push({ actorId, action: 'settings_changed', targetId: levelId });
+    return Promise.resolve({ outcome: 'ok' });
   };
 
   saveDraft = (

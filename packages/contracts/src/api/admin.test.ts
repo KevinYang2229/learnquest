@@ -7,6 +7,7 @@ import {
   adminLevelListResponseSchema,
   adminMeResponseSchema,
   createLevelRequestSchema,
+  updateLevelSettingsRequestSchema,
   publishVersionRequestSchema,
   rejectVersionRequestSchema,
   saveDraftRequestSchema,
@@ -89,6 +90,17 @@ const cases: { name: string; zod: z.ZodType; valid: unknown[]; invalid: unknown[
     zod: createLevelRequestSchema,
     valid: [{ slug: 'equal-groups-02', grade: 2, accessTier: 'premium' }],
     invalid: [{ slug: 'Bad Slug', grade: 2, accessTier: 'free' }],
+  },
+  {
+    name: 'UpdateLevelSettingsRequest',
+    zod: updateLevelSettingsRequestSchema,
+    valid: [{ grade: 3, accessTier: 'free' }],
+    invalid: [
+      { grade: 4, accessTier: 'free' },
+      { grade: 2, accessTier: 'gold' },
+      { slug: 'x', grade: 2, accessTier: 'free' },
+      { grade: 2 },
+    ],
   },
   {
     name: 'SaveDraftRequest',

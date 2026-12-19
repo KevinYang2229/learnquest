@@ -17,7 +17,8 @@
     "build": "pnpm -r build",
     "test:e2e": "playwright test",
     "test:rls": "vitest run --config tests/rls/vitest.config.ts",
-    "test:api": "vitest run --config tests/api/vitest.config.ts"
+    "test:api": "vitest run --config tests/api/vitest.config.ts",
+    "seed:dev": "node --env-file=.env.local scripts/seed-dev-content.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

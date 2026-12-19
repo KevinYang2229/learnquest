@@ -70,6 +70,14 @@ export const createLevelRequestSchema = z.strictObject({
 export type CreateLevelRequest = z.infer<typeof createLevelRequestSchema>;
 export const createLevelResponseSchema = z.strictObject({ levelId: z.uuid() });
 
+// POST /admin/levels/{id}/settings (editor): grade and access tier. The grade is part of the
+// reviewed content, so it changes only while no version is in review or published (ADR-036).
+export const updateLevelSettingsRequestSchema = z.strictObject({
+  grade: gradeSchema,
+  accessTier: accessTierSchema,
+});
+export type UpdateLevelSettingsRequest = z.infer<typeof updateLevelSettingsRequestSchema>;
+
 // POST /admin/levels/{id}/drafts (editor): a new draft, or an edit of the caller's own draft.
 // The server runs the full content validation (schema, semantics, answer reachability).
 export const saveDraftRequestSchema = z.strictObject({

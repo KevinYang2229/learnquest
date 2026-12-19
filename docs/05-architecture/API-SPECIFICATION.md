@@ -15,6 +15,7 @@ T04：POST /sessions/{id}/attempts 的 response 定義為 components.schemas.Tas
 註（T09，ADR-024）：新增 `GET /children/{id}/report?from&to`（家長 JWT）→ ChildReportResponse {childId, from, to, practice {sessionsStarted, levelsCompleted, attempts, hintsUsed}, skills[] {skill, status, sample, firstAttempts {total, correct, withHints}, retries, errorTags}}。預設最近 30 天，最長 366 天，期間錯誤回 400；別的家庭的孩子、不存在或格式錯誤的 id 一律回 403；兒童 token 回 401。
 
 註（T10，ADR-025）：新增 `/admin/*`（工作人員登入 JWT＋伺服器上的 staff_roles）：GET /admin/me、GET/POST /admin/levels、GET /admin/levels/{id}、POST /admin/levels/{id}/drafts、POST /admin/levels/{id}/publish（審核者、非作者、三項確認）、POST /admin/versions/{id}/submit|reject|archive。新增錯誤碼 invalid_transition、already_exists（409）。
+註（ADR-036）：新增 POST /admin/levels/{id}/settings（editor）修改年級與方案，回傳 AdminLevelSummary；有審核中或已發布版本時改年級回 409 invalid_transition。
 
 註（T12，ADR-026）：新增 GET /billing/subscription、POST /billing/checkout、POST /billing/cancel、POST /billing/webhook（無 bearer，驗證 `LearnQuest-Sandbox-Signature`）、POST /billing/sandbox/checkouts/{id}/complete（僅 sandbox）。新增錯誤碼 reauth_required（403）。GET /levels 每關新增 `locked`。
 

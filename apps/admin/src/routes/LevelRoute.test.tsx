@@ -128,3 +128,42 @@ describe('LevelRoute drafts', () => {
     );
   });
 });
+
+describe('LevelRoute settings (ADR-036)', () => {
+  it('an editor changes the access tier; the grade is locked once a version is in review', async () => {
+    const user = userEvent.setup();
+    const { api } = renderRoute({ roles: ['editor'] });
+    const form = await screen.findByTestId('level-settings');
+    const grade2 = within(form).getByRole('radio', { name: '小二' });
+    expect(grade2).toBeDisabled();
+    expect(form).toHaveTextContent('年級不能再改');
+    const save = within(form).getByRole('button', { name: '儲存設定' });
+    expect(save).toBeDisabled();
+
+    await user.selectOptions(within(form).getByLabelText('方案'), 'premium');
+    await user.click(save);
+    expect(api.updateSettings).toHaveBeenCalledWith(LEVEL_ID, { grade: 3, accessTier: 'premium' });
+    expect(api.getLevel).toHaveBeenCalledTimes(2);
+  });
+
+  it('with drafts only, the grade can change; a failure is reported', async () => {
+    const user = userEvent.setup();
+    const detail: AdminLevelDetailResponse = {
+      level: { ...summary, inReview: 0, drafts: 1 },
+      versions: [version({ status: 'draft', submittedAt: null, authoredByMe: true })],
+    };
+    const { api } = renderRoute({ roles: ['editor'], detail });
+    const form = await screen.findByTestId('level-settings');
+    api.updateSettings.mockRejectedValueOnce(new Error('offline'));
+    await user.click(within(form).getByRole('radio', { name: '小二' }));
+    await user.click(within(form).getByRole('button', { name: '儲存設定' }));
+    expect(api.updateSettings).toHaveBeenCalledWith(LEVEL_ID, { grade: 2, accessTier: 'free' });
+    expect(await within(form).findByRole('status')).toHaveTextContent('無法儲存');
+  });
+
+  it('reviewers do not see the settings', async () => {
+    renderRoute({ roles: ['reviewer'] });
+    await screen.findByTestId('version-1');
+    expect(screen.queryByTestId('level-settings')).not.toBeInTheDocument();
+  });
+});

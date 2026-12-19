@@ -13,6 +13,7 @@
 註（T09，ADR-024）：無 schema 變更。家長報告於讀取時從 attempts（is_first、hints、context_key、created_at）、hint_events 與 sessions 計算熟練度與練習次數；skill_progress 仍未建，資料量變大時於 T14 評估彙總表或索引。
 
 註（T10，ADR-025）：新增 staff_roles（user_id, role：editor／reviewer）與 audit_logs（actor_id, action, target_id, detail）；level_versions 加 author_id、submitted_at、reviewed_at、review_note，並有部分唯一索引（每關一個 published）。trigger 限制版本狀態變化：只能以 draft 建立、發布須由非作者的 reviewer、審核中內容鎖定；levels.current_version_id 只能指向 published。admin_* 函式只授權 service_role。
+註（ADR-036）：audit_logs.action 新增 settings_changed；函式 admin_update_level（service_role）修改 levels.grade／access_tier，改年級時草稿的 public_payload.grade 一併更新；trigger levels_grade_guard 禁止在有 in_review／published 版本時修改 levels.grade。
 
 註（T12，ADR-026）：新增 billing_checkouts（family_id, plan_id, status, expires_at）、subscriptions（family_id, provider, external_id unique, status, current_period_end, cancel_at_period_end, last_event_at；每家庭最多一筆 active）、payment_events（PK provider+event_id，只存結果，不存 payload）。三表僅 service role 可存取；billing_apply_event 在單一交易中完成去重、亂序判斷與套用。
 

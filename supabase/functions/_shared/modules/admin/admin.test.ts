@@ -1,6 +1,7 @@
 import {
   adminLevelDetailResponseSchema,
   adminLevelListResponseSchema,
+  adminLevelSummarySchema,
   adminMeResponseSchema,
   apiErrorSchema,
   levelListResponseSchema,
@@ -336,6 +337,84 @@ describe('review and publishing (T10: 未審核不可發布)', () => {
       404,
       'not_found',
     );
+  });
+});
+
+describe('level settings (ADR-036)', () => {
+  const settings = (levelId: string, body: unknown, jwt = 'jwt-editor') =>
+    call('POST', `/admin/levels/${levelId}/settings`, jwt, body);
+
+  it('an editor moves a live level behind the subscription; the map locks it at once', async () => {
+    const levelId = await newLevel();
+    const v1 = await draft(levelId);
+    await submit(v1.versionId);
+    await publish(levelId, v1.versionId);
+    expect(await gameLevels()).toMatchObject([{ levelId: SLUG, locked: false }]);
+
+    const summary = await ok(
+      await settings(levelId, { grade: 3, accessTier: 'premium' }),
+      adminLevelSummarySchema,
+    );
+    expect(summary).toMatchObject({ accessTier: 'premium', grade: 3, publishedVersion: 1 });
+    expect(await gameLevels()).toMatchObject([
+      { levelId: SLUG, accessTier: 'premium', locked: true },
+    ]);
+    expect(admin.audit.at(-1)).toMatchObject({ action: 'settings_changed', targetId: levelId });
+  });
+
+  it('the grade changes while there are only drafts, and the drafts follow it', async () => {
+    const levelId = await newLevel();
+    const v1 = await draft(levelId);
+    await ok(await settings(levelId, { grade: 2, accessTier: 'free' }), adminLevelSummarySchema);
+    const detail = await ok(
+      await call('GET', `/admin/levels/${levelId}`, 'jwt-editor'),
+      adminLevelDetailResponseSchema,
+    );
+    expect(detail.level.grade).toBe(2);
+    expect(detail.versions[0]?.publicPayload.grade).toBe(2);
+    // The next save validates against the new grade.
+    await draft(levelId, 'jwt-editor', {
+      versionId: v1.versionId,
+      publicPayload: { ...content(), grade: 2 },
+    });
+  });
+
+  it('reviewed content never moves to another grade', async () => {
+    const levelId = await newLevel();
+    const v1 = await draft(levelId);
+    await submit(v1.versionId);
+    await expectError(
+      await settings(levelId, { grade: 2, accessTier: 'free' }),
+      409,
+      'invalid_transition',
+    );
+    await publish(levelId, v1.versionId);
+    await expectError(
+      await settings(levelId, { grade: 2, accessTier: 'premium' }),
+      409,
+      'invalid_transition',
+    );
+    // Nothing changed, not even the access tier of the refused request.
+    expect(await gameLevels()).toMatchObject([{ grade: 3, accessTier: 'free' }]);
+  });
+
+  it('only editors; unknown levels and bad bodies are refused', async () => {
+    const levelId = await newLevel();
+    const body = { grade: 3, accessTier: 'premium' };
+    await expectError(await settings(levelId, body, 'jwt-reviewer'), 403, 'forbidden');
+    await expectError(await settings(levelId, body, 'jwt-parent'), 403, 'forbidden');
+    await expectError(
+      await call('POST', `/admin/levels/${levelId}/settings`, undefined, body),
+      401,
+      'unauthenticated',
+    );
+    await expectError(await settings(crypto.randomUUID(), body), 404, 'not_found');
+    await expectError(
+      await settings(levelId, { grade: 4, accessTier: 'free' }),
+      400,
+      'invalid_request',
+    );
+    expect(admin.audit.filter((a) => a.action === 'settings_changed')).toHaveLength(0);
   });
 });
 

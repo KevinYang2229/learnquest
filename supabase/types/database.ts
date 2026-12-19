@@ -643,6 +643,10 @@ export type Database = {
         Args: { p_action: string; p_actor: string; p_note?: string; p_version_id: string };
         Returns: { outcome: string; status: string }[];
       };
+      admin_update_level: {
+        Args: { p_access_tier: string; p_actor: string; p_grade: number; p_level_id: string };
+        Returns: { outcome: string }[];
+      };
       billing_apply_event: {
         Args: {
           p_checkout_id?: string;

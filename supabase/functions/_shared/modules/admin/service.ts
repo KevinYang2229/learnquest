@@ -8,6 +8,7 @@ import {
   publishVersionRequestSchema,
   rejectVersionRequestSchema,
   saveDraftRequestSchema,
+  updateLevelSettingsRequestSchema,
   type AdminLevelDetailResponse,
   type AdminLevelListResponse,
   type AdminLevelSummary,
@@ -96,6 +97,30 @@ export async function adminLevelDetail(
     };
   });
   return { level: summary(level), versions };
+}
+
+/** Grade (only before review/publish; drafts follow) and access tier (ADR-036). */
+export async function updateLevelSettings(
+  admin: AdminStore,
+  staff: Staff,
+  levelId: string,
+  request: Request,
+): Promise<AdminLevelSummary> {
+  const input = await readJson(request, updateLevelSettingsRequestSchema);
+  const result = await admin.updateLevel(staff.userId, levelId, input);
+  switch (result.outcome) {
+    case 'ok':
+      return summary(await findLevel(admin, levelId));
+    case 'forbidden':
+      throw new HttpError('forbidden', 'The editor role is required');
+    case 'not_found':
+      throw new HttpError('not_found', 'Level not found');
+    case 'grade_locked':
+      throw new HttpError(
+        'invalid_transition',
+        'The grade changes only while no version is in review or published',
+      );
+  }
 }
 
 export async function createLevel(admin: AdminStore, staff: Staff, request: Request) {

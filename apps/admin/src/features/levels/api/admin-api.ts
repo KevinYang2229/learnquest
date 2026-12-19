@@ -1,6 +1,7 @@
 import {
   adminLevelDetailResponseSchema,
   adminLevelListResponseSchema,
+  adminLevelSummarySchema,
   adminMeResponseSchema,
   reviewResultSchema,
   type ReviewAttempt,
@@ -11,11 +12,13 @@ import {
   versionTransitionResponseSchema,
   type AdminLevelDetailResponse,
   type AdminLevelListResponse,
+  type AdminLevelSummary,
   type AdminMeResponse,
   type CreateLevelRequest,
   type PublishVersionResponse,
   type SaveDraftRequest,
   type SaveDraftResponse,
+  type UpdateLevelSettingsRequest,
   type VersionTransitionResponse,
 } from '@learnquest/contracts';
 import { ApiFailure, type ApiClient } from '@/services/api/client';
@@ -27,6 +30,10 @@ export interface AdminApi {
   preview: (levelId: string, input: ReviewAttempt) => Promise<ReviewResult>;
   getLevel: (levelId: string) => Promise<AdminLevelDetailResponse>;
   createLevel: (input: CreateLevelRequest) => Promise<{ levelId: string }>;
+  updateSettings: (
+    levelId: string,
+    input: UpdateLevelSettingsRequest,
+  ) => Promise<AdminLevelSummary>;
   saveDraft: (levelId: string, input: SaveDraftRequest) => Promise<SaveDraftResponse>;
   submit: (versionId: string) => Promise<VersionTransitionResponse>;
   reject: (versionId: string, note: string) => Promise<VersionTransitionResponse>;
@@ -58,6 +65,11 @@ export function createAdminApi(client: ApiClient, token: () => Promise<string | 
       }),
     createLevel: async (input) =>
       client.request('POST', '/admin/levels', createLevelResponseSchema, {
+        token: await auth(),
+        body: input,
+      }),
+    updateSettings: async (levelId, input) =>
+      client.request('POST', `/admin/levels/${levelId}/settings`, adminLevelSummarySchema, {
         token: await auth(),
         body: input,
       }),

@@ -596,6 +596,30 @@ export function createAdminStore(url: string, serviceRoleKey: string): AdminStor
       throw new Error('createLevel returned an unknown outcome');
     },
 
+    async updateLevel(actorId, levelId, { grade, accessTier }) {
+      const row = first(
+        'updateLevel',
+        must(
+          'updateLevel',
+          await db.rpc('admin_update_level', {
+            p_actor: actorId,
+            p_level_id: levelId,
+            p_grade: grade,
+            p_access_tier: accessTier,
+          }),
+        ),
+      );
+      switch (row.outcome) {
+        case 'ok':
+        case 'forbidden':
+        case 'not_found':
+        case 'grade_locked':
+          return { outcome: row.outcome };
+        default:
+          throw new Error('updateLevel returned an unknown outcome');
+      }
+    },
+
     async saveDraft(actorId, { levelId, versionId, publicPayload, privateScoring }) {
       const row = first(
         'saveDraft',

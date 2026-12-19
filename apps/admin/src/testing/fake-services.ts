@@ -72,6 +72,10 @@ export function fakeServices(
     preview: vi.fn(() => Promise.resolve({ correct: true, feedbackCode: 'correct' as const })),
     getLevel: vi.fn(() => Promise.resolve(detail)),
     createLevel: vi.fn(() => Promise.resolve({ levelId: LEVEL_ID })),
+    updateSettings: vi.fn(
+      (_levelId: string, input: { grade: 2 | 3; accessTier: 'free' | 'premium' }) =>
+        Promise.resolve({ ...detail.level, ...input }),
+    ),
     saveDraft: vi.fn(() => Promise.resolve({ versionId: VERSION_ID, version: 2 })),
     submit: transition('in_review'),
     reject: vi.fn((versionId: string) => Promise.resolve({ versionId, status: 'draft' as const })),
