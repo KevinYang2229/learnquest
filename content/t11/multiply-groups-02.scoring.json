@@ -17,10 +17,10 @@
       ]
     },
     "t3": {
-      "expectedCounts": [
-        3,
-        3,
-        3
+      "expectedOrder": [
+        2,
+        0,
+        1
       ]
     },
     "t4": {

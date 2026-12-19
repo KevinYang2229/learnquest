@@ -2,27 +2,20 @@
   "levelId": "add-compare-03",
   "rules": {
     "t1": {
-      "expectedOrder": [
-        1,
-        2,
-        0
-      ]
+      "expectedIndex": 0
     },
     "t2": {
-      "expectedOrder": [
-        1,
-        2,
-        0,
-        3
-      ]
+      "expectedIndex": 0
     },
     "t3": {
       "expectedOrder": [
         1,
-        3,
         0,
         2
       ]
+    },
+    "t4": {
+      "expectedIndex": 1
     }
   }
 }

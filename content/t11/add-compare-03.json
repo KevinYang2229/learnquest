@@ -5,62 +5,76 @@
   "tasks": [
     {
       "id": "t1",
-      "type": "order",
+      "type": "compare",
       "skill": "add_compare",
-      "prompt": "把三籃柳丁由少排到多。",
-      "objects": 18,
-      "targets": 3,
+      "prompt": "左籃有 18 顆，再放進 7 顆；右籃有 24 顆。現在哪一籃比較多？",
+      "objects": 49,
+      "targets": 2,
       "hints": [
-        "先數每一籃",
-        "最少的放第 1 位，再找下一個",
-        "3、6、9 怎麼排？"
+        "先算左籃現在有幾顆",
+        "18 + 7，可以先湊成 20 再加 5",
+        "18 + 7 = 25，25 > 24"
       ],
       "groups": [
-        9,
-        3,
-        6
+        25,
+        24
       ],
-      "direction": "ascending"
+      "pick": "more"
     },
     {
       "id": "t2",
-      "type": "order",
+      "type": "compare",
       "skill": "add_compare",
-      "prompt": "把四籃蘋果由多排到少。",
-      "objects": 23,
-      "targets": 4,
+      "prompt": "左籃 16 顆又放進 9 顆；右籃 13 顆又放進 14 顆。現在哪一籃比較少？",
+      "objects": 52,
+      "targets": 2,
       "hints": [
-        "先找出最多的那一籃",
-        "剩下的再找最多的，依序排",
-        "10、7、4、2 是由大到小嗎？"
+        "兩籃都要先算出現在有幾顆",
+        "16 + 9 = 25，13 + 14 = 27",
+        "25 < 27"
       ],
       "groups": [
-        4,
-        10,
-        7,
-        2
+        25,
+        27
       ],
-      "direction": "descending"
+      "pick": "fewer"
     },
     {
       "id": "t3",
       "type": "order",
       "skill": "add_compare",
-      "prompt": "四籃很接近，由少排到多。",
-      "objects": 30,
-      "targets": 4,
+      "prompt": "三籃各自又放進一些：12 顆加 9 顆、15 顆加 3 顆、8 顆加 15 顆。把現在的數量由少排到多。",
+      "objects": 62,
+      "targets": 3,
       "hints": [
-        "數量很接近，一籃一籃仔細數",
-        "每次多 1 顆",
-        "6、7、8、9 怎麼排？"
+        "一籃一籃先算加起來是多少",
+        "12 + 9 = 21，15 + 3 = 18，8 + 15 = 23",
+        "18 < 21 < 23"
       ],
       "groups": [
-        8,
-        6,
-        9,
-        7
+        21,
+        18,
+        23
       ],
       "direction": "ascending"
+    },
+    {
+      "id": "t4",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "左籃有 20 顆；右籃 13 顆再放進 8 顆。現在哪一籃比較多？",
+      "objects": 41,
+      "targets": 2,
+      "hints": [
+        "先算右籃現在有幾顆",
+        "13 + 8，可以先湊成 20 再加 1",
+        "13 + 8 = 21，21 > 20"
+      ],
+      "groups": [
+        20,
+        21
+      ],
+      "pick": "more"
     }
   ]
 }

@@ -7,7 +7,7 @@
       "id": "t1",
       "type": "distribute",
       "skill": "division_equal_groups",
-      "prompt": "把 15 顆草莓平均放進 3 個籃子。",
+      "prompt": "把 15 顆蘋果平均放進 3 個籃子。",
       "objects": 15,
       "targets": 3,
       "hints": [
@@ -31,22 +31,28 @@
     },
     {
       "id": "t3",
-      "type": "distribute",
+      "type": "order",
       "skill": "division_equal_groups",
-      "prompt": "把 18 顆橘子平均放進 3 個籃子。",
-      "objects": 18,
+      "prompt": "16 顆分別平分給 2 籃、4 籃、8 籃，把「每籃幾顆」由少排到多。",
+      "objects": 14,
       "targets": 3,
       "hints": [
-        "可以一次每籃放 2 顆，比較快",
-        "每籃都要一樣多",
-        "18 顆分成 3 份，每份幾顆？"
-      ]
+        "先數每一籃",
+        "分的籃子越多，每籃越少",
+        "16 ÷ 2、16 ÷ 4、16 ÷ 8 由小到大怎麼排？"
+      ],
+      "groups": [
+        8,
+        4,
+        2
+      ],
+      "direction": "ascending"
     },
     {
       "id": "t4",
       "type": "distribute",
       "skill": "division_equal_groups",
-      "prompt": "把 20 顆葡萄平均放進 4 個籃子。",
+      "prompt": "把 20 顆蘋果平均放進 4 個籃子。",
       "objects": 20,
       "targets": 4,
       "hints": [

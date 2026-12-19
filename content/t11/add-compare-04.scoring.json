@@ -8,12 +8,12 @@
       "expectedIndex": 0
     },
     "t3": {
-      "expectedIndex": 1
+      "expectedIndex": 0
     },
     "t4": {
       "expectedOrder": [
-        0,
         2,
+        0,
         1
       ]
     }

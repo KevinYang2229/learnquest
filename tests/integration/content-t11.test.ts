@@ -15,12 +15,12 @@ async function read(name: string): Promise<unknown> {
 const PLAN = [
   ['add-compare-01', 2, 4],
   ['add-compare-02', 2, 4],
-  ['add-compare-03', 2, 3],
+  ['add-compare-03', 2, 4],
   ['add-compare-04', 2, 4],
-  ['multiply-groups-01', 2, 3],
+  ['multiply-groups-01', 2, 4],
   ['multiply-groups-02', 2, 4],
-  ['multiply-groups-03', 2, 3],
-  ['division-share-01', 3, 3],
+  ['multiply-groups-03', 2, 4],
+  ['division-share-01', 3, 4],
   ['division-share-02', 3, 4],
   ['division-share-03', 3, 4],
 ] as const;
@@ -45,6 +45,15 @@ describe('content/t11 (ADR-039)', () => {
       expect(result.value.level.levelId).toBe(slug);
       expect(result.value.level.grade).toBe(grade);
       expect(result.value.level.tasks).toHaveLength(tasks);
+    },
+  );
+
+  // 108 課綱 N-2-9：二年級的分裝與平分「不列除式，不用『除』的名稱」（除法在三年級 N-3-4）。
+  it.each(PLAN.filter(([, grade]) => grade === 2))(
+    '%s (grade 2) never shows a division sign or the word 除',
+    async (slug) => {
+      const text = JSON.stringify(await read(`${slug}.json`));
+      expect(text).not.toMatch(/[÷除]/u);
     },
   );
 });

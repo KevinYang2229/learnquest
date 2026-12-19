@@ -20,7 +20,7 @@
       "id": "t2",
       "type": "distribute",
       "skill": "division_equal_groups",
-      "prompt": "把 12 顆橘子平均放進 3 個籃子。",
+      "prompt": "把 12 顆蘋果平均放進 3 個籃子。",
       "objects": 12,
       "targets": 3,
       "hints": [
@@ -33,7 +33,7 @@
       "id": "t3",
       "type": "distribute",
       "skill": "division_equal_groups",
-      "prompt": "把 12 顆梨子平均放進 4 個籃子。",
+      "prompt": "把 12 顆蘋果平均放進 4 個籃子。",
       "objects": 12,
       "targets": 4,
       "hints": [
@@ -41,6 +41,24 @@
         "籃子變多了，每籃會變多還是變少？",
         "12 顆分成 4 份，每份幾顆？"
       ]
+    },
+    {
+      "id": "t4",
+      "type": "compare",
+      "skill": "division_equal_groups",
+      "prompt": "剛才 12 顆分給 3 籃和分給 4 籃，哪一種每籃比較多？左邊是分 3 籃的一籃，右邊是分 4 籃的一籃。",
+      "objects": 7,
+      "targets": 2,
+      "hints": [
+        "先數兩邊各一籃有幾顆",
+        "分的籃子越多，每籃越少",
+        "12 ÷ 3 和 12 ÷ 4，哪個大？"
+      ],
+      "groups": [
+        4,
+        3
+      ],
+      "pick": "more"
     }
   ]
 }
