@@ -100,12 +100,13 @@ export function GuestDemo() {
   const market = preview && !visiting && flow.phase !== 'complete';
   const resultTitle = useRef<HTMLHeadingElement>(null);
   const response = useRef<HTMLDivElement>(null);
+  const hintDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (preview && flow.phase === 'complete') resultTitle.current?.focus();
-    if (market && (flow.feedback || flow.hintsShown)) {
+    if (market && flow.feedback) {
       response.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
     }
-  }, [market, flow.phase, flow.feedback, flow.hintsShown]);
+  }, [market, flow.phase, flow.feedback]);
 
   const handleSubmit = useCallback(
     ({ taskId, clientEventId, response }: SceneToHostEvents['task:submit']) => {
@@ -181,17 +182,28 @@ export function GuestDemo() {
   const feedback = flow.feedback?.taskId === task.id ? flow.feedback : null;
 
   const hintLabel = flow.hintsShown === 0 ? '提示' : '再一個提示';
-  const hintButton = (
+  const showHint = () => {
+    audio?.play('hint');
+    dispatch({ type: 'hint' });
+  };
+  // Market tasks fill one screen, so hints open in a dialog instead of below the board,
+  // where they were easy to miss. The HUD button can reopen it to read the hints again.
+  const marketHintButton = (
     <Button
       variant="secondary"
-      aria-label={hintLabel}
-      disabled={!canHint}
+      aria-label={flow.hintsShown === 0 ? '提示' : '看提示'}
+      disabled={flow.phase !== 'interact' || task.hints.length === 0}
       onClick={() => {
-        audio?.play('hint');
-        dispatch({ type: 'hint' });
+        if (flow.hintsShown === 0) showHint();
+        hintDialog.current?.showModal();
       }}
     >
-      {market ? '提示' : hintLabel}
+      提示
+    </Button>
+  );
+  const hintButton = (
+    <Button variant="secondary" aria-label={hintLabel} disabled={!canHint} onClick={showHint}>
+      {hintLabel}
     </Button>
   );
 
@@ -240,7 +252,7 @@ export function GuestDemo() {
             })}
           </ol>
         )}
-        {market && hintButton}
+        {market && marketHintButton}
         {!completed && (
           <Button
             variant="secondary"
@@ -262,6 +274,36 @@ export function GuestDemo() {
           {settings}
           <Button onClick={() => pause.current?.close()}>繼續冒險</Button>
         </dialog>
+        {market && (
+          <dialog
+            className="m-auto w-[min(34rem,92vw)] rounded-3xl bg-surface p-6 text-ink backdrop:bg-ink/60"
+            aria-labelledby="hint-title"
+            ref={hintDialog}
+          >
+            <h2 id="hint-title" className="text-child mb-3 font-bold text-brand">
+              村長的提示
+            </h2>
+            {hints.length > 0 && (
+              <ol
+                aria-label="提示"
+                className="text-child list-decimal pl-6 text-left"
+                data-testid="hints"
+              >
+                {hints.map((hint) => (
+                  <li key={hint}>{hint}</li>
+                ))}
+              </ol>
+            )}
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              {canHint && (
+                <Button variant="secondary" onClick={showHint}>
+                  再一個提示
+                </Button>
+              )}
+              <Button onClick={() => hintDialog.current?.close()}>知道了</Button>
+            </div>
+          </dialog>
+        )}
       </div>
 
       {!market && !completed && (
@@ -410,7 +452,7 @@ export function GuestDemo() {
               )}
             </div>
           )}
-          {hints.length > 0 && !feedback?.correct ? (
+          {!market && hints.length > 0 && !feedback?.correct ? (
             <ol aria-label="提示" className="text-child list-decimal pl-6" data-testid="hints">
               {hints.map((hint) => (
                 <li key={hint}>{hint}</li>

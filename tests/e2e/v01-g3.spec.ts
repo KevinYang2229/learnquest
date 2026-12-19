@@ -87,6 +87,7 @@ test('child-facing text is at least 20px and HUD targets at least 48px', async (
   expect(await fontSize(page.getByRole('heading', { name: /哪一籃/ }))).toBeGreaterThanOrEqual(20);
   await button(page, '提示').click();
   expect(await fontSize(page.getByTestId('hints'))).toBeGreaterThanOrEqual(20);
+  await button(page, '知道了').click();
   await page.getByTestId('group-option-0').click();
   await page.getByTestId('submit-answer').click();
   expect(await fontSize(page.getByTestId('feedback'))).toBeGreaterThanOrEqual(20);
@@ -201,3 +202,49 @@ test('sparkles stay within the cap, and low-effects devices get none', async ({ 
   await page.waitForTimeout(500);
   expect((await village(page))?.sparkles).toEqual({ live: 0, peak: 0, bursts: 0 });
 });
+
+// Hints open in a dialog so they are never below the one-screen task layout.
+for (const [width, height] of [
+  [375, 553],
+  [390, 664],
+  [844, 390],
+  [1280, 720],
+] as const) {
+  test(`hints stay on screen at ${width}x${height} and can be read again`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(DEMO_URL);
+    await button(page, '開始冒險').click();
+    const hud = button(page, '提示');
+    await hud.click();
+    const dialog = page.getByRole('dialog', { name: '村長的提示' });
+    const hints = page.getByTestId('hints');
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+    await expect(hints.getByRole('listitem')).toHaveCount(1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await button(page, '再一個提示').click();
+    await expect(hints.getByRole('listitem')).toHaveCount(2);
+    await expect(button(page, '再一個提示')).toHaveCount(0);
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+    for (const name of ['知道了']) {
+      const box = await button(page, name).boundingBox();
+      expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(48);
+    }
+    await button(page, '知道了').click();
+    await expect(dialog).toBeHidden();
+    // Reopening only shows the hints again; it never adds one.
+    const reread = button(page, '看提示');
+    await expect(reread).toBeFocused();
+    await reread.press('Enter');
+    await expect(hints.getByRole('listitem')).toHaveCount(2);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(reread).toBeFocused();
+
+    // Clicks on dialog buttons drawn over the board never answer the question underneath.
+    await button(page, '暫停').click();
+    await button(page, '繼續冒險').click();
+    for (const option of ['group-option-0', 'group-option-1']) {
+      await expect(page.getByTestId(option)).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+}

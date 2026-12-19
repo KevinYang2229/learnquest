@@ -2,7 +2,7 @@ import type { LevelTask, TaskResponse } from '@learnopia/contracts';
 import type { GameStageProps } from '@/game/bridge/GameStage';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GuestDemo } from './GuestDemo';
 
 const RIGHT: Record<LevelTask['type'], TaskResponse> = {
@@ -35,6 +35,26 @@ vi.mock('@/game/bridge/GameStage', () => ({
   },
 }));
 
+// jsdom has no modal dialogs; the pause and hint dialogs only need open/close here.
+beforeAll(() => {
+  const proto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>;
+  if (typeof proto.showModal !== 'function') {
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+      value(this: HTMLDialogElement) {
+        this.open = true;
+      },
+    });
+  }
+  if (typeof proto.close !== 'function') {
+    Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+      value(this: HTMLDialogElement) {
+        this.open = false;
+        this.dispatchEvent(new Event('close'));
+      },
+    });
+  }
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -54,11 +74,16 @@ describe('GuestDemo', () => {
     expect(screen.getByTestId('feedback')).toHaveTextContent('再比一比');
     expect(screen.queryByTestId('next-task')).not.toBeInTheDocument();
 
+    // Hints open in a dialog (market layout); the HUD button then only reopens it.
     await user.click(screen.getByRole('button', { name: '提示' }));
+    expect(screen.getByRole('dialog', { name: '村長的提示' })).toBeInTheDocument();
     expect(screen.getByTestId('hints').children).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: '再一個提示' }));
     expect(screen.getByTestId('hints').children).toHaveLength(2);
-    expect(screen.getByRole('button', { name: '再一個提示' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: '再一個提示' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '知道了' }));
+    expect(screen.queryByRole('dialog', { name: '村長的提示' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '看提示' })).toBeEnabled();
 
     await user.click(screen.getByRole('button', { name: 'stub-right' }));
     expect(screen.getByTestId('feedback')).toHaveTextContent('答對了');

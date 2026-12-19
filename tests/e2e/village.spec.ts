@@ -58,6 +58,7 @@ for (const [width, height] of [
     await expect(page.locator('.market-host span')).toHaveCount(0);
     await page.getByRole('button', { name: '提示', exact: true }).tap();
     await expect(page.getByTestId('hints')).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: '知道了' }).tap();
     await page.getByTestId('group-option-1').press('Space');
     await submit.press('Enter');
     await expect(page.getByTestId('feedback')).toContainText('蘋果比較多');

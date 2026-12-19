@@ -30,6 +30,7 @@ test.describe('T05 guest demo', () => {
     await expect(page.getByTestId('next-task')).toHaveCount(0);
     await page.getByRole('button', { name: '提示' }).click();
     await expect(page.getByTestId('hints')).toContainText('一個一個數數看每一籃');
+    await page.getByRole('button', { name: '知道了' }).click();
     await drag(page, 'star', 'group-1');
     await expect(page.getByTestId('group-option-1')).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('submit-answer').click();
