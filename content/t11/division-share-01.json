@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "levelId": "division-share-01",
+  "grade": 3,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把 8 顆蘋果平均放進 2 個籃子。",
+      "objects": 8,
+      "targets": 2,
+      "hints": [
+        "先每個籃子各放一顆，再輪流放",
+        "每個籃子要一樣多",
+        "8 顆分成 2 份，每份幾顆？"
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把 12 顆橘子平均放進 3 個籃子。",
+      "objects": 12,
+      "targets": 3,
+      "hints": [
+        "先每個籃子各放一顆，再輪流放",
+        "每個籃子要一樣多",
+        "12 顆分成 3 份，每份幾顆？"
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把 12 顆梨子平均放進 4 個籃子。",
+      "objects": 12,
+      "targets": 4,
+      "hints": [
+        "輪流放，一籃一顆",
+        "籃子變多了，每籃會變多還是變少？",
+        "12 顆分成 4 份，每份幾顆？"
+      ]
+    }
+  ]
+}

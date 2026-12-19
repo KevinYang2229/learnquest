@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "levelId": "add-compare-03",
+  "grade": 2,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "order",
+      "skill": "add_compare",
+      "prompt": "把三籃柳丁由少排到多。",
+      "objects": 18,
+      "targets": 3,
+      "hints": [
+        "先數每一籃",
+        "最少的放第 1 位，再找下一個",
+        "3、6、9 怎麼排？"
+      ],
+      "groups": [
+        9,
+        3,
+        6
+      ],
+      "direction": "ascending"
+    },
+    {
+      "id": "t2",
+      "type": "order",
+      "skill": "add_compare",
+      "prompt": "把四籃蘋果由多排到少。",
+      "objects": 23,
+      "targets": 4,
+      "hints": [
+        "先找出最多的那一籃",
+        "剩下的再找最多的，依序排",
+        "10、7、4、2 是由大到小嗎？"
+      ],
+      "groups": [
+        4,
+        10,
+        7,
+        2
+      ],
+      "direction": "descending"
+    },
+    {
+      "id": "t3",
+      "type": "order",
+      "skill": "add_compare",
+      "prompt": "四籃很接近，由少排到多。",
+      "objects": 30,
+      "targets": 4,
+      "hints": [
+        "數量很接近，一籃一籃仔細數",
+        "每次多 1 顆",
+        "6、7、8、9 怎麼排？"
+      ],
+      "groups": [
+        8,
+        6,
+        9,
+        7
+      ],
+      "direction": "ascending"
+    }
+  ]
+}

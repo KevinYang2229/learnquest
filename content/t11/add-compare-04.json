@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "levelId": "add-compare-04",
+  "grade": 2,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "左籃原本 5 顆，又放進 3 顆；右籃有 7 顆。現在哪一籃比較多？",
+      "objects": 15,
+      "targets": 2,
+      "hints": [
+        "數數看左籃現在有幾顆",
+        "放進去以後變多了，再和右籃比",
+        "5 + 3 = 8，8 和 7 哪個大？"
+      ],
+      "groups": [
+        8,
+        7
+      ],
+      "pick": "more"
+    },
+    {
+      "id": "t2",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "左籃 12 顆，吃掉 4 顆；右籃有 9 顆。現在哪一籃比較少？",
+      "objects": 17,
+      "targets": 2,
+      "hints": [
+        "數數看左籃現在有幾顆",
+        "吃掉以後變少了，再和右籃比",
+        "12 − 4 = 8，8 和 9 哪個小？"
+      ],
+      "groups": [
+        8,
+        9
+      ],
+      "pick": "fewer"
+    },
+    {
+      "id": "t3",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "三位小幫手各自摘了果子，誰摘得最多？",
+      "objects": 27,
+      "targets": 3,
+      "hints": [
+        "先數每一籃",
+        "11 和 10 很接近，仔細比",
+        "6、11、10 裡面最大的是哪個？"
+      ],
+      "groups": [
+        6,
+        11,
+        10
+      ],
+      "pick": "more"
+    },
+    {
+      "id": "t4",
+      "type": "order",
+      "skill": "add_compare",
+      "prompt": "三籃各自又放進 2 顆以後，由少排到多。",
+      "objects": 28,
+      "targets": 3,
+      "hints": [
+        "數數看每一籃現在有幾顆",
+        "每籃都多 2 顆，順序會不會變？",
+        "7、9、12 由小到大怎麼排？"
+      ],
+      "groups": [
+        7,
+        12,
+        9
+      ],
+      "direction": "ascending"
+    }
+  ]
+}

@@ -25,12 +25,12 @@ const ScoringFixture = z.object({
   rules: z.record(z.string(), z.unknown()),
 });
 
-/** Server-only answer keys (content/fixtures/*scoring.json): what must never ship. */
+/** Server-only answer keys (content/fixtures and content/t11 *scoring.json): what must never ship. */
 function privateAnswers(): { file: string; levelId: string; needles: string[] }[] {
-  return readdirSync('content/fixtures')
-    .filter((name) => name.endsWith('scoring.json'))
-    .map((name) => {
-      const file = join('content/fixtures', name);
+  return ['content/fixtures', 'content/t11']
+    .flatMap((dir) => readdirSync(dir).map((name) => join(dir, name)))
+    .filter((file) => file.endsWith('scoring.json'))
+    .map((file) => {
       const fixture = ScoringFixture.parse(JSON.parse(readFileSync(file, 'utf8')));
       const needles = Object.entries(fixture.rules).map(([taskId, rule]) =>
         squash(`${taskId}:${JSON.stringify(rule)}`),

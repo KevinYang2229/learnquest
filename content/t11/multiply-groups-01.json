@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "levelId": "multiply-groups-01",
+  "grade": 2,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 2 顆草莓，放滿 4 個盤子。",
+      "objects": 8,
+      "targets": 4,
+      "hints": [
+        "先在每個盤子各放 1 顆，再各放 1 顆",
+        "每盤都要剛好 2 顆",
+        "2 個一數：2、4、6、8"
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 5 顆葡萄，放滿 2 個盤子。",
+      "objects": 10,
+      "targets": 2,
+      "hints": [
+        "一個盤子放 5 顆，數到 5 就換下一盤",
+        "兩盤都要一樣多",
+        "5 個一數：5、10"
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 2 顆櫻桃，放滿 3 個盤子。",
+      "objects": 6,
+      "targets": 3,
+      "hints": [
+        "每盤放 2 顆就停",
+        "三盤都一樣是 2 顆",
+        "2 個一數：2、4、6"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "levelId": "multiply-groups-02",
+  "grade": 2,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 3 顆橘子，放滿 4 個盤子。",
+      "objects": 12,
+      "targets": 4,
+      "hints": [
+        "每盤放 3 顆就換下一盤",
+        "4 盤都要一樣是 3 顆",
+        "3 個一數：3、6、9、12"
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 4 顆橘子，放滿 3 個盤子。",
+      "objects": 12,
+      "targets": 3,
+      "hints": [
+        "每盤放 4 顆就換下一盤",
+        "3 盤都要一樣是 4 顆",
+        "4 個一數：4、8、12"
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 3 顆蘋果，放滿 3 個盤子。",
+      "objects": 9,
+      "targets": 3,
+      "hints": [
+        "每盤放 3 顆就停",
+        "3 盤都要一樣多",
+        "3 個一數：3、6、9"
+      ]
+    },
+    {
+      "id": "t4",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 4 顆蘋果，放滿 4 個盤子。",
+      "objects": 16,
+      "targets": 4,
+      "hints": [
+        "每盤放 4 顆",
+        "4 盤都要一樣多",
+        "4 個一數：4、8、12、16"
+      ]
+    }
+  ]
+}

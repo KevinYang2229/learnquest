@@ -1,16 +1,17 @@
-// Puts the content/fixtures levels into the DEV project's review queue, the way an editor would:
+// Puts a content set into the DEV project's review queue, the way an editor would:
 // through the deployed Edge API (same validation as the admin app), as a dedicated seed editor.
 // It never publishes: a human reviewer approves each level in the admin app (T10: 未審核不可發布).
 // Usage:
 //   node --env-file=.env.local scripts/seed-dev-content.mjs --project-ref <dev ref> \
-//     [--grant-reviewer <your staff e-mail>]
+//     [--set fixtures|t11] [--grant-reviewer <your staff e-mail>]
+// --set t11 sends the ten T11 levels (content/t11, ADR-039): DEV-only internal testing, not for
+// real families until reviewed. Default: content/fixtures.
 // Needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY of the DEV project. Re-runnable:
 // a level already in review or live is left alone.
 import { readdir, readFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 
 const SEED_EDITOR = 'seed-editor@example.com';
-const FIXTURES = new URL('../content/fixtures/', import.meta.url);
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } };
 
 const args = process.argv.slice(2);
@@ -18,6 +19,11 @@ function option(name) {
   const index = args.indexOf(`--${name}`);
   return index >= 0 ? args[index + 1] : undefined;
 }
+
+const SETS = ['fixtures', 't11'];
+const set = option('set') ?? 'fixtures';
+if (!SETS.includes(set)) throw new Error(`--set must be one of: ${SETS.join(', ')}`);
+const FIXTURES = new URL(`../content/${set}/`, import.meta.url);
 
 const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } = process.env;
 if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !SUPABASE_SECRET_KEY) {
@@ -87,7 +93,7 @@ async function call(token, method, path, body) {
   return json;
 }
 
-/** Each public fixture with the scoring file of the same levelId. */
+/** Each public level of the set with the scoring file of the same levelId. */
 async function fixturePairs() {
   const files = (await readdir(FIXTURES)).filter((f) => /^[a-z0-9-]+(\.scoring)?\.json$/.test(f));
   const docs = await Promise.all(

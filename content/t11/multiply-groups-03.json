@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "levelId": "multiply-groups-03",
+  "grade": 2,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 6 顆小番茄，放滿 3 個盤子。",
+      "objects": 18,
+      "targets": 3,
+      "hints": [
+        "每盤放 6 顆就換下一盤",
+        "3 盤都要一樣是 6 顆",
+        "6 個一數：6、12、18"
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 5 顆草莓，放滿 4 個盤子。",
+      "objects": 20,
+      "targets": 4,
+      "hints": [
+        "每盤放 5 顆",
+        "4 盤都要一樣多",
+        "5 個一數：5、10、15、20"
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "distribute",
+      "skill": "multiply_groups",
+      "prompt": "每個盤子放 8 顆葡萄，放滿 3 個盤子。",
+      "objects": 24,
+      "targets": 3,
+      "hints": [
+        "每盤放 8 顆，可以先放 4 顆再放 4 顆",
+        "3 盤都要一樣多",
+        "8 個一數：8、16、24"
+      ]
+    }
+  ]
+}

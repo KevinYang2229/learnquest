@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "levelId": "division-share-03",
+  "grade": 3,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把 24 顆蘋果平均放進 4 個籃子。",
+      "objects": 24,
+      "targets": 4,
+      "hints": [
+        "可以一次每籃放 2 顆",
+        "每籃都要一樣多",
+        "24 顆分成 4 份，每份幾顆？"
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "compare",
+      "skill": "division_equal_groups",
+      "prompt": "12 顆平分給 2 籃，或平分給 3 籃，哪一種每籃比較多？左邊是分 2 籃的一籃，右邊是分 3 籃的一籃。",
+      "objects": 10,
+      "targets": 2,
+      "hints": [
+        "先看兩邊各一籃有幾顆",
+        "分的籃子越多，每籃越少",
+        "12 ÷ 2 和 12 ÷ 3，哪個大？"
+      ],
+      "groups": [
+        6,
+        4
+      ],
+      "pick": "more"
+    },
+    {
+      "id": "t3",
+      "type": "order",
+      "skill": "division_equal_groups",
+      "prompt": "18 顆分別平分給 2 籃、3 籃、6 籃，把「每籃幾顆」由多排到少。",
+      "objects": 18,
+      "targets": 3,
+      "hints": [
+        "先數每一籃",
+        "分的籃子越多，每籃越少",
+        "18 ÷ 2、18 ÷ 3、18 ÷ 6 由大到小怎麼排？"
+      ],
+      "groups": [
+        9,
+        6,
+        3
+      ],
+      "direction": "descending"
+    },
+    {
+      "id": "t4",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "10 顆橘子分給哥哥和弟弟，哥哥要比弟弟多 2 顆。左籃是哥哥，右籃是弟弟。",
+      "objects": 10,
+      "targets": 2,
+      "hints": [
+        "先每人放一樣多，再調整",
+        "哥哥比弟弟多 2 顆",
+        "兩人合起來 10 顆，哥哥 6、弟弟幾顆？"
+      ]
+    }
+  ]
+}

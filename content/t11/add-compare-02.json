@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "levelId": "add-compare-02",
+  "grade": 2,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "兔子村長帶來兩籃番茄，哪一籃比較多？",
+      "objects": 27,
+      "targets": 2,
+      "hints": [
+        "數的時候可以 10 顆先圈起來",
+        "都超過 10 顆，就比 10 以外還剩幾顆",
+        "12 和 15，哪個數比較大？"
+      ],
+      "groups": [
+        12,
+        15
+      ],
+      "pick": "more"
+    },
+    {
+      "id": "t2",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "哪一籃的草莓比較少？",
+      "objects": 30,
+      "targets": 2,
+      "hints": [
+        "先數到 10，再數剩下的",
+        "比一比 10 以外剩下的部分",
+        "17 和 13，哪個數比較小？"
+      ],
+      "groups": [
+        17,
+        13
+      ],
+      "pick": "fewer"
+    },
+    {
+      "id": "t3",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "這兩籃差一點點，哪一籃比較多？",
+      "objects": 29,
+      "targets": 2,
+      "hints": [
+        "兩籃很接近，慢慢數，不要漏掉",
+        "差 1 顆也算多",
+        "14 和 15，哪個數比較大？"
+      ],
+      "groups": [
+        14,
+        15
+      ],
+      "pick": "more"
+    },
+    {
+      "id": "t4",
+      "type": "order",
+      "skill": "add_compare",
+      "prompt": "把三籃番茄由多排到少。",
+      "objects": 43,
+      "targets": 3,
+      "hints": [
+        "先找出最多的那一籃",
+        "最多的放第 1 位",
+        "11、14、18 由大到小怎麼排？"
+      ],
+      "groups": [
+        11,
+        18,
+        14
+      ],
+      "direction": "descending"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "levelId": "add-compare-01",
+  "grade": 2,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "果園伯伯摘了兩籃蘋果，哪一籃比較多？",
+      "objects": 15,
+      "targets": 2,
+      "hints": [
+        "一顆一顆數數看每一籃",
+        "數完以後，比一比哪一籃多",
+        "6 和 9，哪個數比較大？"
+      ],
+      "groups": [
+        6,
+        9
+      ],
+      "pick": "more"
+    },
+    {
+      "id": "t2",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "哪一籃的橘子比較少？",
+      "objects": 13,
+      "targets": 2,
+      "hints": [
+        "一顆一顆數數看",
+        "少的那一籃，數到比較早就數完了",
+        "8 和 5，哪個數比較小？"
+      ],
+      "groups": [
+        8,
+        5
+      ],
+      "pick": "fewer"
+    },
+    {
+      "id": "t3",
+      "type": "compare",
+      "skill": "add_compare",
+      "prompt": "三籃梨子，哪一籃最多？",
+      "objects": 20,
+      "targets": 3,
+      "hints": [
+        "先數每一籃各有幾顆",
+        "先比兩籃，再拿多的那籃和第三籃比",
+        "7、4、9 裡面最大的是哪個？"
+      ],
+      "groups": [
+        7,
+        4,
+        9
+      ],
+      "pick": "more"
+    },
+    {
+      "id": "t4",
+      "type": "order",
+      "skill": "add_compare",
+      "prompt": "把三籃蘋果由少排到多。",
+      "objects": 15,
+      "targets": 3,
+      "hints": [
+        "先找出最少的那一籃",
+        "最少的放第 1 位，最多的放最後",
+        "2、5、8 由小到大怎麼排？"
+      ],
+      "groups": [
+        5,
+        2,
+        8
+      ],
+      "direction": "ascending"
+    }
+  ]
+}

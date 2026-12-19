@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "levelId": "division-share-02",
+  "grade": 3,
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把 15 顆草莓平均放進 3 個籃子。",
+      "objects": 15,
+      "targets": 3,
+      "hints": [
+        "輪流放，一籃一顆",
+        "放完後檢查每籃是不是一樣多",
+        "15 顆分成 3 份，每份幾顆？"
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把 16 顆蘋果平均放進 4 個籃子。",
+      "objects": 16,
+      "targets": 4,
+      "hints": [
+        "輪流放，一籃一顆",
+        "每籃都要一樣多",
+        "16 顆分成 4 份，每份幾顆？"
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把 18 顆橘子平均放進 3 個籃子。",
+      "objects": 18,
+      "targets": 3,
+      "hints": [
+        "可以一次每籃放 2 顆，比較快",
+        "每籃都要一樣多",
+        "18 顆分成 3 份，每份幾顆？"
+      ]
+    },
+    {
+      "id": "t4",
+      "type": "distribute",
+      "skill": "division_equal_groups",
+      "prompt": "把 20 顆葡萄平均放進 4 個籃子。",
+      "objects": 20,
+      "targets": 4,
+      "hints": [
+        "可以一次每籃放 2 顆",
+        "每籃都要一樣多",
+        "20 顆分成 4 份，每份幾顆？"
+      ]
+    }
+  ]
+}

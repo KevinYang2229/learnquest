@@ -1,0 +1,29 @@
+{
+  "levelId": "division-share-03",
+  "rules": {
+    "t1": {
+      "expectedCounts": [
+        6,
+        6,
+        6,
+        6
+      ]
+    },
+    "t2": {
+      "expectedIndex": 0
+    },
+    "t3": {
+      "expectedOrder": [
+        0,
+        1,
+        2
+      ]
+    },
+    "t4": {
+      "expectedCounts": [
+        6,
+        4
+      ]
+    }
+  }
+}
