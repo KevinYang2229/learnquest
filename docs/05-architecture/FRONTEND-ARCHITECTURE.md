@@ -55,3 +55,5 @@ Tailwind CSS v4 + Native CSS，packages/ui 提供 token、@theme 與共用元件
 註（T12，ADR-026）：game 新增 /parent/billing（訂閱方案、取消兩步驟確認、重新驗證提示）與 /parent/billing/sandbox/:checkoutId（模擬付款頁），功能放在 features/billing。前端只讀取權益，不寫入。
 
 註（ADR-028）：兒童模式開啟期間，PlayLayout 以 features/adventure/model/child-session-renewal.ts 在 token 到期前 2 分鐘用家長登入換新 token；PlayApi 每次請求讀取最新 token，續期不重新載入關卡。家長已登出（401／403）即停止續期，到期後依原流程回家長區。
+
+註（ADR-031）：game 的 /demo 支援 `?measure=1` 量測模式。程式在 features/learning/measure（frame-stats.ts 是純函式的統計模組，MeasurePanel.tsx 是面板），由 DemoRoute 依建置模式 lazy 載入：只在 dev、E2E、staging 建置中存在，production 建置中是常數 null。
