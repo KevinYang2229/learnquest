@@ -71,7 +71,7 @@ describe('GuestDemo', () => {
     expect(screen.getByTestId('demo-progress')).toHaveTextContent('第 1 / 3 題');
 
     await user.click(screen.getByRole('button', { name: 'stub-wrong' }));
-    expect(screen.getByTestId('feedback')).toHaveTextContent('再比一比');
+    expect(screen.getByTestId('feedback')).toHaveTextContent('再比一比，哪一籃比較多？');
     expect(screen.queryByTestId('next-task')).not.toBeInTheDocument();
 
     // Hints open in a dialog (market layout); the HUD button then only reopens it.

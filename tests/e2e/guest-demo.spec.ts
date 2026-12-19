@@ -26,7 +26,7 @@ test.describe('T05 guest demo', () => {
     // 1) compare: wrong pick on the canvas → encouraging feedback + hint → retry by dragging
     await tap(page, 'group-0');
     await page.getByTestId('submit-answer').click();
-    await expect(feedback).toContainText('再比一比，哪一組比較多？');
+    await expect(feedback).toContainText('再比一比，哪一籃比較多？');
     await expect(page.getByTestId('next-task')).toHaveCount(0);
     await page.getByRole('button', { name: '提示' }).click();
     await expect(page.getByTestId('hints')).toContainText('一個一個數數看每一籃');

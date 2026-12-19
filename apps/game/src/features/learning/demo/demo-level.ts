@@ -25,7 +25,7 @@ export const DEMO_LEVEL: Level = {
       id: 'demo-distribute',
       type: 'distribute',
       skill: 'division_equal_groups',
-      prompt: '把 12 顆水果平均放進 3 個籃子',
+      prompt: '把 12 顆蘋果平均放進 3 個籃子',
       objects: 12,
       targets: 3,
       hints: ['先每個籃子各放一顆，再輪流放', '每個籃子要一樣多', '12 顆分成 3 份，每份幾顆？'],

@@ -1,4 +1,4 @@
-import type { SceneToHostEvents } from '@learnopia/contracts';
+import type { FeedbackCode, LevelTask, SceneToHostEvents } from '@learnopia/contracts';
 import { createLevelFlow, reduceLevelFlow } from '@learnopia/game-core';
 import { Button } from '@learnopia/ui';
 import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react';
@@ -18,10 +18,21 @@ const GameStage = preview
 const Village = preview ? lazy(() => import('./Village')) : null;
 const milestones = {
   compare: { place: '森林市集', skill: '比較多少', thanks: '謝謝你！你找到了蘋果比較多的那一籃。' },
-  distribute: { place: '松鼠果園', skill: '平均分配', thanks: '分好了！每個籃子的水果都一樣多。' },
+  distribute: { place: '松鼠果園', skill: '平均分配', thanks: '分好了！每個籃子的蘋果都一樣多。' },
   order: { place: '貓頭鷹倉庫', skill: '由少到多', thanks: '排好了！從左到右，蘋果越來越多。' },
 };
 const TASK_IDS = DEMO_LEVEL.tasks.map((t) => t.id);
+
+/**
+ * The market demo draws baskets, so it says 籃 where shared feedback says 組
+ * (official compare templates show groups and keep the shared wording).
+ */
+function marketFeedback(task: LevelTask, code: FeedbackCode): string {
+  if (task.type === 'compare' && code === 'relation') {
+    return task.pick === 'more' ? '再比一比，哪一籃比較多？' : '再比一比，哪一籃比較少？';
+  }
+  return feedbackMessage(task, code);
+}
 
 /**
  * Guest demo (F01, T05): play one public level without logging in.
@@ -415,7 +426,7 @@ export function GuestDemo() {
                 )}
               </>
             ) : feedback ? (
-              `${feedback.correct ? '✓ ' : '↻ '}${feedbackMessage(task, feedback.feedbackCode)}`
+              `${feedback.correct ? '✓ ' : '↻ '}${(market ? marketFeedback : feedbackMessage)(task, feedback.feedbackCode)}`
             ) : (
               ''
             )}
