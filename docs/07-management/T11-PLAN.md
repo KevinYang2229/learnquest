@@ -89,7 +89,7 @@ backlog 的驗收是「教師審核、50 家庭招募」。PRODUCT-PROPOSAL §6 
 
 ### T11-H　招募與同意材料（文件）
 - 內容：「合格家庭」定義（有小二或小三孩子、家長同意、可用裝置）；招募說明、家長同意書（沿用 PLAYTEST-PLAN 範本，需專業審查）；未達門檻時的訪談大綱；資料保存與銷毀期限。
-- 產出：docs/07-management/T11-RECRUITMENT.md。
+- 產出：[T11-RECRUITMENT.md](T11-RECRUITMENT.md)（草稿 v0.1，2026-12-19；待決策 R1～R5 與專業審查）。
 - 依賴：無，可在 V01 通過前先做。
 
 ## 5. 不在 T11 範圍
