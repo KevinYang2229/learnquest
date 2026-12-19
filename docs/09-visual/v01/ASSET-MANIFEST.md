@@ -1,6 +1,6 @@
 # V01 素材清單與授權紀錄
 
-版本 0.1｜2026-12-17｜待人工審核
+版本 0.2｜2026-12-19｜已人工審核（見第 4 節審核紀錄）
 
 依據：ASSET-SPECIFICATION、ART-DIRECTION、AUDIO-DESIGN、ANIMATION-SPEC。數量與大小為**估計值**，G3 實作後以實測取代；未實測不得標為符合預算。
 
@@ -45,19 +45,19 @@
 
 | ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| G1-1 | [v01-style-board-r1.png](../references/v01/v01-style-board-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，水粉材質與色票，修正黑板 | — | — | 待審 |
-| G1-2 | [v01-scene-village-r1.png](../references/v01/v01-scene-village-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，等角森林村莊，左上光源 | — | — | 待審 |
-| G1-3 | [v01-characters-r1.png](../references/v01/v01-characters-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，四向與表情，移除比例尺 | — | — | 待審 |
-| G1-4 | [v01-hud-wide-r1.png](../references/v01/v01-hud-wide-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，橫版比較題與回饋 | — | — | 待審 |
-| G1-5 | [v01-hud-tablet-r1.png](../references/v01/v01-hud-tablet-r1.png) | AI 生成 | Codex 協作 | 待查 | r1 | OpenAI imagegen，直版比較題重試 | — | — | 待審 |
+| G1-1 | [v01-style-board-r1.png](../references/v01/v01-style-board-r1.png) | AI 生成 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | r1 | OpenAI imagegen，水粉材質與色票，修正黑板 | 專案負責人 | 2026-12-19 | 核准 |
+| G1-2 | [v01-scene-village-r1.png](../references/v01/v01-scene-village-r1.png) | AI 生成 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | r1 | OpenAI imagegen，等角森林村莊，左上光源 | 專案負責人 | 2026-12-19 | 核准 |
+| G1-3 | [v01-characters-r1.png](../references/v01/v01-characters-r1.png) | AI 生成 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | r1 | OpenAI imagegen，四向與表情，移除比例尺 | 專案負責人 | 2026-12-19 | 核准 |
+| G1-4 | [v01-hud-wide-r1.png](../references/v01/v01-hud-wide-r1.png) | AI 生成 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | r1 | OpenAI imagegen，橫版比較題與回饋 | 專案負責人 | 2026-12-19 | 核准 |
+| G1-5 | [v01-hud-tablet-r1.png](../references/v01/v01-hud-tablet-r1.png) | AI 生成 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | r1 | OpenAI imagegen，直版比較題重試 | 專案負責人 | 2026-12-19 | 核准 |
 
 ## V01 試玩預覽
 
 | ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| v01-village | v01-village-v1.webp | G1-2 衍生 | Codex 協作 | 待查，限內部預覽 | v1 | sharp 0.35.6，1600×900，品質 88，385782 bytes | — | — | 待審 |
-| v01-apple | orchard.ts | 自製繪圖程式 | Codex 協作 | 專案程式，無外部圖檔 | v1 | Canvas 128×128 | — | — | 待審 |
-| v01-tray | orchard.ts | 自製繪圖程式 | Codex 協作 | 專案程式，無外部圖檔 | v1 | Canvas 512×448 | — | — | 待審 |
+| v01-village | v01-village-v1.webp | G1-2 衍生 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | sharp 0.35.6，1600×900，品質 88，385782 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| v01-apple | orchard.ts | 自製繪圖程式 | Codex 協作 | 專案程式，無外部圖檔 | v1 | Canvas 128×128 | 專案負責人 | 2026-12-19 | 核准 |
+| v01-tray | orchard.ts | 自製繪圖程式 | Codex 協作 | 專案程式，無外部圖檔 | v1 | Canvas 512×448 | 專案負責人 | 2026-12-19 | 核准 |
 
 ## 森林市集比較題（開發與 E2E 預覽）
 
@@ -65,11 +65,11 @@
 
 | ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| market | v01-market-v1.webp | AI 生成，橫版 HUD | Codex 協作 | 待查 | v1 | imagegen，1600×900，447336 bytes | — | — | 待審 |
-| portrait | v01-portrait-v1.webp | AI 生成，market 直版構圖 | Codex 協作 | 待查 | v1 | imagegen，900×1599，423322 bytes | — | — | 待審 |
-| mayor | v01-mayor-v1.webp | AI 生成，橫版 HUD | Codex 協作 | 待查 | v1 | imagegen，透明 288×288，24176 bytes | — | — | 待審 |
-| market-apple | v01-apple-v1.webp | AI 生成，橫版 HUD | Codex 協作 | 待查 | v1 | imagegen，透明 192×192，13858 bytes | — | — | 待審 |
-| market-tray | v01-tray-v1.webp | AI 生成，橫版 HUD | Codex 協作 | 待查 | v1 | imagegen，透明 640×640，143448 bytes | — | — | 待審 |
+| market | v01-market-v1.webp | AI 生成，橫版 HUD | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，1600×900，447336 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| portrait | v01-portrait-v1.webp | AI 生成，market 直版構圖 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，900×1599，423322 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| mayor | v01-mayor-v1.webp | AI 生成，橫版 HUD | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，透明 288×288，24176 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| market-apple | v01-apple-v1.webp | AI 生成，橫版 HUD | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，透明 192×192，13858 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| market-tray | v01-tray-v1.webp | AI 生成，橫版 HUD | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，透明 640×640，143448 bytes | 專案負責人 | 2026-12-19 | 核准 |
 
 ## 松鼠果園與貓頭鷹倉庫（開發與 E2E 預覽）
 
@@ -77,12 +77,12 @@
 
 | ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| orchard | v01-orchard-v1.webp | AI 生成，market | Codex 協作 | 待查 | v1 | imagegen，1600×900，414612 bytes | — | — | 待審 |
-| orchard-tall | v01-orchard-tall-v1.webp | AI 生成，portrait | Codex 協作 | 待查 | v1 | imagegen，900×1599，391688 bytes | — | — | 待審 |
-| squirrel | v01-squirrel-v1.webp | AI 生成，market | Codex 協作 | 待查 | v1 | imagegen，透明 288×288，30102 bytes | — | — | 待審 |
-| store | v01-store-v1.webp | AI 生成，market | Codex 協作 | 待查 | v1 | imagegen，1600×900，315044 bytes | — | — | 待審 |
-| store-tall | v01-store-tall-v1.webp | AI 生成，portrait | Codex 協作 | 待查 | v1 | imagegen，900×1599，295830 bytes | — | — | 待審 |
-| owl | v01-owl-v1.webp | AI 生成，market | Codex 協作 | 待查 | v1 | imagegen，透明 288×288，31864 bytes | — | — | 待審 |
+| orchard | v01-orchard-v1.webp | AI 生成，market | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，1600×900，414612 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| orchard-tall | v01-orchard-tall-v1.webp | AI 生成，portrait | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，900×1599，391688 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| squirrel | v01-squirrel-v1.webp | AI 生成，market | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，透明 288×288，30102 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| store | v01-store-v1.webp | AI 生成，market | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，1600×900，315044 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| store-tall | v01-store-tall-v1.webp | AI 生成，portrait | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，900×1599，295830 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| owl | v01-owl-v1.webp | AI 生成，market | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，透明 288×288，31864 bytes | 專案負責人 | 2026-12-19 | 核准 |
 
 ## 村莊探索預覽
 
@@ -90,10 +90,10 @@ OpenAI imagegen 依核准概念稿生成，工具未回傳模型版號。以 sha
 
 | ID | 檔名 | 來源 | 作者 | 授權 | 版本 | 工具與設定 | 審核者 | 審核日期 | 狀態 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| meadow | v01-meadow-v1.webp | AI 生成，村莊場景 r1 | Codex 協作 | 待查 | v1 | imagegen，1600×900，501134 bytes | — | — | 待審 |
-| walker | v01-walker-v1.webp | AI 生成，角色 r1 | Codex 協作 | 待查 | v1 | imagegen，896×896，4×4 格，328090 bytes | — | — | 待審 |
-| villagers | v01-villagers-v1.webp | AI 生成，角色 r1 | Codex 協作 | 待查 | v1 | imagegen，768×512，3×2 格，117050 bytes | — | — | 待審 |
-| map | v01-map-v1.json | 自製路線與停靠點 | Codex 協作 | 專案自製 | v1 | Tiled 等角 40×40，邏輯畫布 1280×720 | — | — | 待審 |
+| meadow | v01-meadow-v1.webp | AI 生成，村莊場景 r1 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，1600×900，501134 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| walker | v01-walker-v1.webp | AI 生成，角色 r1 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，896×896，4×4 格，328090 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| villagers | v01-villagers-v1.webp | AI 生成，角色 r1 | Codex 協作 | OpenAI 使用條款（輸出權利歸使用者，可商用；2026-12-19 確認） | v1 | imagegen，768×512，3×2 格，117050 bytes | 專案負責人 | 2026-12-19 | 核准 |
+| map | v01-map-v1.json | 自製路線與停靠點 | Codex 協作 | 專案自製 | v1 | Tiled 等角 40×40，邏輯畫布 1280×720 | 專案負責人 | 2026-12-19 | 核准 |
 
 ### V01 音效試聽 r1
 
@@ -115,3 +115,15 @@ OpenAI imagegen 依核准概念稿生成，工具未回傳模型版號。以 sha
 ### V01-PET 小星仔 r1
 
 [星星蛋與小星仔](../../../apps/game/src/features/learning/demo/art/v01-starling-v1.webp) 由 Codex 協作使用 imagegen 依原創角色描述生成，Sharp 縮放並轉為透明 WebP，512×256，兩格各 256×256，46,154 bytes。左格為星星蛋，右格為小星仔。授權及人工審核待確認，僅使用於開發與 E2E 預覽。
+
+## 4. 審核紀錄（2026-12-19）
+
+專案負責人逐項確認後核准，由 Claude 依其口述記錄。
+
+- 上列表格的素材全部改為「核准」。AI 生成素材的授權依據為 OpenAI 使用條款：輸出權利歸使用者，可以商用。生成工具沒有回傳模型版號，所以未記錄版號。
+- 以下素材沒有表格列，一併核准：
+  - V01 音效：專案自製合成音，沒有外部取樣。
+  - 村莊音樂〈兔子村的早晨〉：專案原創，沒有外部錄音或音庫。
+  - 小星仔 v01-starling-v1.webp：AI 生成，授權依據同上。
+- 前面各節「授權待查」「僅供開發與 E2E」「不得放入正式版」的說明，是核准前的紀錄。正式上線仍須依 CI-CD-PIPELINE 另立任務，並經人工核准部署（ADR-020、ADR-029）。
+
